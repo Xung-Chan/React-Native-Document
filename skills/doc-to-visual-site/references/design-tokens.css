@@ -1,0 +1,187 @@
+/* Doc to Visual Site — Exact OS Visualized Design Tokens */
+
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #fef4ec;
+  --surface: #fef6f0;
+  --surface-sunken: #f8e9dd;
+
+  /* Borders & Hairlines */
+  --line: #e9ded5;
+  --line-soft: #f1e5dc;
+  --card-line: #ecdcd2;
+  --card-shadow: 0 1px 2px #78482808;
+
+  /* Typography Ink */
+  --ink: #1d1c1b;
+  --ink-strong: #0f0e0d;
+  --ink-navy: #13213d;
+  --ink-body: #2b2826;
+  --ink-body-strong: #1a1715;
+  --ink-muted: #66625f;
+  --ink-meta: #8a7d74;
+  --ink-faint: #7a7875;
+
+  /* Terracotta Accents */
+  --accent: #cf7b57;
+  --accent-strong: #c46c48;
+  --accent-ink: #6d2615;
+  --accent-icon: #c06a40;
+  --accent-wash: #fad4be;
+  --accent-wash-2: #fadcc8;
+  --goal-done: #c97a55;
+
+  /* Kind Badges */
+  --kind-concept-fg: #8a5a33;
+  --kind-concept-bg: #f7e6d3;
+  --kind-example-fg: #3c7440;
+  --kind-example-bg: #e4f0e2;
+  --kind-solution-fg: #6d2615;
+  --kind-solution-bg: #fad4be;
+
+  /* Inline Code & Command Block (.blk-code) */
+  --inline-code-bg: #f6e9df;
+  --code-bg: #2d2522;
+  --code-fg: #f3e9e1;
+  --code-shadow: none;
+  --code-scroll: #6f5f57;
+
+  /* Callouts */
+  --callout-bg: #fdf0e6;
+  --callout-border: #f1d8c6;
+
+  /* Mermaid Diagram Surface */
+  --mermaid-bg: #fef6f0;
+  --mermaid-border: #ecdcd2;
+  --mermaid-node-bg: #f8e9dd;
+  --mermaid-node-border: #cf7b57;
+  --mermaid-line: #8a7d74;
+
+  /* Scrollbars */
+  --scroll-thumb: #e8d6ca;
+
+  /* Diagram Palette (2.5D Isometric SVG) */
+  --iso-slab-top: #ece7e1;
+  --iso-slab-left: #ded7cf;
+  --iso-slab-right: #cfc7be;
+  --iso-chip: #2d2b2a;
+  --iso-accent-top: #e89167;
+  --iso-accent-left: #cf7b57;
+  --iso-accent-right: #b86744;
+  --iso-group-stroke: #5b82b8;
+  --iso-group-a: rgba(186, 198, 232, 0.36);
+  --iso-group-b: rgba(235, 206, 152, 0.36);
+  --iso-pill-fg: #1d8a8a;
+  --iso-pill-bg: #d9f2f0;
+
+  /* Radii & Motion */
+  --r-sm: 9px;
+  --r-code: 11px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+  --slide: 36px;
+
+  /* Fonts */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Shell Dimensions */
+  --header-h: 56px;
+  --sidebar-w: 276px;
+  --rail-w: 360px;
+  --lessonbar-h: 64px;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #1a1817;
+  --surface: #211e1c;
+  --surface-sunken: #282422;
+
+  --line: #2f2b28;
+  --line-soft: #292522;
+  --card-line: #37312e;
+  --card-shadow: none;
+
+  --ink: #ebe4de;
+  --ink-strong: #f6f1ec;
+  --ink-navy: #f1e9e2;
+  --ink-body: #d6cec8;
+  --ink-body-strong: #f6f1ec;
+  --ink-muted: #a69d96;
+  --ink-meta: #9c938d;
+  --ink-faint: #8a827b;
+
+  --accent: #d6744a;
+  --accent-strong: #e8865a;
+  --accent-ink: #ffd4bf;
+  --accent-icon: #ec9165;
+  --accent-wash: #4a2a1d;
+  --accent-wash-2: #3d241a;
+  --goal-done: #d6744a;
+
+  --kind-concept-fg: #edb488;
+  --kind-concept-bg: #f0aa6e21;
+  --kind-example-fg: #a3d59e;
+  --kind-example-bg: #78be7826;
+  --kind-solution-fg: #ffd4bf;
+  --kind-solution-bg: #4a2a1d;
+
+  --inline-code-bg: #2e2926;
+  --code-bg: #141211;
+  --code-fg: #f3e9e1;
+  --code-shadow: inset 0 0 0 1px #2f2a27;
+  --code-scroll: #3a3330;
+
+  --callout-bg: #29211d;
+  --callout-border: #4a382c;
+
+  --mermaid-bg: #211e1c;
+  --mermaid-border: #37312e;
+  --mermaid-node-bg: #282422;
+  --mermaid-node-border: #d6744a;
+  --mermaid-line: #9c938d;
+
+  --scroll-thumb: #3a3330;
+
+  --iso-slab-top: #383330;
+  --iso-slab-left: #2e2a27;
+  --iso-slab-right: #24211f;
+  --iso-chip: #161413;
+  --iso-accent-top: #d6744a;
+  --iso-accent-left: #b45a35;
+  --iso-accent-right: #944628;
+  --iso-group-stroke: #7da2d4;
+  --iso-group-a: rgba(114, 138, 196, 0.2);
+  --iso-group-b: rgba(209, 168, 102, 0.2);
+  --iso-pill-fg: #5fd0cb;
+  --iso-pill-bg: #1b3837;
+}
+
+/* Syntax Token Colors (Shared Across Themes inside Dark Espresso .blk-code) */
+.tok-c { color: #a39389; font-style: italic; } /* Comment */
+.tok-s { color: #f3b98f; }                    /* String */
+.tok-n { color: #ecc77f; }                    /* Number / Output */
+.tok-k { color: #ee9468; }                    /* Keyword / Flag */
+.tok-f { color: #9fcbdc; }                    /* Function / Command */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}

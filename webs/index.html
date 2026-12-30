@@ -1,0 +1,3841 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React Native CLI Notes — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — Exact OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      /* Surfaces */
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      /* Borders & Hairlines */
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      /* Typography Ink */
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-navy: #13213d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+      --ink-faint: #7a7875;
+
+      /* Terracotta Accents */
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-icon: #c06a40;
+      --accent-wash: #fad4be;
+      --accent-wash-2: #fadcc8;
+      --goal-done: #c97a55;
+
+      /* Kind Badges */
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      /* Inline Code & Command Block (.blk-code) */
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      /* Callouts */
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      /* Mermaid Diagram Surface */
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+      --mermaid-node-bg: #f8e9dd;
+      --mermaid-node-border: #cf7b57;
+      --mermaid-line: #8a7d74;
+
+      /* Scrollbars */
+      --scroll-thumb: #e8d6ca;
+
+      /* Diagram Palette (2.5D Isometric SVG) */
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
+      --iso-danger-fg: #a13522;
+      --iso-danger-bg: #fae1dc;
+
+      /* Radii & Motion */
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      /* Fonts */
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      /* Shell Dimensions */
+      --header-h: 56px;
+      --sidebar-w: 280px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+      --diff-add-bg: rgba(120, 190, 120, 0.16);
+      --diff-add-fg: #a3d59e;
+      --diff-del-bg: rgba(224, 108, 92, 0.18);
+      --diff-del-fg: #f4a498;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-navy: #f1e9e2;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+      --ink-faint: #8a827b;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-icon: #ec9165;
+      --accent-wash: #4a2a1d;
+      --accent-wash-2: #3d241a;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+      --mermaid-node-bg: #282422;
+      --mermaid-node-border: #d6744a;
+      --mermaid-line: #9c938d;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
+      --iso-danger-fg: #f4a498;
+      --iso-danger-bg: #44231e;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors (Shared Across Themes inside Dark Espresso .blk-code) */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+    .tok-add { display: block; background: var(--diff-add-bg); color: var(--diff-add-fg); margin: 0 -13px; padding: 0 13px; }
+    .tok-del { display: block; background: var(--diff-del-bg); color: var(--diff-del-fg); margin: 0 -13px; padding: 0 13px; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       App Shell
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .brand__text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+
+    .icon-btn--square {
+      width: 34px;
+      padding: 0;
+    }
+
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* Shell Body */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    /* Sidebar TOC */
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter {
+      margin-bottom: 10px;
+    }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list {
+      list-style: none;
+      margin: 2px 0 4px;
+      padding: 0;
+    }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+    .toc-list--l3 {
+      margin-left: 12px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line-soft);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-list--l3 .toc-item {
+      font-size: 12.2px;
+      padding: 4px 8px;
+    }
+    .toc-item:hover {
+      background: var(--surface-sunken);
+      color: var(--ink-strong);
+    }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num {
+      color: var(--accent-ink);
+    }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* Main Content Area */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Hero Banner */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      color: var(--ink-strong);
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 68ch;
+    }
+
+    .hero__stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 10px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 34px 0 18px;
+      padding-bottom: 10px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner:first-of-type { margin-top: 8px; }
+    .chapter-banner__num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: var(--r-sm);
+      background: var(--accent);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__sub {
+      margin-left: auto;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    /* Section Block Spacing */
+    .doc-section {
+      margin-bottom: 22px;
+      scroll-margin-top: calc(var(--header-h) + 20px);
+    }
+    .doc-subsection {
+      margin-top: 16px;
+      scroll-margin-top: calc(var(--header-h) + 20px);
+    }
+
+    /* ======================================================================
+       Cards, Concept Paragraph & Badges (exact from components.md)
+       ====================================================================== */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+    }
+
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+    }
+
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view {
+      padding: 0 18px 18px;
+      overflow: hidden auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.022em;
+      margin: 12px 0 8px;
+    }
+
+    .step-card__subtitle {
+      color: var(--ink-strong);
+      font-size: 15.5px;
+      font-weight: 680;
+      line-height: 1.32;
+      margin: 16px 0 6px;
+    }
+
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 5px; }
+    .step-card__body a {
+      color: var(--accent-icon);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    .step-card__body code,
+    .blk code,
+    .data-table code,
+    .debug-item code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-body-strong);
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout__icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--accent-icon);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-tip .blk-callout__icon { color: var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout.is-warning .blk-callout__icon { color: #c9563c; }
+    .blk-callout p { margin: 0; }
+    .blk-callout p + p { margin-top: 5px; }
+    .blk-callout ul { margin: 5px 0 0; padding-left: 18px; }
+
+    /* ======================================================================
+       Command / Code Block with Quick Copy (.blk-code-wrap)
+       ====================================================================== */
+    .blk-code-wrap {
+      position: relative;
+      margin: 12px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.5);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 13px 68px 13px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code {
+      padding: 36px 14px 13px 14px;
+    }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 22px;
+      padding: 0 8px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.3);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* ======================================================================
+       Quick Fixes / Debug Reference List
+       ====================================================================== */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 12px 0 4px;
+    }
+    .filter-chip {
+      height: 28px;
+      padding: 0 11px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--card-line);
+      background: var(--bg);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .filter-chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+      min-width: 0;
+    }
+    .debug-item {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--bg);
+      padding: 12px 14px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+    .debug-item:hover { border-color: var(--accent); }
+    .debug-item__head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .debug-item__err {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .debug-tag {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      padding: 2px 8px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .debug-item__fix {
+      margin: 6px 0 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-body);
+    }
+
+    /* ======================================================================
+       Mermaid Diagram Block (.blk-mermaid) + Offline SVG Fallback
+       ====================================================================== */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 16px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid {
+      display: flex;
+      justify-content: center;
+      min-width: 0;
+    }
+    .blk-mermaid svg {
+      max-width: 100%;
+      height: auto;
+    }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* ======================================================================
+       Step-by-Step Solution Solver (.solver)
+       ====================================================================== */
+    .solver {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      margin-top: 12px;
+    }
+    .solver--wide {
+      grid-template-columns: 1fr;
+    }
+
+    .learn-card {
+      padding: 14px 15px;
+    }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .learn-card__title {
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--ink-meta);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 2px 7px;
+      border-radius: var(--r-pill);
+    }
+
+    .goals {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .goal {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      padding: 7px 8px;
+      border: 1px solid transparent;
+      border-radius: var(--r-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.8px;
+      line-height: 1.35;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: rgba(207, 123, 87, 0.25);
+    }
+    .goal__badge {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      border: 1.5px solid var(--line);
+      color: var(--ink-meta);
+      margin-top: 1px;
+      background: var(--surface);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+    .goal.is-active .goal__badge {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .solver-pane { display: none; min-width: 0; max-width: 100%; }
+    .solver > * { min-width: 0; }
+    .solver-pane.is-active { display: block; animation: paneIn 0.18s ease; }
+    @keyframes paneIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--surface-sunken);
+      flex-wrap: wrap;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .stepper__pill {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 8px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .stepper__pill:hover { border-color: var(--accent); color: var(--ink-strong); }
+    .stepper__pill.is-done { color: var(--accent-ink); border-color: var(--accent-wash); background: var(--callout-bg); }
+    .stepper__pill.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      padding: 0 11px;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav {
+      display: flex;
+      gap: 7px;
+      margin-left: auto;
+    }
+    .btn {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg); border-color: var(--accent); color: var(--ink-strong); }
+    .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #fff;
+    }
+
+    /* ======================================================================
+       Two-column / Three-column helper grids
+       ====================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .mini-card {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--bg);
+      padding: 13px 14px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .mini-card__num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-icon);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .mini-card__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      margin: 0 0 6px;
+    }
+    .mini-card p, .mini-card ul {
+      margin: 0;
+      font-size: 13.2px;
+      line-height: 1.5;
+      color: var(--ink-body);
+    }
+    .mini-card ul { padding-left: 16px; margin-top: 6px; }
+    .mini-card li + li { margin-top: 4px; }
+
+    /* Run Method Tabs */
+    .cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cmd-row {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--bg);
+      padding: 11px 13px;
+    }
+    .cmd-row__label {
+      font-size: 13px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cmd-row .blk-code-wrap { margin-top: 0; }
+
+    /* Tables */
+    .table-wrap {
+      margin-top: 12px;
+      overflow-x: auto;
+      border: 1px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--bg);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.48;
+      min-width: 560px;
+    }
+    .data-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface-sunken);
+      color: var(--ink-strong);
+      font-weight: 680;
+      font-size: 12.2px;
+      border-bottom: 1.5px solid var(--card-line);
+      white-space: nowrap;
+    }
+    .data-table td {
+      padding: 9px 12px;
+      color: var(--ink-body);
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+    }
+    .data-table tr:last-child td { border-bottom: 0; }
+    .data-table td:first-child { font-weight: 600; color: var(--ink-strong); }
+
+    /* Hook Cards */
+    .hook-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .hook-panel { display: none; margin-top: 12px; }
+    .hook-panel.is-active { display: block; animation: paneIn 0.16s ease; }
+
+    .hook-entry {
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      background: var(--bg);
+      padding: 12px 14px;
+    }
+    .hook-entry + .hook-entry { margin-top: 10px; }
+    .hook-entry__name {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 2px 9px;
+      border-radius: var(--r-sm);
+      margin-bottom: 7px;
+    }
+    .hook-entry p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-body);
+    }
+
+    /* ======================================================================
+       2.5D Isometric Inline SVG Stage (exact from isometric-svg.md)
+       ====================================================================== */
+    .iso-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 12px;
+    }
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .iso-stage {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      padding: 6px 6px 26px;
+    }
+    .stage-svg {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      height: auto;
+      display: block;
+    }
+    .iso-stage__hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 11.2px;
+      color: var(--ink-meta);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 9px;
+    }
+    .iso-layer-btn {
+      width: 100%;
+      height: 100%;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--line);
+      background: var(--bg);
+      cursor: pointer;
+      font-family: var(--font-sans);
+      transition: all 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .iso-layer-btn:hover { border-color: var(--accent); }
+    .iso-layer-btn.is-active {
+      border-color: var(--accent);
+      background: var(--callout-bg);
+      box-shadow: 0 2px 8px rgba(207, 123, 87, 0.12);
+    }
+    .iso-layer-btn__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .iso-layer-btn__step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 1px 7px;
+      border-radius: var(--r-pill);
+    }
+    .iso-layer-btn__api {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .iso-layer-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-layer-btn__desc {
+      font-size: 12.6px;
+      line-height: 1.48;
+      color: var(--ink-body);
+    }
+
+    /* Isometric SVG Node interactivity & motion */
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .iso-node.is-dim { opacity: 0.48; }
+    .iso-flow-pill {
+      animation: pillFloat 3.2s ease-in-out infinite;
+    }
+    .iso-flow-pill--d2 { animation-delay: 0.8s; animation-duration: 3.6s; }
+    .iso-flow-pill--d3 { animation-delay: 1.5s; animation-duration: 3.1s; }
+    @keyframes pillFloat {
+      0%, 100% { transform: translateY(-4px); opacity: 0.92; }
+      50% { transform: translateY(5px); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .iso-flow-pill { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* ======================================================================
+       Search Modal (Ctrl + K)
+       ====================================================================== */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 76px 16px 24px;
+      background: var(--backdrop);
+      backdrop-filter: blur(3px);
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 580px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.22);
+      overflow: hidden;
+    }
+    .search-dialog__head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border-radius: var(--r-sm);
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+      font-family: var(--font-sans);
+    }
+    .search-result:hover, .search-result:focus {
+      background: var(--accent-wash);
+      outline: none;
+    }
+    .search-result__path {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+    }
+    .search-result__title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .search-result__snippet {
+      font-size: 12.3px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .search-empty {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 13.5px;
+      color: var(--ink-meta);
+    }
+
+    /* Footer */
+    .page-foot {
+      margin-top: 38px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    /* ======================================================================
+       Responsive (<= 899.98px Drawer + Stacked Cards)
+       ====================================================================== */
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: 1fr; }
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main {
+        margin-left: 0;
+        padding: 20px 16px 64px;
+      }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- ======================================================================
+       TOP HEADER (56px)
+       ====================================================================== -->
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <!-- Isometric Brand Cube SVG -->
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">React Native CLI Notes</span>
+          <span class="brand__sub">Visual Guide · Kiến thức &amp; Thắc mắc</span>
+        </div>
+      </a>
+    </div>
+
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ======================================================================
+       SHELL: SIDEBAR TOC + MAIN CONTENT
+       ====================================================================== -->
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <!-- 1. Kiến thức -->
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">1.</span>
+              <span class="toc-label">Kiến thức</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li>
+                <a class="toc-item is-active" href="#sec-1">
+                  <span class="toc-num">1.</span>
+                  <span>Debug</span>
+                </a>
+                <ul class="toc-list toc-list--l3">
+                  <li><a class="toc-item" href="#sec-1-1"><span class="toc-num">1.1</span><span>Quick Fixes &amp; Errors</span></a></li>
+                  <li><a class="toc-item" href="#sec-1-2"><span class="toc-num">1.2</span><span>Stream Closed (RN 0.85+)</span></a></li>
+                  <li><a class="toc-item" href="#sec-1-3"><span class="toc-num">1.3</span><span>Frame Processor Worklet</span></a></li>
+                </ul>
+              </li>
+              <li><a class="toc-item" href="#sec-2"><span class="toc-num">2.</span><span>Gradle</span></a></li>
+              <li><a class="toc-item" href="#sec-3"><span class="toc-num">3.</span><span>Tạo project</span></a></li>
+              <li>
+                <a class="toc-item" href="#sec-4"><span class="toc-num">4.</span><span>Run project</span></a>
+                <ul class="toc-list toc-list--l3">
+                  <li><a class="toc-item" href="#sec-4-1"><span class="toc-num">4.1</span><span>USB</span></a></li>
+                  <li><a class="toc-item" href="#sec-4-2"><span class="toc-num">4.2</span><span>WI-FI</span></a></li>
+                </ul>
+              </li>
+              <li><a class="toc-item" href="#sec-5"><span class="toc-num">5.</span><span>Mở DevMenu</span></a></li>
+              <li><a class="toc-item" href="#sec-6"><span class="toc-num">6.</span><span>Trigger re-render</span></a></li>
+              <li>
+                <a class="toc-item" href="#sec-7"><span class="toc-num">7.</span><span>Hook</span></a>
+                <ul class="toc-list toc-list--l3">
+                  <li><a class="toc-item" href="#sec-7-1"><span class="toc-num">7.1</span><span>useState vs useRef vs SharedValue</span></a></li>
+                  <li><a class="toc-item" href="#sec-7-2"><span class="toc-num">7.2</span><span>JS Thread vs UI Thread</span></a></li>
+                  <li><a class="toc-item" href="#sec-7-3"><span class="toc-num">7.3</span><span>Kiến trúc Reanimated</span></a></li>
+                </ul>
+              </li>
+              <li><a class="toc-item" href="#sec-8"><span class="toc-num">8.</span><span>Cấu hình Tanstack</span></a></li>
+              <li><a class="toc-item" href="#sec-9"><span class="toc-num">9.</span><span>Đồng bộ Clipboard (scrcpy)</span></a></li>
+            </ul>
+          </details>
+
+          <!-- 2. Thắc mắc -->
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">2.</span>
+              <span class="toc-label">Thắc mắc</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#qa-1"><span class="toc-num">1.</span><span>TurboReactPackage</span></a></li>
+            </ul>
+          </details>
+        </nav>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="progress-meta">
+          <span>Tiến độ đọc</span>
+          <span id="progressText">1 / 18</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN WORKSPACE
+         ==================================================================== -->
+    <main class="main">
+      <div class="container">
+        <!-- Hero -->
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn tài liệu: README.md · ~12 phút đọc</div>
+          <h1>React Native CLI Notes</h1>
+          <p>Bản đồ kiến thức trực quan tổng hợp kỹ thuật <strong>Debug</strong>, lệnh <strong>Gradle / Metro / ADB</strong>, hệ thống <strong>Hooks</strong>, kiến trúc <strong>Reanimated</strong> chạy trên UI Thread, cấu hình <strong>TanStack Query</strong> và giải đáp thắc mắc về <strong>TurboReactPackage</strong>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>2</strong> Chương</span>
+            <span class="stat-pill"><strong>10</strong> Mục chính</span>
+            <span class="stat-pill"><strong>3</strong> Step-by-Step Solvers</span>
+            <span class="stat-pill"><strong>1</strong> Sơ đồ 2.5D Isometric</span>
+            <span class="stat-pill"><strong>2</strong> Sơ đồ Mermaid</span>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             CHƯƠNG 1: KIẾN THỨC
+             ================================================================ -->
+        <div class="chapter-banner" id="chapter-1">
+          <span class="chapter-banner__num">1.</span>
+          <h2>Kiến thức</h2>
+          <span class="chapter-banner__sub">9 mục thực chiến · Debug, CLI, Hooks &amp; Reanimated</span>
+        </div>
+
+        <!-- 1. DEBUG -->
+        <section class="doc-section" id="sec-1" data-toc="sec-1" data-title="1. Debug">
+          <!-- 1.1 Quick Fixes -->
+          <div class="doc-subsection" id="sec-1-1" data-toc="sec-1-1" data-title="1.1 Quick Fixes & Errors">
+            <article class="card step-card">
+              <header class="step-card__head">
+                <span class="step-card__count">1. Debug · 1.1 Quick Fixes &amp; Errors</span>
+                <span class="kind kind--solution"><span class="kind__text">Troubleshooting</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">Bảng tra cứu lỗi thường gặp &amp; cách xử lý nhanh</h3>
+                <div class="step-card__body">
+                  <p>Tổng hợp <strong>11 lỗi thực chiến</strong> khi làm việc với React Native CLI, Rspack/Module Federation, Gradle và các thư viện Native (VNPT eKYC SDK, model AI, TypeScript). Lọc theo nhóm để tra cứu tức thì.</p>
+                </div>
+
+                <div class="filter-bar" role="group" aria-label="Lọc lỗi theo nhóm">
+                  <button class="filter-chip is-active" type="button" data-debug-filter="all">Tất cả (11)</button>
+                  <button class="filter-chip" type="button" data-debug-filter="android">Android / Gradle</button>
+                  <button class="filter-chip" type="button" data-debug-filter="js">JS / TS / Rspack</button>
+                  <button class="filter-chip" type="button" data-debug-filter="windows">Windows / Path</button>
+                </div>
+
+                <div class="debug-grid" id="debugGrid">
+                  <!-- 1 -->
+                  <div class="debug-item" data-cat="android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Can't find View Manager</span>
+                      <span class="debug-tag">Android / JS</span>
+                    </div>
+                    <p class="debug-item__fix">→ Rebuild Metro và APK.</p>
+                  </div>
+
+                  <!-- 2 -->
+                  <div class="debug-item" data-cat="windows android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">filename longer than 260 characters</span>
+                      <span class="debug-tag">Windows / CMake</span>
+                    </div>
+                    <p class="debug-item__fix">→ Cài đặt <a href="https://github.com/ninja-build/ninja/releases" target="_blank" rel="noopener">ninja</a> bản mới nhất và thay thế ninja trong SDK/CMake (<code>C:\Users\&lt;Tên_User_Của_Bạn&gt;\AppData\Local\Android\Sdk\cmake</code>), sau đó chạy lệnh PowerShell (Administrator):</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">ps1</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy command" data-copy='New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force'><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code><span class="tok-f">New-ItemProperty</span> <span class="tok-k">-Path</span> <span class="tok-s">"HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem"</span> <span class="tok-k">-Name</span> <span class="tok-s">"LongPathsEnabled"</span> <span class="tok-k">-Value</span> <span class="tok-n">1</span> <span class="tok-k">-PropertyType</span> DWORD <span class="tok-k">-Force</span></code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 3 -->
+                  <div class="debug-item" data-cat="js">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Shared module is not available for eager consumption</span>
+                      <span class="debug-tag">Rspack / Federation</span>
+                    </div>
+                    <p class="debug-item__fix">→ Setup lại <code>rspack.config.mjs</code> theo tài liệu callback.</p>
+                  </div>
+
+                  <!-- 4 -->
+                  <div class="debug-item" data-cat="js">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">[runtime not ready]: Error: [ Federation Runtime ]: Invalid loadShareSync function call from runtime #RUNTIME-006</span>
+                      <span class="debug-tag">Rspack / Federation</span>
+                    </div>
+                    <p class="debug-item__fix">→ Kiểm tra lại <code>shared</code> trong <code>rspack.config.mjs</code>.</p>
+                  </div>
+
+                  <!-- 5 -->
+                  <div class="debug-item" data-cat="js">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Không nhận @alias</span>
+                      <span class="debug-tag">TypeScript</span>
+                    </div>
+                    <p class="debug-item__fix">→ Kiểm tra lỗi biên dịch TypeScript và cấu hình alias bằng lệnh:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">sh</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy command" data-copy="npx tsc --noEmit"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code>$ <span class="tok-f">npx</span> tsc <span class="tok-k">--noEmit</span></code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 6 -->
+                  <div class="debug-item" data-cat="js">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Bọc Provider ở đâu để dùng được store trong mini app</span>
+                      <span class="debug-tag">SuperApp / Navigation</span>
+                    </div>
+                    <p class="debug-item__fix">→ Bọc bên ngoài <code>Stack.Navigator</code> của mini app.</p>
+                  </div>
+
+                  <!-- 7 -->
+                  <div class="debug-item" data-cat="android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Build Gradle lỗi</span>
+                      <span class="debug-tag">Gradle</span>
+                    </div>
+                    <p class="debug-item__fix">→ Xóa <code>.gradle</code> và build chạy lệnh:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">sh</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy command" data-copy="./gradlew --stop&#10;./gradlew clean"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code><span class="tok-f">./gradlew</span> <span class="tok-k">--stop</span>
+<span class="tok-f">./gradlew</span> clean</code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 8 -->
+                  <div class="debug-item" data-cat="android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err">Lỗi không hiện icon trong app</span>
+                      <span class="debug-tag">Android APK</span>
+                    </div>
+                    <p class="debug-item__fix">→ Build lại APK:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">cmd</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy command" data-copy="./gradlew clean&#10;./gradlew assembleRelease"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code><span class="tok-f">./gradlew</span> clean
+<span class="tok-f">./gradlew</span> assembleRelease</code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 9 -->
+                  <div class="debug-item" data-cat="android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err"><code>E  FD: Failed to open the model_data file descriptor.</code></span>
+                      <span class="debug-tag">Android Resources</span>
+                    </div>
+                    <p class="debug-item__fix">→ Thêm <code>noCompress</code> vào <code>apps/host-app/android/app/build.gradle</code>:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">groovy</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy code" data-copy='android {&#10;    androidResources {&#10;        noCompress += ["bic", "tflite", "onnx", "bin"]&#10;    }&#10;}'><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code>android {
+    <span class="tok-c">...</span>
+    androidResources {
+        noCompress += [<span class="tok-s">"bic"</span>, <span class="tok-s">"tflite"</span>, <span class="tok-s">"onnx"</span>, <span class="tok-s">"bin"</span>]
+    }
+}</code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 10 -->
+                  <div class="debug-item" data-cat="android">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err"><code>NoClassDefFoundError: Landroidx/viewbinding/ViewBindings;</code> (VNPT eKYC SDK)</span>
+                      <span class="debug-tag">AndroidX / AAR</span>
+                    </div>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">logcat</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy log" data-copy="java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/viewbinding/ViewBindings;&#10;    at com.vnptit.idg.sdk.m1.onCreateView(SourceFile:2)&#10;Caused by: java.lang.ClassNotFoundException: Didn't find class &quot;androidx.viewbinding.ViewBindings&quot;"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code>java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/viewbinding/ViewBindings;
+    at com.vnptit.idg.sdk.m1.onCreateView(SourceFile:2)
+Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.viewbinding.ViewBindings"</code></pre>
+                    </div>
+                    <p class="debug-item__fix">→ Giao diện của VNPT eKYC SDK (<code>ekyc_sdk-release-v3.6.6.aar</code>) được phát triển bằng cơ chế Android ViewBinding và sử dụng một số thư viện AndroidX (AppCompat, ConstraintLayout, Barcode Scanner ZXing, Bouncy Castle). Khi SDK cố gắng inflate layout qua <code>ViewBindings.findChildViewById</code>, ứng dụng bị crash do thiếu thư viện runtime <code>androidx.databinding:viewbinding</code> và các thư viện hỗ trợ liên quan:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">groovy</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy dependencies" data-copy='dependencies {&#10;  // Thư viện phụ thuộc bắt buộc của VNPT eKYC SDK&#10;  implementation "androidx.appcompat:appcompat:1.7.0"&#10;  implementation "androidx.constraintlayout:constraintlayout:2.2.0"&#10;  implementation "org.bouncycastle:bcpkix-jdk15on:1.70"&#10;  implementation("me.dm7.barcodescanner:zxing:1.9.8") {&#10;    exclude group: "com.android.support"&#10;  }&#10;  implementation "com.airbnb.android:lottie:6.4.0"&#10;  implementation "androidx.core:core-ktx:1.13.1"&#10;  implementation "androidx.databinding:viewbinding:8.7.2" // <-- ViewBinding&#10;}'><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code>dependencies {
+  <span class="tok-c">...</span>
+  <span class="tok-c">// Thư viện phụ thuộc bắt buộc của VNPT eKYC SDK</span>
+  <span class="tok-k">implementation</span> <span class="tok-s">"androidx.appcompat:appcompat:1.7.0"</span>
+  <span class="tok-k">implementation</span> <span class="tok-s">"androidx.constraintlayout:constraintlayout:2.2.0"</span>
+  <span class="tok-k">implementation</span> <span class="tok-s">"org.bouncycastle:bcpkix-jdk15on:1.70"</span>
+  <span class="tok-k">implementation</span>(<span class="tok-s">"me.dm7.barcodescanner:zxing:1.9.8"</span>) {
+    <span class="tok-k">exclude</span> group: <span class="tok-s">"com.android.support"</span>
+  }
+  <span class="tok-k">implementation</span> <span class="tok-s">"com.airbnb.android:lottie:6.4.0"</span>
+  <span class="tok-k">implementation</span> <span class="tok-s">"androidx.core:core-ktx:1.13.1"</span>
+  <span class="tok-k">implementation</span> <span class="tok-s">"androidx.databinding:viewbinding:8.7.2"</span> <span class="tok-c">// &lt;-- ViewBinding</span>
+}</code></pre>
+                    </div>
+                  </div>
+
+                  <!-- 11 -->
+                  <div class="debug-item" data-cat="js">
+                    <div class="debug-item__head">
+                      <span class="debug-item__err"><code>Property 'create' does not exist on type 'typeof import(".../StyleSheet")'.ts(2339)</code></span>
+                      <span class="debug-tag">tsconfig.json</span>
+                    </div>
+                    <p class="debug-item__fix">→ Gỡ <code>react-native-strict-api</code> khỏi <code>customConditions</code> trong <code>tsconfig.json</code> (full path: <code>d:/SourceCode/SuperAppShowcase/packages/ekyc-sdk/example/node_modules/react-native/types_generated/Libraries/StyleSheet/StyleSheet</code>):</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">diff</span>
+                      <button class="blk-code__copy" type="button" aria-label="Copy config" data-copy='"customConditions": [&#10;    "xungchan-ekyc-core-source"&#10;],'><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code>  <span class="tok-s">"customConditions"</span>: [
+<span class="tok-del">-      "xungchan-ekyc-core-source",</span>
+<span class="tok-del">-      "react-native-strict-api"</span>
+<span class="tok-add">+      "xungchan-ekyc-core-source"</span>
+  ],</code></pre>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 1.2 Network request failed / Stream Closed (Step-by-Step Solver + Mermaid) -->
+          <div class="doc-subsection" id="sec-1-2" data-toc="sec-1-2" data-title="1.2 Network request failed / Stream Closed">
+            <div class="solver" data-solver="stream-closed">
+              <!-- Checklist Progress Card -->
+              <div class="card learn-card">
+                <div class="learn-card__head">
+                  <span class="learn-card__title">Stream Closed Solver</span>
+                  <span class="learn-card__count" data-solver-count>1/6</span>
+                </div>
+                <ol class="goals">
+                  <li><button class="goal is-active is-done" type="button" data-goto="0"><span class="goal__badge">✓</span><span>Nhận dạng lỗi</span></button></li>
+                  <li><button class="goal" type="button" data-goto="1"><span class="goal__badge">2</span><span>Nguyên nhân gốc rễ</span></button></li>
+                  <li><button class="goal" type="button" data-goto="2"><span class="goal__badge">3</span><span>Cách 1: RNBU (Khuyên dùng)</span></button></li>
+                  <li><button class="goal" type="button" data-goto="3"><span class="goal__badge">4</span><span>Cách 2: Native Module</span></button></li>
+                  <li><button class="goal" type="button" data-goto="4"><span class="goal__badge">5</span><span>Cách 3: patch-package</span></button></li>
+                  <li><button class="goal" type="button" data-goto="5"><span class="goal__badge">6</span><span>Cách 4 &amp; Lưu ý FormData</span></button></li>
+                </ol>
+              </div>
+
+              <!-- Active Step Card -->
+              <div class="card step-card">
+                <header class="step-card__head">
+                  <span class="step-card__count" data-solver-step-text>Step 1 of 6 · RN 0.85+ vs 0.78.2</span>
+                  <span class="kind kind--solution"><span class="kind__text">Deep-Dive Fix</span></span>
+                </header>
+
+                <div class="step-card__view">
+                  <!-- Pane 0 -->
+                  <div class="solver-pane is-active" data-pane="0" data-short="Triệu chứng">
+                    <h3 class="step-card__title">1. Nhận dạng lỗi: <code>Network request failed</code> / <code>Stream Closed</code></h3>
+                    <div class="step-card__body">
+                      <ul>
+                        <li><strong>Môi trường xảy ra:</strong> Thường gặp trên <strong>Android</strong> ở chế độ <strong>Debug</strong> (<code>__DEV__ = true</code>) khi nâng cấp lên <strong>React Native 0.85+</strong> (hoặc các bản 0.8x có Modern DevTools). Khi downgrade xuống <strong>React Native 0.78.2</strong> hoặc khi build <strong>Release APK</strong>, lỗi này hoàn toàn biến mất.</li>
+                        <li><strong>Nguồn gốc dữ liệu:</strong> File ảnh/video được lấy từ camera hoặc bộ nhớ tạm (ví dụ output <code>photo.path</code> của thư viện <code>react-native-vision-camera</code>, <code>react-native-image-picker</code>) với đường dẫn bắt đầu bằng <code>file://</code>.</li>
+                      </ul>
+                      <p class="step-card__subtitle">Thông báo lỗi phía JavaScript</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">text</span>
+                        <button class="blk-code__copy" type="button" data-copy="TypeError: Network request failed"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code>TypeError: Network request failed</code></pre>
+                      </div>
+                      <p class="step-card__subtitle">Logcat / Native OkHttp Exception</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">logcat</span>
+                        <button class="blk-code__copy" type="button" data-copy="java.io.IOException: Stream Closed"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code>java.io.IOException: Stream Closed
+   hoặc: java.io.IOException: closed
+   hoặc: java.net.ProtocolException: unexpected end of stream
+at okio.RealBufferedSource.read(RealBufferedSource.kt)
+at okhttp3.internal.http1.Http1ExchangeCodec$KnownLengthSink.write(Http1ExchangeCodec.kt)
+...
+at com.facebook.react.modules.network.NetworkingModule$sendRequest$2.onFailure(NetworkingModule.kt)</code></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pane 1 -->
+                  <div class="solver-pane" data-pane="1" data-short="Root Cause">
+                    <h3 class="step-card__title">2. Nguyên nhân kỹ thuật chuyên sâu (Root Cause Analysis)</h3>
+                    <div class="step-card__body">
+                      <p>Lỗi bắt nguồn từ một <strong>regression bug trong tầng Native Android Networking (<code>NetworkingModule.kt</code>)</strong> khi Meta tích hợp tính năng DevTools Network Inspector mới:</p>
+                      <ol>
+                        <li><strong>Tự động đọc trước RequestBody trong Debug:</strong> Tại <code>node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/network/NetworkingModule.kt</code> (dòng 613):
+                          <div class="blk blk-code-wrap">
+                            <span class="blk-code__meta">kotlin</span>
+                            <button class="blk-code__copy" type="button" data-copy="if (ReactBuildConfig.DEBUG) NetworkEventUtil.getRequestBodyPreview(request.body())"><span class="blk-code__copy-label">Copy</span></button>
+                            <pre class="blk-code"><code><span class="tok-k">if</span> (ReactBuildConfig.DEBUG) NetworkEventUtil.<span class="tok-f">getRequestBodyPreview</span>(request.<span class="tok-f">body</span>())</code></pre>
+                          </div>
+                        </li>
+                        <li><strong>Thiếu khai báo <code>isOneShot()</code> trong <code>RequestBodyUtil.kt</code>:</strong> Khi upload file <code>file://</code>, <code>NetworkingModule</code> mở <code>FileInputStream</code> qua <code>ContentResolver</code> và bọc vào một <code>RequestBody</code> ẩn danh. Vì không override <code>isOneShot()</code>, OkHttp mặc định coi <code>isOneShot() == false</code> (cho phép đọc lại nhiều lần):
+                          <div class="blk blk-code-wrap">
+                            <span class="blk-code__meta">kotlin</span>
+                            <button class="blk-code__copy" type="button" data-copy="override fun isOneShot(): Boolean = true"><span class="blk-code__copy-label">Copy</span></button>
+                            <pre class="blk-code"><code><span class="tok-c">// RequestBodyUtil.kt</span>
+<span class="tok-k">fun</span> <span class="tok-f">create</span>(mediaType: MediaType?, inputStream: InputStream): RequestBody {
+  <span class="tok-k">return object</span> : RequestBody() {
+    <span class="tok-k">override fun</span> <span class="tok-f">contentType</span>(): MediaType? = mediaType
+    <span class="tok-k">override fun</span> <span class="tok-f">contentLength</span>(): Long = ...
+    <span class="tok-c">// ⚠️ BUG: KHÔNG override fun isOneShot(): Boolean = true!</span>
+    <span class="tok-k">override fun</span> <span class="tok-f">writeTo</span>(sink: BufferedSink) {
+      <span class="tok-k">var</span> source: Source? = <span class="tok-k">null</span>
+      <span class="tok-k">try</span> {
+        source = Okio.<span class="tok-f">source</span>(inputStream)
+        sink.<span class="tok-f">writeAll</span>(source)
+      } <span class="tok-k">finally</span> {
+        source?.<span class="tok-k">let</span> { <span class="tok-f">closeQuietly</span>(it) } <span class="tok-c">// &lt;-- ĐÓNG STREAM KHI ĐỌC XONG!</span>
+      }
+    }
+  }
+}</code></pre>
+                          </div>
+                        </li>
+                        <li><strong>DevTools Preview đọc cạn và đóng luôn <code>FileInputStream</code>:</strong> Do <code>body.isOneShot()</code> trả về <code>false</code>, <code>getRequestBodyPreview</code> liền gọi <code>body.writeTo(buffer)</code>, đọc sạch toàn bộ dữ liệu và khối <code>finally { closeQuietly(...) }</code> <strong>đã đóng hoàn toàn stream</strong>.</li>
+                        <li><strong>OkHttp bị crash khi ghi dữ liệu ra Socket:</strong> OkHttp background thread gọi lại <code>body.writeTo(networkSink)</code> lần thứ hai → ném <code>IOException: Stream Closed</code> → kích hoạt <code>onFailure</code> → trả lỗi <code>Network request failed</code> về JS.</li>
+                      </ol>
+
+                      <!-- Mermaid Sequence Diagram -->
+                      <figure class="blk blk-mermaid" data-fallback="stream-seq">
+                        <div class="mermaid" data-source="sequenceDiagram
+  autonumber
+  participant JS as JS FormData (file://)
+  participant NM as NetworkingModule.kt
+  participant DT as NetworkEventUtil (Debug)
+  participant RB as RequestBodyUtil
+  participant OK as OkHttp Socket
+  JS->>NM: POST multipart/form-data
+  NM->>DT: getRequestBodyPreview(body)
+  DT->>RB: isOneShot() ? -> false (Bug!)
+  DT->>RB: 1st writeTo(buffer)
+  RB-->>RB: finally: closeQuietly(stream)
+  NM->>OK: sendRequest()
+  OK->>RB: 2nd writeTo(networkSink)
+  RB--xOK: IOException: Stream Closed
+  OK--xJS: TypeError: Network request failed">sequenceDiagram
+  autonumber
+  participant JS as JS FormData (file://)
+  participant NM as NetworkingModule.kt
+  participant DT as NetworkEventUtil (Debug)
+  participant RB as RequestBodyUtil
+  participant OK as OkHttp Socket
+  JS->>NM: POST multipart/form-data
+  NM->>DT: getRequestBodyPreview(body)
+  DT->>RB: isOneShot() ? -> false (Bug!)
+  DT->>RB: 1st writeTo(buffer)
+  RB-->>RB: finally: closeQuietly(stream)
+  NM->>OK: sendRequest()
+  OK->>RB: 2nd writeTo(networkSink)
+  RB--xOK: IOException: Stream Closed
+  OK--xJS: TypeError: Network request failed</div>
+                        <figcaption class="blk-mermaid__caption">Chuỗi sự kiện gây lỗi Stream Closed trong chế độ Debug trên React Native 0.85+</figcaption>
+                      </figure>
+
+                      <div class="blk blk-callout is-insight">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        <div>
+                          <p><strong>Tại sao RN 0.78.2 lại không bị?</strong> Ở React Native 0.78.2, cơ chế Modern DevTools Network Inspector (<code>NetworkEventUtil</code> / <code>getRequestBodyPreview</code>) chưa tồn tại. <code>body.writeTo()</code> chỉ được OkHttp gọi <strong>đúng một lần duy nhất</strong> khi truyền dữ liệu qua socket mạng, do đó file stream không bao giờ bị đọc trước hay đóng trước.</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pane 2 -->
+                  <div class="solver-pane" data-pane="2" data-short="Cách 1: RNBU">
+                    <h3 class="step-card__title">3. Cách 1: Dùng <code>react-native-blob-util</code> (Khuyên dùng)</h3>
+                    <div class="step-card__body">
+                      <p>Khuyên dùng cho <strong>Production &amp; eKYC</strong>: bỏ qua <code>fetch</code> và <code>NetworkingModule</code> của React Native, sử dụng thư viện <code>react-native-blob-util</code> (đã có sẵn trong dự án) để upload file trực tiếp từ disk qua background thread riêng biệt.</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">ts</span>
+                        <button class="blk-code__copy" type="button" data-copy="import ReactNativeBlobUtil from 'react-native-blob-util';&#10;&#10;export async function uploadFileViaRNBU(url: string, filePath: string, additionalData: any) {&#10;  // Chuẩn hóa path: bỏ prefix file:// nếu có&#10;  const cleanPath = filePath.replace('file://', '');&#10;&#10;  return await ReactNativeBlobUtil.fetch(&#10;    'POST',&#10;    url,&#10;    {&#10;      'Content-Type': 'multipart/form-data',&#10;      'Authorization': 'Bearer ...',&#10;    },&#10;    [&#10;      {&#10;        name: 'file',&#10;        filename: 'image.jpg',&#10;        type: 'image/jpeg',&#10;        data: ReactNativeBlobUtil.wrap(cleanPath),&#10;      },&#10;      {&#10;        name: 'ekycRequest',&#10;        data: JSON.stringify(additionalData),&#10;      },&#10;    ]&#10;  );&#10;}"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-k">import</span> ReactNativeBlobUtil <span class="tok-k">from</span> <span class="tok-s">'react-native-blob-util'</span>;
+
+<span class="tok-k">export async function</span> <span class="tok-f">uploadFileViaRNBU</span>(url: <span class="tok-t">string</span>, filePath: <span class="tok-t">string</span>, additionalData: <span class="tok-t">any</span>) {
+  <span class="tok-c">// Chuẩn hóa path: bỏ prefix file:// nếu có</span>
+  <span class="tok-k">const</span> cleanPath = filePath.<span class="tok-f">replace</span>(<span class="tok-s">'file://'</span>, <span class="tok-s">''</span>);
+
+  <span class="tok-k">return await</span> ReactNativeBlobUtil.<span class="tok-f">fetch</span>(
+    <span class="tok-s">'POST'</span>,
+    url,
+    {
+      <span class="tok-s">'Content-Type'</span>: <span class="tok-s">'multipart/form-data'</span>,
+      <span class="tok-s">'Authorization'</span>: <span class="tok-s">'Bearer ...'</span>,
+    },
+    [
+      {
+        name: <span class="tok-s">'file'</span>,
+        filename: <span class="tok-s">'image.jpg'</span>,
+        type: <span class="tok-s">'image/jpeg'</span>,
+        data: ReactNativeBlobUtil.<span class="tok-f">wrap</span>(cleanPath),
+      },
+      {
+        name: <span class="tok-s">'ekycRequest'</span>,
+        data: JSON.<span class="tok-f">stringify</span>(additionalData),
+      },
+    ]
+  );
+}</code></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pane 3 -->
+                  <div class="solver-pane" data-pane="3" data-short="Cách 2: Native">
+                    <h3 class="step-card__title">4. Cách 2: Tự viết Custom Native Module Upload</h3>
+                    <div class="step-card__body">
+                      <p>Đây là <strong>Best Practice cho SDK độc lập</strong>: tạo một Native Module nhỏ riêng biệt (Android Kotlin + iOS Swift) sử dụng <code>OkHttpClient</code> độc lập với <code>RequestBody.create(File)</code>.</p>
+                      <ul>
+                        <li>Trong OkHttp, <code>RequestBody.create(File, mediaType)</code> sẽ mở một <code>Source</code> mới từ <code>File</code> mỗi khi phương thức <code>writeTo()</code> được gọi — <strong>không bao giờ bị lỗi <code>Stream Closed</code></strong> dù có retry hay inspect.</li>
+                        <li>Xử lý hoàn toàn trên background thread (<code>Dispatchers.IO</code>), không chiếm dụng JS Thread, đảm bảo camera và UI luôn mượt mà.</li>
+                      </ul>
+                      <div class="blk blk-callout is-tip">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                        <p><strong>Khi nào chọn cách này?</strong> Khi bạn đóng gói eKYC SDK / module dùng lại giữa nhiều host app khác nhau mà không muốn phụ thuộc vào bản vá React Native hay thư viện upload bên thứ ba.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pane 4 -->
+                  <div class="solver-pane" data-pane="4" data-short="Cách 3: Patch">
+                    <h3 class="step-card__title">5. Cách 3: Patch React Native bằng <code>patch-package</code></h3>
+                    <div class="step-card__body">
+                      <p>Nếu bắt buộc phải dùng <code>fetch</code>, can thiệp sửa trực tiếp file <code>node_modules/react-native/ReactAndroid/src/main/java/com/facebook/react/modules/network/RequestBodyUtil.kt</code>, tại hàm <code>create(mediaType, inputStream)</code> thêm dòng <code>isOneShot()</code>:</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">kotlin</span>
+                        <button class="blk-code__copy" type="button" data-copy="override fun isOneShot(): Boolean = true"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-k">@JvmStatic</span>
+<span class="tok-k">fun</span> <span class="tok-f">create</span>(mediaType: MediaType?, inputStream: InputStream): RequestBody {
+  <span class="tok-k">return object</span> : RequestBody() {
+    <span class="tok-k">override fun</span> <span class="tok-f">contentType</span>(): MediaType? = mediaType
+
+<span class="tok-add">+   override fun isOneShot(): Boolean = true // &lt;-- THÊM DÒNG NÀY</span>
+
+    <span class="tok-k">override fun</span> <span class="tok-f">contentLength</span>(): Long {
+      ...</code></pre>
+                      </div>
+                      <p class="step-card__subtitle">Sau đó lưu lại patch:</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">bash</span>
+                        <button class="blk-code__copy" type="button" data-copy="npx patch-package react-native"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code>$ <span class="tok-f">npx</span> patch-package react-native</code></pre>
+                      </div>
+                      <div class="blk blk-callout is-insight">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                        <p><strong>Cơ chế:</strong> Khi khai báo <code>isOneShot() = true</code>, <code>NetworkEventUtil.getRequestBodyPreview</code> kiểm tra thấy body là one-shot và lập tức bỏ qua việc đọc trước (<code>return "[Preview unavailable]"</code>), giữ nguyên <code>FileInputStream</code> cho OkHttp gửi qua mạng.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Pane 5 -->
+                  <div class="solver-pane" data-pane="5" data-short="Cách 4 &amp; Lưu ý">
+                    <h3 class="step-card__title">6. Cách 4 (Base64 / Data URI) &amp; Lưu ý <code>FormData</code></h3>
+                    <div class="step-card__body">
+                      <p>Giải pháp tình thế ở tầng JS nếu chỉ upload ảnh kích thước nhỏ và không muốn đổi thư viện native:</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">ts</span>
+                        <button class="blk-code__copy" type="button" data-copy="export async function toBase64DataUri(fileUri: string): Promise<string> {&#10;  const response = await fetch(fileUri);&#10;  const blob = await response.blob();&#10;  return new Promise((resolve, reject) => {&#10;    const reader = new FileReader();&#10;    reader.onload = () => resolve(reader.result as string);&#10;    reader.onerror = reject;&#10;    reader.readAsDataURL(blob);&#10;  });&#10;}"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-k">export async function</span> <span class="tok-f">toBase64DataUri</span>(fileUri: <span class="tok-t">string</span>): <span class="tok-t">Promise</span>&lt;<span class="tok-t">string</span>&gt; {
+  <span class="tok-k">const</span> response = <span class="tok-k">await</span> <span class="tok-f">fetch</span>(fileUri);
+  <span class="tok-k">const</span> blob = <span class="tok-k">await</span> response.<span class="tok-f">blob</span>();
+  <span class="tok-k">return new</span> <span class="tok-t">Promise</span>((resolve, reject) =&gt; {
+    <span class="tok-k">const</span> reader = <span class="tok-k">new</span> <span class="tok-t">FileReader</span>();
+    reader.onload = () =&gt; <span class="tok-f">resolve</span>(reader.result <span class="tok-k">as string</span>);
+    reader.onerror = reject;
+    reader.<span class="tok-f">readAsDataURL</span>(blob);
+  });
+}
+<span class="tok-c">// Dùng uri bắt đầu bằng data:image/jpeg;base64,... truyền vào FormData</span></code></pre>
+                      </div>
+
+                      <div class="blk blk-callout is-warning">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                        <p><strong>Lưu ý:</strong> Cách Base64 gây tốn RAM do tải toàn bộ file vào JS heap, không khuyến nghị cho ảnh độ phân giải cao hoặc file lớn.</p>
+                      </div>
+
+                      <div class="blk blk-callout is-tip">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                        <div>
+                          <p><strong>Lưu ý bổ sung khi làm việc với <code>FormData</code> trên Android:</strong></p>
+                          <ul>
+                            <li>Luôn đảm bảo URI có tiền tố <code>file://</code> (ví dụ <code>file:///data/user/0/...</code>) khi đưa vào <code>fetch</code>, vì Android <code>ContentResolver</code> sẽ báo lỗi <code>Unknown URI</code> nếu không có scheme.</li>
+                            <li><strong>Tuyệt đối không</strong> tự ý set <code>'Content-Type': 'multipart/form-data'</code> thủ công trong header của <code>fetch</code> (hãy để <code>fetch</code> / <code>FormData</code> tự động sinh kèm chuỗi <code>boundary</code>).</li>
+                            <li>Đối tượng file gắn vào <code>FormData</code> bắt buộc phải có đầy đủ 3 trường: <code>{ uri, name, type }</code> (ví dụ <code>type: 'image/jpeg'</code>).</li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Solver Bottom Stepper -->
+                <div class="solver-bar">
+                  <div class="stepper" data-stepper></div>
+                  <div class="solver-nav">
+                    <button class="btn" type="button" data-prev>Previous</button>
+                    <button class="btn btn--primary" type="button" data-next>Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 1.3 Frame Processor Error (Worklet) -->
+          <div class="doc-subsection" id="sec-1-3" data-toc="sec-1-3" data-title="1.3 Frame Processor Error (Worklet)">
+            <div class="solver" data-solver="worklet-error">
+              <div class="card learn-card">
+                <div class="learn-card__head">
+                  <span class="learn-card__title">Worklet Error Solver</span>
+                  <span class="learn-card__count" data-solver-count>1/3</span>
+                </div>
+                <ol class="goals">
+                  <li><button class="goal is-active is-done" type="button" data-goto="0"><span class="goal__badge">✓</span><span>Hiện tượng lỗi</span></button></li>
+                  <li><button class="goal" type="button" data-goto="1"><span class="goal__badge">2</span><span>Phân tích 2 nguyên nhân</span></button></li>
+                  <li><button class="goal" type="button" data-goto="2"><span class="goal__badge">3</span><span>Cách khắc phục</span></button></li>
+                </ol>
+              </div>
+
+              <div class="card step-card">
+                <header class="step-card__head">
+                  <span class="step-card__count" data-solver-step-text>Step 1 of 3 · VisionCamera</span>
+                  <span class="kind kind--solution"><span class="kind__text">Issue Solver</span></span>
+                </header>
+                <div class="step-card__view">
+                  <div class="solver-pane is-active" data-pane="0" data-short="Hiện tượng">
+                    <h3 class="step-card__title"><code>Frame Processor Error: Regular javascript function '' cannot be shared</code></h3>
+                    <div class="step-card__body">
+                      <p><strong>Hiện tượng:</strong> Mở Camera / Frame Processor bị crash màn hình đỏ báo lỗi <code>Frame Processor Error</code> do JS function không thể chia sẻ sang VisionCamera Worklet thread.</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">error</span>
+                        <button class="blk-code__copy" type="button" data-copy="Frame Processor Error: Regular javascript function '' cannot be shared. Try decorating the function with the 'worklet' keyword to allow the javascript function to be used as a worklet., js engine: VisionCamera"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code>Frame Processor Error: Regular javascript function '' cannot be shared. Try decorating the function with the 'worklet' keyword to allow the javascript function to be used as a worklet., js engine: VisionCamera</code></pre>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="solver-pane" data-pane="1" data-short="Nguyên nhân">
+                    <h3 class="step-card__title">2 nguyên nhân phổ biến</h3>
+                    <div class="step-card__body">
+                      <ol>
+                        <li>Hàm JS truyền vào <code>useFrameProcessor</code> hoặc <code>runAsync</code> chưa được gắn chỉ thị <code>'worklet';</code> ở đầu hàm.</li>
+                        <li>Nếu trong source code đã có <code>'worklet';</code> nhưng vẫn bị lỗi: Do khi build thư viện (<code>bob build</code> / <code>yarn prepare</code>), Babel chưa áp dụng plugin <code>react-native-worklets-core/plugin</code> (hoặc <code>react-native-reanimated/plugin</code>). Mặc định <code>react-native-builder-bob</code> bỏ qua file <code>babel.config.js</code> (<code>configFile: false</code>).</li>
+                      </ol>
+                    </div>
+                  </div>
+
+                  <div class="solver-pane" data-pane="2" data-short="Khắc phục">
+                    <h3 class="step-card__title">Khắc phục theo từng trường hợp</h3>
+                    <div class="step-card__body">
+                      <p><strong>Trường hợp 1 (Thiếu từ khóa):</strong> Khai báo <code>'worklet';</code> ngay dòng đầu tiên trong callback của <code>useFrameProcessor</code> và <code>runAsync</code>.</p>
+                      <p><strong>Trường hợp 2 (Lỗi khi build thư viện NPM/Local):</strong> Cấu hình <code>package.json</code> của thư viện trong mục <code>react-native-builder-bob</code> để kích hoạt <code>configFile: true</code>:</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">json</span>
+                        <button class="blk-code__copy" type="button" data-copy='"react-native-builder-bob": {&#10;  "targets": [&#10;    [&#10;      "module",&#10;      {&#10;        "esm": true,&#10;        "configFile": true&#10;      }&#10;    ]&#10;  ]&#10;}'><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-s">"react-native-builder-bob"</span>: {
+  <span class="tok-s">"targets"</span>: [
+    [
+      <span class="tok-s">"module"</span>,
+      {
+        <span class="tok-s">"esm"</span>: <span class="tok-k">true</span>,
+<span class="tok-add">+       "configFile": true</span>
+      }
+    ]
+  ]
+}</code></pre>
+                      </div>
+                      <p class="step-card__subtitle">Khai báo plugin trong <code>babel.config.js</code> của thư viện:</p>
+                      <div class="blk blk-code-wrap">
+                        <span class="blk-code__meta">js</span>
+                        <button class="blk-code__copy" type="button" data-copy="module.exports = {&#10;  presets: ['module:react-native-builder-bob/babel-preset'],&#10;  plugins: [['react-native-worklets-core/plugin']],&#10;};"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code>module.exports = {
+  presets: [<span class="tok-s">'module:react-native-builder-bob/babel-preset'</span>],
+  plugins: [[<span class="tok-s">'react-native-worklets-core/plugin'</span>]],
+};</code></pre>
+                      </div>
+                      <div class="blk blk-callout is-tip">
+                        <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                        <p><strong>Xác nhận:</strong> Chạy lại <code>yarn prepare</code> (hoặc <code>bob build</code>) trước khi release / publish package.</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="solver-bar">
+                  <div class="stepper" data-stepper></div>
+                  <div class="solver-nav">
+                    <button class="btn" type="button" data-prev>Previous</button>
+                    <button class="btn btn--primary" type="button" data-next>Next</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. GRADLE -->
+        <section class="doc-section" id="sec-2" data-toc="sec-2" data-title="2. Gradle">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">Section 2 of 9</span>
+              <span class="kind kind--concept"><span class="kind__text">CLI Reference</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">2. Gradle</h3>
+              <div class="cmd-list">
+                <div class="cmd-row">
+                  <div class="cmd-row__label">Build APK (Release)</div>
+                  <div class="blk-code-wrap">
+                    <span class="blk-code__meta">cmd</span>
+                    <button class="blk-code__copy" type="button" data-copy=".\gradlew assembleRelease"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-f">.\gradlew</span> assembleRelease</code></pre>
+                  </div>
+                </div>
+                <div class="cmd-row">
+                  <div class="cmd-row__label">Install APK</div>
+                  <div class="blk-code-wrap">
+                    <span class="blk-code__meta">cmd</span>
+                    <button class="blk-code__copy" type="button" data-copy="adb install app-release.apk"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-f">adb</span> install app-release.apk</code></pre>
+                  </div>
+                </div>
+                <div class="cmd-row">
+                  <div class="cmd-row__label">Build và cài APK debug</div>
+                  <div class="blk-code-wrap">
+                    <span class="blk-code__meta">cmd</span>
+                    <button class="blk-code__copy" type="button" data-copy=".\gradlew installDebug"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-f">.\gradlew</span> installDebug</code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 3. TẠO PROJECT -->
+        <section class="doc-section" id="sec-3" data-toc="sec-3" data-title="3. Tạo project">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">Section 3 of 9</span>
+              <span class="kind kind--concept"><span class="kind__text">CLI Command</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">3. Tạo project</h3>
+              <div class="step-card__body">
+                <p>Khởi tạo dự án React Native mới bằng <strong>Community CLI</strong>:</p>
+              </div>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">cmd</span>
+                <button class="blk-code__copy" type="button" data-copy="npx @react-native-community/cli@latest init <Name>"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>$ <span class="tok-f">npx</span> @react-native-community/cli@latest init &lt;Name&gt;</code></pre>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 4. RUN PROJECT -->
+        <section class="doc-section" id="sec-4" data-toc="sec-4" data-title="4. Run project">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">Section 4 of 9</span>
+              <span class="kind kind--example"><span class="kind__text">Workflow</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">4. Run project</h3>
+              <div class="step-card__body">
+                <p><strong>B1. Chạy Metro bundler</strong> (dùng chung cho cả kết nối USB và WI-FI):</p>
+              </div>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">cmd1</span>
+                <button class="blk-code__copy" type="button" data-copy="npx react-native start --port 8001"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>$ <span class="tok-f">npx</span> react-native start <span class="tok-k">--port</span> <span class="tok-n">8001</span></code></pre>
+              </div>
+
+              <div class="grid-2">
+                <!-- 4.1 USB -->
+                <div class="mini-card doc-subsection" id="sec-4-1" data-toc="sec-4-1" data-title="4.1 USB" style="margin-top:0">
+                  <div class="mini-card__num">4.1 USB</div>
+                  <h4 class="mini-card__title">B2. Build app APK vào device (USB)</h4>
+                  <p>Forward port từ device vào PC: <code>adb tcp:&lt;device-port&gt; tcp:&lt;host-port&gt;</code> → Không cần dùng tunnel.</p>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">cmd2</span>
+                    <button class="blk-code__copy" type="button" data-copy="adb reverse tcp:8001 tcp:8001&#10;npx react-native run-android --no-packager --port 8001"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-f">adb</span> reverse tcp:8001 tcp:8001
+<span class="tok-f">npx</span> react-native run-android <span class="tok-k">--no-packager --port</span> <span class="tok-n">8001</span></code></pre>
+                  </div>
+                </div>
+
+                <!-- 4.2 WI-FI -->
+                <div class="mini-card doc-subsection" id="sec-4-2" data-toc="sec-4-2" data-title="4.2 WI-FI" style="margin-top:0">
+                  <div class="mini-card__num">4.2 WI-FI</div>
+                  <h4 class="mini-card__title">B2. Build app APK qua WI-FI</h4>
+                  <p>Mở cổng TCP/IP <code>5555</code>, kết nối tới địa chỉ IP thiết bị và chạy app:</p>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">cmd2</span>
+                    <button class="blk-code__copy" type="button" data-copy="adb tcpip 5555&#10;adb connect <device-ip>&#10;npx react-native run-android --no-packager --port 8001"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-f">adb</span> tcpip <span class="tok-n">5555</span>
+<span class="tok-f">adb</span> connect &lt;device-ip&gt;
+<span class="tok-f">npx</span> react-native run-android <span class="tok-k">--no-packager --port</span> <span class="tok-n">8001</span></code></pre>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 5. MỞ DEVMENU & 6. TRIGGER RE-RENDER -->
+        <div class="grid-2" style="margin-top:0; margin-bottom:22px">
+          <section class="doc-section" id="sec-5" data-toc="sec-5" data-title="5. Mở DevMenu" style="margin-bottom:0">
+            <article class="card step-card" style="height:100%">
+              <header class="step-card__head">
+                <span class="step-card__count">Section 5 of 9</span>
+                <span class="kind kind--concept"><span class="kind__text">ADB</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">5. Mở DevMenu</h3>
+                <div class="step-card__body">
+                  <p>Gửi phím cứng Menu (<code>keyevent 82</code>) qua ADB để bật Dev Menu trên Android:</p>
+                </div>
+                <div class="blk blk-code-wrap">
+                  <span class="blk-code__meta">cmd</span>
+                  <button class="blk-code__copy" type="button" data-copy="adb shell input keyevent 82"><span class="blk-code__copy-label">Copy</span></button>
+                  <pre class="blk-code"><code>$ <span class="tok-f">adb</span> shell input keyevent <span class="tok-n">82</span></code></pre>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section class="doc-section" id="sec-6" data-toc="sec-6" data-title="6. Trigger re-render" style="margin-bottom:0">
+            <article class="card step-card" style="height:100%">
+              <header class="step-card__head">
+                <span class="step-card__count">Section 6 of 9</span>
+                <span class="kind kind--concept"><span class="kind__text">Concept</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">6. Trigger re-render</h3>
+                <div class="grid-3" style="margin-top:10px">
+                  <div class="mini-card" style="padding:10px 11px">
+                    <div class="mini-card__num">01</div>
+                    <strong style="font-size:13.2px;color:var(--ink-strong)">State change</strong>
+                  </div>
+                  <div class="mini-card" style="padding:10px 11px">
+                    <div class="mini-card__num">02</div>
+                    <strong style="font-size:13.2px;color:var(--ink-strong)">Props change</strong>
+                  </div>
+                  <div class="mini-card" style="padding:10px 11px">
+                    <div class="mini-card__num">03</div>
+                    <strong style="font-size:13.2px;color:var(--ink-strong)">Parent re-render</strong>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <!-- 7. HOOK -->
+        <section class="doc-section" id="sec-7" data-toc="sec-7" data-title="7. Hook">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">Section 7 of 9</span>
+              <span class="kind kind--concept"><span class="kind__text">Concept</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">7. Hook</h3>
+              <div class="step-card__body">
+                <p>Phân loại nhanh các Hook trong React, TanStack Query, Navigation và Reanimated. Chuyển tab để xem chi tiết và ví dụ code.</p>
+              </div>
+
+              <div class="hook-tabs" role="tablist" aria-label="Nhóm Hook">
+                <button class="filter-chip is-active" type="button" data-hook-tab="core" role="tab">Core Hooks (6)</button>
+                <button class="filter-chip" type="button" data-hook-tab="query" role="tab">TanStack Query (3)</button>
+                <button class="filter-chip" type="button" data-hook-tab="nav" role="tab">Navigation &amp; Reanimated (4)</button>
+              </div>
+
+              <!-- Core Hooks -->
+              <div class="hook-panel is-active" data-hook-panel="core">
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useState</span>
+                  <p>Lưu trạng thái state component, tạo signal để React biết khi cần re-render.</p>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useEffect</span>
+                  <p>Thực thi side effect <code>sau khi component render</code> và return về clean up (khi component unmount) → (xử lý đồng bộ, call API, timer, event).</p>
+                  <div class="grid-3">
+                    <div class="mini-card" style="padding:10px">
+                      <div class="mini-card__num">1. Chạy một lần</div>
+                      <div class="blk-code-wrap" style="margin-top:6px">
+                        <button class="blk-code__copy" type="button" data-copy="useEffect(() => {&#10;  fetchData();&#10;}, []);"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-f">useEffect</span>(() =&gt; {
+  <span class="tok-f">fetchData</span>();
+}, []);</code></pre>
+                      </div>
+                    </div>
+                    <div class="mini-card" style="padding:10px">
+                      <div class="mini-card__num">2. Khi deps thay đổi</div>
+                      <div class="blk-code-wrap" style="margin-top:6px">
+                        <button class="blk-code__copy" type="button" data-copy="useEffect(() => {&#10;  console.log(count);&#10;}, [count]);"><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-f">useEffect</span>(() =&gt; {
+  console.<span class="tok-f">log</span>(count);
+}, [count]);</code></pre>
+                      </div>
+                    </div>
+                    <div class="mini-card" style="padding:10px">
+                      <div class="mini-card__num">3. Mỗi lần render</div>
+                      <div class="blk-code-wrap" style="margin-top:6px">
+                        <button class="blk-code__copy" type="button" data-copy='useEffect(() => {&#10;  console.log("always");&#10;});'><span class="blk-code__copy-label">Copy</span></button>
+                        <pre class="blk-code"><code><span class="tok-f">useEffect</span>(() =&gt; {
+  console.<span class="tok-f">log</span>(<span class="tok-s">"always"</span>);
+});</code></pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useMemo</span>
+                  <p>Lưu lại cache giá trị đã tính toán, khi dependencies (props) thay đổi thì re-render còn không thì trả lại dữ liệu đã cache → dùng cho cache, filter list, sorting.</p>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useCallback</span>
+                  <p>Lưu cache function, khi dependencies thay đổi thì tạo lại function (cache lại địa chỉ function).</p>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useRef</span>
+                  <p>Truy cập element trong DOM (và giữ tham chiếu/giá trị nội bộ không gây re-render).</p>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">forwardRef</span>
+                  <p>Truyền <code>ref</code> từ component cha xuống component con.</p>
+                </div>
+              </div>
+
+              <!-- TanStack Query Hooks -->
+              <div class="hook-panel" data-hook-panel="query">
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useQuery</span>
+                  <p>Giống <code>useMemo</code> nhưng dùng cho server state → Fetch GET API.</p>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useMutation</span>
+                  <p>Dùng cho thao tác thay đổi dữ liệu (<strong>POST / PUT / DELETE</strong>):</p>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">js</span>
+                    <button class="blk-code__copy" type="button" data-copy="const mutation = useMutation({&#10;  mutationFn: createUser,&#10;&#10;  onSuccess: (data) => {&#10;    // success handler&#10;  },&#10;&#10;  onError: (error) => {&#10;    // error handler&#10;  },&#10;&#10;  onSettled: () => {&#10;    // always run&#10;  }&#10;});"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-k">const</span> mutation = <span class="tok-f">useMutation</span>({
+  mutationFn: createUser,
+
+  <span class="tok-f">onSuccess</span>: (data) =&gt; {
+    <span class="tok-c">// success handler</span>
+  },
+
+  <span class="tok-f">onError</span>: (error) =&gt; {
+    <span class="tok-c">// error handler</span>
+  },
+
+  <span class="tok-f">onSettled</span>: () =&gt; {
+    <span class="tok-c">// always run</span>
+  }
+});</code></pre>
+                  </div>
+                </div>
+
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useQueryClient</span>
+                  <p>Trung tâm kiểm soát cache. <code>useQueryClient.invalidateQueries</code> <strong>không fetch trực tiếp</strong>, mà là signal cho hệ thống: <em>"data này đã lỗi thời, hãy sync lại khi cần (khi data tương ứng đang được component sử dụng)"</em>.</p>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">hooks/useTodos.ts</span>
+                    <button class="blk-code__copy" type="button" data-copy="import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';&#10;import { fetchTodos, createTodo } from '../api/todoApi';&#10;&#10;export const useTodos = () => {&#10;  const queryClient = useQueryClient();&#10;&#10;  // 1. Fetch todos&#10;  const todosQuery = useQuery({&#10;    queryKey: ['todos'],&#10;    queryFn: fetchTodos,&#10;  });&#10;&#10;  // 2. Create todo (mutation)&#10;  const createTodoMutation = useMutation({&#10;    mutationFn: createTodo,&#10;&#10;    // Optimistic update&#10;    onMutate: async (newTodo) => {&#10;      await queryClient.cancelQueries({ queryKey: ['todos'] });&#10;&#10;      const previousTodos = queryClient.getQueryData(['todos']);&#10;&#10;      queryClient.setQueryData(['todos'], (old: any[] = []) => [&#10;        ...old,&#10;        { id: Date.now(), ...newTodo, optimistic: true },&#10;      ]);&#10;&#10;      return { previousTodos };&#10;    },&#10;&#10;    // Rollback nếu lỗi&#10;    onError: (err, newTodo, context) => {&#10;      queryClient.setQueryData(['todos'], context?.previousTodos);&#10;    },&#10;&#10;    // Luôn sync lại server&#10;    onSettled: () => {&#10;      queryClient.invalidateQueries({ queryKey: ['todos'] });&#10;    },&#10;  });&#10;&#10;  return {&#10;    todosQuery,&#10;    createTodoMutation,&#10;  };&#10;};"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-c">// hooks/useTodos.ts</span>
+<span class="tok-k">import</span> { useQuery, useMutation, useQueryClient } <span class="tok-k">from</span> <span class="tok-s">'@tanstack/react-query'</span>;
+<span class="tok-k">import</span> { fetchTodos, createTodo } <span class="tok-k">from</span> <span class="tok-s">'../api/todoApi'</span>;
+
+<span class="tok-k">export const</span> <span class="tok-f">useTodos</span> = () =&gt; {
+  <span class="tok-k">const</span> queryClient = <span class="tok-f">useQueryClient</span>();
+
+  <span class="tok-c">// 1. Fetch todos</span>
+  <span class="tok-k">const</span> todosQuery = <span class="tok-f">useQuery</span>({
+    queryKey: [<span class="tok-s">'todos'</span>],
+    queryFn: fetchTodos,
+  });
+
+  <span class="tok-c">// 2. Create todo (mutation)</span>
+  <span class="tok-k">const</span> createTodoMutation = <span class="tok-f">useMutation</span>({
+    mutationFn: createTodo,
+
+    <span class="tok-c">// 🔥 Optimistic update</span>
+    <span class="tok-f">onMutate</span>: <span class="tok-k">async</span> (newTodo) =&gt; {
+      <span class="tok-k">await</span> queryClient.<span class="tok-f">cancelQueries</span>({ queryKey: [<span class="tok-s">'todos'</span>] });
+
+      <span class="tok-k">const</span> previousTodos = queryClient.<span class="tok-f">getQueryData</span>([<span class="tok-s">'todos'</span>]);
+
+      queryClient.<span class="tok-f">setQueryData</span>([<span class="tok-s">'todos'</span>], (old: <span class="tok-t">any</span>[] = []) =&gt; [
+        ...old,
+        { id: Date.<span class="tok-f">now</span>(), ...newTodo, optimistic: <span class="tok-k">true</span> },
+      ]);
+
+      <span class="tok-k">return</span> { previousTodos };
+    },
+
+    <span class="tok-c">// ❌ rollback nếu lỗi</span>
+    <span class="tok-f">onError</span>: (err, newTodo, context) =&gt; {
+      queryClient.<span class="tok-f">setQueryData</span>([<span class="tok-s">'todos'</span>], context?.previousTodos);
+    },
+
+    <span class="tok-c">// ✅ luôn sync lại server</span>
+    <span class="tok-f">onSettled</span>: () =&gt; {
+      queryClient.<span class="tok-f">invalidateQueries</span>({ queryKey: [<span class="tok-s">'todos'</span>] });
+    },
+  });
+
+  <span class="tok-k">return</span> {
+    todosQuery,
+    createTodoMutation,
+  };
+};</code></pre>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Navigation & Reanimated Hooks -->
+              <div class="hook-panel" data-hook-panel="nav">
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useFocusEffect</span>
+                  <p>Thực thi khi màn hình được focus (trong navigation).</p>
+                </div>
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useNavigate</span>
+                  <p>Navigation.</p>
+                </div>
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useParams</span>
+                  <p>Lấy params từ URL (ví dụ <code>/products/123</code> → <code>id = 123</code>):</p>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">js</span>
+                    <button class="blk-code__copy" type="button" data-copy="const { id } = useParams();"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code><span class="tok-k">const</span> { id } = <span class="tok-f">useParams</span>();
+<span class="tok-c">// -&gt; /products/123 → id = 123</span></code></pre>
+                  </div>
+                </div>
+                <div class="hook-entry">
+                  <span class="hook-entry__name">useSharedValue</span>
+                  <p>(Reanimated) Lưu trữ giá trị có thể chia sẻ giữa JS Thread và UI Thread (Native). Thay đổi giá trị mà <strong>KHÔNG gây re-render component</strong>, nhưng vẫn cập nhật trực tiếp Native View mượt mà 60/120 FPS.</p>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 7.1 So sánh chi tiết -->
+          <div class="doc-subsection" id="sec-7-1" data-toc="sec-7-1" data-title="7.1 useState vs useRef vs useSharedValue">
+            <article class="card step-card">
+              <header class="step-card__head">
+                <span class="step-card__count">7. Hook · 7.1 So sánh chi tiết</span>
+                <span class="kind kind--concept"><span class="kind__text">Comparison</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">7.1 So sánh: <code>useState</code> vs <code>useRef</code> vs <code>useSharedValue</code></h3>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tiêu chí</th>
+                        <th><code>useState</code></th>
+                        <th><code>useRef</code></th>
+                        <th><code>useSharedValue</code> (Reanimated)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Gây Re-render Component?</td>
+                        <td>✅ <strong>CÓ</strong> (Chạy lại hàm component từ đầu)</td>
+                        <td>❌ <strong>KHÔNG</strong></td>
+                        <td>❌ <strong>KHÔNG</strong> (Component đứng yên)</td>
+                      </tr>
+                      <tr>
+                        <td>Bị re-assign / reset khi Re-render?</td>
+                        <td>❌ <strong>KHÔNG</strong> (Bảo tồn state, không bị reset như biến thường)</td>
+                        <td>❌ <strong>KHÔNG</strong> (Bảo tồn <code>ref.current</code> xuyên suốt các lần render)</td>
+                        <td>❌ <strong>KHÔNG</strong> (Bảo tồn <code>sv.value</code> xuyên suốt các lần render)</td>
+                      </tr>
+                      <tr>
+                        <td>Cập nhật Giao diện (UI)?</td>
+                        <td>✅ <strong>CÓ</strong> (Qua React Virtual DOM)</td>
+                        <td>❌ <strong>KHÔNG</strong></td>
+                        <td>✅ <strong>CÓ</strong> (C++ / UI Thread tự vẽ lại trực tiếp Native View)</td>
+                      </tr>
+                      <tr>
+                        <td>Nơi lưu trữ giá trị</td>
+                        <td>Chỉ ở <strong>JS Thread</strong></td>
+                        <td>Chỉ ở <strong>JS Thread</strong></td>
+                        <td><strong>Đồng bộ cả JS Thread &amp; UI Thread</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Tốc độ / Tần số thay đổi</td>
+                        <td>Phù hợp thay đổi rời rạc (gọi 60 lần/s sẽ nghẽn JS thread)</td>
+                        <td>Tức thì trên JS Heap (không dính dáng đến UI)</td>
+                        <td>Siêu nhanh, mượt mà ở tần số 60–120 FPS (Native C++)</td>
+                      </tr>
+                      <tr>
+                        <td>Mục đích chính</td>
+                        <td>Dữ liệu hiển thị nghiệp vụ (text, list, modal…)</td>
+                        <td>Lưu biến phụ, timer ID, cờ logic nội bộ</td>
+                        <td>Animation, cử chỉ ngón tay (Drag, Swipe, Pinch…)</td>
+                      </tr>
+                      <tr>
+                        <td>Cách đọc / ghi</td>
+                        <td><code>val</code> / <code>setVal(newVal)</code></td>
+                        <td><code>ref.current</code> / <code>ref.current = newVal</code></td>
+                        <td><code>sv.value</code> / <code>sv.value = withSpring(...)</code></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="blk blk-callout is-warning">
+                  <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>
+                  <p><strong>Hiểu lầm phổ biến cần tránh:</strong> Khi thấy animation chuyển động mượt mà trên màn hình, nhiều người lầm tưởng component đang re-render → <strong>SAI</strong>. Khi dùng <code>useSharedValue</code> + <code>useAnimatedStyle</code>, hàm Component <strong>không hề bị gọi lại</strong>. Giao diện chuyển động là do UI Thread (C++) vẽ thẳng lên GPU / Native View, bỏ qua hoàn toàn chu kỳ render của React JS.</p>
+                </div>
+
+                <div class="blk blk-callout is-tip">
+                  <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                  <div>
+                    <p><strong>Khả năng giữ giá trị (không bị re-assign khi re-render):</strong></p>
+                    <ul>
+                      <li><strong>Biến thường (<code>let x = 0</code>):</strong> Sẽ bị <strong>re-assign / khởi tạo lại</strong> mỗi khi component re-render.</li>
+                      <li><strong><code>useState</code>, <code>useRef</code>, <code>useSharedValue</code>:</strong> Đều <strong>KHÔNG bị reset</strong> khi re-render, giá trị được giữ nguyên qua các chu kỳ render.</li>
+                      <li><strong>Về gán lại trực tiếp:</strong> <code>useRef</code> (<code>ref.current = ...</code>) và <code>useSharedValue</code> (<code>sv.value = ...</code>) có thể gán lại trực tiếp mà không kích hoạt render lại, trong khi <code>useState</code> không thể gán trực tiếp mà phải thông qua setter <code>setVal(...)</code>.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <h4 class="step-card__subtitle">Tóm tắt nguyên tắc lựa chọn</h4>
+                <div class="grid-3">
+                  <div class="mini-card">
+                    <div class="mini-card__num">Dùng useState khi</div>
+                    <p>Dữ liệu cần hiển thị ra JSX (<code>&lt;Text&gt;{userName}&lt;/Text&gt;</code>, danh sách đơn hàng, cờ modal). Tần suất thay đổi rời rạc.</p>
+                  </div>
+                  <div class="mini-card">
+                    <div class="mini-card__num">Dùng useRef khi</div>
+                    <p>Lưu giá trị logic nội bộ xuyên suốt các lần render mà <strong>không muốn vẽ lại màn hình</strong> (<code>timerId</code>, <code>isFirstMounted.current</code>, ref Native).</p>
+                  </div>
+                  <div class="mini-card">
+                    <div class="mini-card__num">Dùng useSharedValue khi</div>
+                    <p>Điều khiển thuộc tính chuyển động (scale, x, y, opacity, rotation…) hoặc tọa độ vuốt/kéo (PanGesture) biến thiên 60–120 lần/giây.</p>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 7.2 Phân biệt JS Thread vs UI Thread -->
+          <div class="doc-subsection" id="sec-7-2" data-toc="sec-7-2" data-title="7.2 JS Thread vs UI Thread">
+            <article class="card step-card">
+              <header class="step-card__head">
+                <span class="step-card__count">7. Hook · 7.2 Threads</span>
+                <span class="kind kind--concept"><span class="kind__text">Architecture</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">7.2 Phân biệt JS Thread vs UI Thread (Native Thread)</h3>
+                <div class="step-card__body">
+                  <p>Trong React Native, <strong>JS Thread</strong> và <strong>UI Thread</strong> là hai luồng độc lập chạy song song:</p>
+                </div>
+
+                <div class="grid-2">
+                  <div class="mini-card">
+                    <div class="mini-card__num">JS Thread</div>
+                    <h4 class="mini-card__title">“Bộ não logic”</h4>
+                    <ul>
+                      <li>Chạy toàn bộ mã JavaScript / TypeScript (Hermes runtime), quản lý React Lifecycle, Hooks, gọi API mạng, xử lý dữ liệu &amp; nghiệp vụ.</li>
+                      <li>Chạy thuật toán Reconciliation (so sánh Virtual DOM để tìm thay đổi).</li>
+                      <li><strong>Đơn luồng (single-threaded):</strong> vòng lặp lớn hoặc cây component quá to sẽ gây <strong>nghẽn (blocking)</strong>.</li>
+                    </ul>
+                  </div>
+                  <div class="mini-card">
+                    <div class="mini-card__num">UI Thread (Native / Main)</div>
+                    <h4 class="mini-card__title">“Họa sĩ vẽ giao diện”</h4>
+                    <ul>
+                      <li>Luồng chính của hệ điều hành (Android / iOS Native).</li>
+                      <li>Trực tiếp <strong>vẽ pixel lên màn hình ở 60 FPS hoặc 120 FPS</strong> (mỗi frame 16.6ms ở 60Hz).</li>
+                      <li>Tiếp nhận touch events, scroll, gestures và quản lý <code>UIView</code> / <code>android.view.View</code>. Nếu nghẽn → <strong>ANR / đóng băng giao diện</strong>.</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tiêu chí</th>
+                        <th>JS Thread (JavaScript)</th>
+                        <th>UI Thread (Native / Main)</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Ngôn ngữ thực thi</td>
+                        <td>JavaScript / TypeScript (Hermes)</td>
+                        <td>Java / Kotlin (Android), Swift / Obj-C (iOS), C++</td>
+                      </tr>
+                      <tr>
+                        <td>Vai trò chính</td>
+                        <td>Logic nghiệp vụ, state, API, Virtual DOM</td>
+                        <td>Render pixel, hiển thị Native View, nhận touch/scroll</td>
+                      </tr>
+                      <tr>
+                        <td>Tần số mục tiêu</td>
+                        <td>Không cố định (xử lý xong việc thì nghỉ)</td>
+                        <td><strong>Cố định 60 FPS hoặc 120 FPS</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Khi bị nghẽn (Block)</td>
+                        <td>Bấm nút không phản hồi logic, state cập nhật trễ</td>
+                        <td><strong>Màn hình đơ cứng, không thể cuộn hay thao tác chạm</strong></td>
+                      </tr>
+                      <tr>
+                        <td>Theo dõi trong Dev Menu</td>
+                        <td>Cột <strong>JS FPS</strong> (Perf Monitor)</td>
+                        <td>Cột <strong>UI FPS</strong> (Perf Monitor)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="blk blk-callout is-insight">
+                  <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                  <div>
+                    <p><strong>Tại sao Animation cần chạy trên UI Thread (như Reanimated)?</strong></p>
+                    <ul>
+                      <li><strong>Chạy trên JS Thread:</strong> Khi <code>setState</code> re-render hoặc gọi API làm JS Thread quá tải → không kịp gửi frame tiếp theo → <strong>JS FPS tụt dốc (60 → 15)</strong>, animation khựng, giật cục.</li>
+                      <li><strong>Chạy trên UI Thread (<code>useSharedValue</code> + <code>useAnimatedStyle</code>):</strong> Toàn bộ chuyển động ủy quyền trực tiếp cho C++ / GPU native vẽ → kể cả khi JS Thread bận nặng, <strong>UI FPS vẫn giữ 60/120 FPS</strong>.</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- 7.3 Reanimated 4-Layer Pipeline (2.5D Isometric Inline SVG!) -->
+          <div class="doc-subsection" id="sec-7-3" data-toc="sec-7-3" data-title="7.3 Kiến trúc Reanimated">
+            <article class="card step-card">
+              <header class="step-card__head">
+                <span class="step-card__count">7. Hook · 7.3 4-Layer Pipeline</span>
+                <span class="kind kind--example"><span class="kind__text">2.5D Architecture</span></span>
+              </header>
+              <div class="step-card__view">
+                <h3 class="step-card__title">7.3 Chuẩn Hóa Mindset &amp; Dòng Chảy Kiến Trúc Reanimated</h3>
+                <div class="step-card__body">
+                  <p>Bản chất dòng chảy dữ liệu Reanimated đi theo 4 mắt xích độc lập: <strong>Tầng Dữ liệu (State) → Tầng Động cơ (Driver) → Tầng Ánh xạ (Style Mapping) → Tầng Kết xuất (Native Render)</strong>.</p>
+                </div>
+
+                <!-- 2.5D Isometric Inline SVG Engine -->
+                <div class="iso-layout">
+                  <div class="iso-stage">
+                    <svg class="stage-svg" id="reanimatedIsoSvg" viewBox="0 0 800 500" role="img" aria-label="Sơ đồ kiến trúc 4 tầng của Reanimated theo góc nhìn 2.5D Isometric">
+                      <defs>
+                        <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse">
+                          <path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" />
+                        </pattern>
+                        <radialGradient id="grid-fade" cx="50%" cy="54%" r="48%">
+                          <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+                          <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                        </radialGradient>
+                        <mask id="grid-mask">
+                          <rect width="800" height="500" fill="url(#grid-fade)" />
+                        </mask>
+                        <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%">
+                          <feGaussianBlur stdDeviation="9" />
+                        </filter>
+                        <filter id="soft-glow" x="-40%" y="-40%" width="180%" height="180%">
+                          <feGaussianBlur stdDeviation="5" result="blur" />
+                          <feMerge>
+                            <feMergeNode in="blur" />
+                            <feMergeNode in="SourceGraphic" />
+                          </feMerge>
+                        </filter>
+                      </defs>
+
+                      <g class="layer-floor" mask="url(#grid-mask)">
+                        <rect width="800" height="500" fill="url(#iso-grid)" />
+                      </g>
+                      <g class="layer-rings" id="isoRings"></g>
+                      <g class="layer-scene" id="isoScene"></g>
+                      <g class="layer-flows" id="isoFlows"></g>
+                    </svg>
+                    <span class="iso-stage__hint">Nhấn vào từng tầng để soi chi tiết</span>
+                  </div>
+
+                  <div id="isoControls">
+                    <button class="iso-layer-btn is-active" type="button" data-iso-layer="1">
+                      <div class="iso-layer-btn__top">
+                        <span class="iso-layer-btn__step">Mắt xích 1</span>
+                        <span class="iso-layer-btn__api">useSharedValue(0)</span>
+                      </div>
+                      <span class="iso-layer-btn__title">Bình chứa dữ liệu trên UI Thread</span>
+                      <span class="iso-layer-btn__desc">Single Source of Truth của animation, lưu con trỏ bộ nhớ chia sẻ giữa JS và C++ runtime mà không làm React re-render.</span>
+                    </button>
+
+                    <button class="iso-layer-btn" type="button" data-iso-layer="2">
+                      <div class="iso-layer-btn__top">
+                        <span class="iso-layer-btn__step">Mắt xích 2</span>
+                        <span class="iso-layer-btn__api">withSpring / withTiming</span>
+                      </div>
+                      <span class="iso-layer-btn__title">Động cơ tạo đà nội suy</span>
+                      <span class="iso-layer-btn__desc">Gán thẳng <code>sv.value = 100</code> sẽ nhảy cóc trong 1 frame. Động cơ lò xo / bezier chia nhỏ thành các bước ở mỗi frame 16.6ms / 8.33ms (0 → 12.4 → 35.8 → … → 100).</span>
+                    </button>
+
+                    <button class="iso-layer-btn" type="button" data-iso-layer="3">
+                      <div class="iso-layer-btn__top">
+                        <span class="iso-layer-btn__step">Mắt xích 3</span>
+                        <span class="iso-layer-btn__api">useAnimatedStyle</span>
+                      </div>
+                      <span class="iso-layer-btn__title">Bộ chuyển đổi số liệu → Style</span>
+                      <span class="iso-layer-btn__desc">Là một Worklet tự subscribe vào <code>useSharedValue</code>, ánh xạ ra Style Object mới và gửi thẳng xuống C++ JSI mà không qua JS Thread.</span>
+                    </button>
+
+                    <button class="iso-layer-btn" type="button" data-iso-layer="4">
+                      <div class="iso-layer-btn__top">
+                        <span class="iso-layer-btn__step">Mắt xích 4</span>
+                        <span class="iso-layer-btn__api">&lt;Animated.View /&gt;</span>
+                      </div>
+                      <span class="iso-layer-btn__title">Thụ thể Native bypass Virtual DOM</span>
+                      <span class="iso-layer-btn__desc">Dùng Direct Manipulation cập nhật trực tiếp <code>UIView</code> (iOS) / <code>android.view.View</code> (Android), hoàn toàn “tàng hình” với vòng đời render của React.</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- 2 Exceptions -->
+                <h4 class="step-card__subtitle">Hai mảnh ghép ngoại lệ không cần đi đủ 4 bước</h4>
+                <div class="grid-2">
+                  <div class="mini-card">
+                    <div class="mini-card__num">Ngoại lệ 1</div>
+                    <h4 class="mini-card__title">Layout Animations</h4>
+                    <p>Không cần <code>useSharedValue</code> lẫn <code>useAnimatedStyle</code> khi chỉ cần trượt/mờ khi xuất hiện (<code>entering</code>), biến mất (<code>exiting</code>) hoặc dồn layout (<code>layout</code>):</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">tsx</span>
+                      <button class="blk-code__copy" type="button" data-copy="import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';&#10;&#10;<Animated.View &#10;  entering={FadeIn.springify()} &#10;  exiting={FadeOut}&#10;  layout={LinearTransition}&#10;/>"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code><span class="tok-k">import</span> Animated, { FadeIn, FadeOut, LinearTransition } <span class="tok-k">from</span> <span class="tok-s">'react-native-reanimated'</span>;
+
+&lt;<span class="tok-t">Animated.View</span>
+  entering={FadeIn.<span class="tok-f">springify</span>()}
+  exiting={FadeOut}
+  layout={LinearTransition}
+/&gt;</code></pre>
+                    </div>
+                  </div>
+
+                  <div class="mini-card">
+                    <div class="mini-card__num">Ngoại lệ 2</div>
+                    <h4 class="mini-card__title">Cử chỉ vuốt chạm (Gestures)</h4>
+                    <p>Kéo thẻ 1:1 theo ngón tay ở <code>onUpdate</code> (không qua <code>withSpring</code>). Chỉ khi buông tay (<code>onEnd</code>) mới dùng <code>withSpring</code> để nảy về:</p>
+                    <div class="blk blk-code-wrap">
+                      <span class="blk-code__meta">tsx</span>
+                      <button class="blk-code__copy" type="button" data-copy="const translateX = useSharedValue(0);&#10;&#10;const pan = Gesture.Pan()&#10;  .onUpdate((e) => {&#10;    translateX.value = e.translationX; // Chạy trực tiếp theo tay, không qua withSpring!&#10;  })&#10;  .onEnd(() => {&#10;    translateX.value = withSpring(0); // Buông tay mới dùng withSpring để nảy về!&#10;  });"><span class="blk-code__copy-label">Copy</span></button>
+                      <pre class="blk-code"><code><span class="tok-k">const</span> translateX = <span class="tok-f">useSharedValue</span>(<span class="tok-n">0</span>);
+
+<span class="tok-k">const</span> pan = Gesture.<span class="tok-f">Pan</span>()
+  .<span class="tok-f">onUpdate</span>((e) =&gt; {
+    translateX.value = e.translationX; <span class="tok-c">// Trực tiếp theo tay</span>
+  })
+  .<span class="tok-f">onEnd</span>(() =&gt; {
+    translateX.value = <span class="tok-f">withSpring</span>(<span class="tok-n">0</span>); <span class="tok-c">// Buông tay mới nảy về</span>
+  });</code></pre>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Decision Cheatsheet -->
+                <h4 class="step-card__subtitle">Bảng tra cứu quyết định kỹ thuật (Decision Cheatsheet)</h4>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Nhu cầu bài toán</th>
+                        <th>Công cụ cần sử dụng</th>
+                        <th>Luồng thực thi</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>Phần tử tự xuất hiện/biến mất khi có dữ liệu</td>
+                        <td>Layout Animations (<code>entering</code>, <code>exiting</code>, <code>layout</code>)</td>
+                        <td>Gán thẳng vào <code>&lt;Animated.View&gt;</code></td>
+                      </tr>
+                      <tr>
+                        <td>Nút bấm co nảy khi tương tác (State Transition)</td>
+                        <td><code>useSharedValue</code> + <code>withSpring</code> + <code>useAnimatedStyle</code></td>
+                        <td>Đi đủ 4 bước chuẩn</td>
+                      </tr>
+                      <tr>
+                        <td>Animation chạy theo thời gian xác định (ví dụ Spinner 1.5s)</td>
+                        <td><code>useSharedValue</code> + <code>withTiming</code> + <code>withRepeat</code></td>
+                        <td>Đi đủ 4 bước chuẩn</td>
+                      </tr>
+                      <tr>
+                        <td>Vuốt kéo theo cử chỉ ngón tay (Drag / Swipe)</td>
+                        <td><code>Gesture</code> + <code>useSharedValue</code> + <code>useAnimatedStyle</code></td>
+                        <td>Kéo trực tiếp → Buông tay mới dùng <code>withSpring</code></td>
+                      </tr>
+                      <tr>
+                        <td>Dữ liệu tính toán toán học phức tạp trước khi gán style</td>
+                        <td>Đệm thêm <code>useDerivedValue</code> ở giữa Bước 1 và Bước 3</td>
+                        <td>Tách logic dữ liệu khỏi logic gán Style</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- 8. CẤU HÌNH TANSTACK -->
+        <section class="doc-section" id="sec-8" data-toc="sec-8" data-title="8. Cấu hình Tanstack">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">Section 8 of 9</span>
+              <span class="kind kind--example"><span class="kind__text">Config Guide</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">8. Cấu hình Tanstack</h3>
+              <div class="step-card__body">
+                <p><strong>Thứ tự config:</strong> (1) Khởi tạo <code>queryClient</code> instance (nên là singleton) → (2) Bọc ứng dụng bằng <code>QueryProvider</code>.</p>
+              </div>
+
+              <h4 class="step-card__subtitle">1. <code>queryClient</code> instance (singleton)</h4>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">js</span>
+                <button class="blk-code__copy" type="button" data-copy="const queryClient = new QueryClient({&#10;    defaultOptions: {&#10;        queries: { // cho GET method&#10;            staleTime: 5 * 60 * 1000, // thời gian mỗi lần fetch&#10;&#10;            gcTime: 10 * 60 * 1000,   //thời gian xóa cache&#10;&#10;            retry: 3,&#10;&#10;            retryDelay: (attemptIndex) => Math.min(1000 * 2 ** attemptIndex, 30000),&#10;&#10;            refetchOnWindowFocus: false, // có refectch lúc focus tab không&#10;&#10;            refetchOnMount: false,&#10;&#10;            refetchOnReconnect: true,&#10;        },&#10;        mutations: { //cho POST/PUT/DELETE method&#10;            retry: 1,&#10;            retryDelay: 1000,&#10;        },&#10;    },&#10;});"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">const</span> queryClient = <span class="tok-k">new</span> <span class="tok-t">QueryClient</span>({
+    defaultOptions: {
+        queries: { <span class="tok-c">// cho GET method</span>
+            staleTime: <span class="tok-n">5 * 60 * 1000</span>, <span class="tok-c">// thời gian mỗi lần fetch</span>
+
+            gcTime: <span class="tok-n">10 * 60 * 1000</span>,   <span class="tok-c">// thời gian xóa cache</span>
+
+            retry: <span class="tok-n">3</span>,
+
+            retryDelay: (attemptIndex) =&gt; Math.<span class="tok-f">min</span>(<span class="tok-n">1000</span> * <span class="tok-n">2</span> ** attemptIndex, <span class="tok-n">30000</span>),
+
+            refetchOnWindowFocus: <span class="tok-k">false</span>, <span class="tok-c">// có refectch lúc focus tab không</span>
+
+            refetchOnMount: <span class="tok-k">false</span>,
+
+            refetchOnReconnect: <span class="tok-k">true</span>,
+        },
+        mutations: { <span class="tok-c">// cho POST/PUT/DELETE method</span>
+            retry: <span class="tok-n">1</span>,
+            retryDelay: <span class="tok-n">1000</span>,
+        },
+    },
+});</code></pre>
+              </div>
+
+              <h4 class="step-card__subtitle">2. Tạo <code>QueryProvider</code></h4>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">tsx</span>
+                <button class="blk-code__copy" type="button" data-copy="import { queryClient } from './queryClient';&#10;&#10;function QueryProvider({ children }: QueryProviderProps) {&#10;    return (&#10;        <QueryClientProvider client={queryClient}>&#10;            {children}&#10;        </QueryClientProvider>&#10;    );&#10;}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">import</span> { queryClient } <span class="tok-k">from</span> <span class="tok-s">'./queryClient'</span>;
+
+<span class="tok-k">function</span> <span class="tok-f">QueryProvider</span>({ children }: <span class="tok-t">QueryProviderProps</span>) {
+    <span class="tok-k">return</span> (
+        &lt;<span class="tok-t">QueryClientProvider</span> client={queryClient}&gt;
+            {children}
+        &lt;/<span class="tok-t">QueryClientProvider</span>&gt;
+    );
+}</code></pre>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <!-- 9. ĐỒNG BỘ CLIPBOARD (scrcpy) -->
+        <section class="doc-section" id="sec-9" data-toc="sec-9" data-title="9. Đồng bộ Clipboard (scrcpy)">
+          <div class="solver" data-solver="scrcpy">
+            <div class="card learn-card">
+              <div class="learn-card__head">
+                <span class="learn-card__title">scrcpy Guide</span>
+                <span class="learn-card__count" data-solver-count>1/3</span>
+              </div>
+              <ol class="goals">
+                <li><button class="goal is-active is-done" type="button" data-goto="0"><span class="goal__badge">✓</span><span>B1. Cài đặt scrcpy</span></button></li>
+                <li><button class="goal" type="button" data-goto="1"><span class="goal__badge">2</span><span>B2. Khởi chạy scrcpy</span></button></li>
+                <li><button class="goal" type="button" data-goto="2"><span class="goal__badge">3</span><span>B3. Copy sang máy tính</span></button></li>
+              </ol>
+            </div>
+
+            <div class="card step-card">
+              <header class="step-card__head">
+                <span class="step-card__count" data-solver-step-text>Step 1 of 3 · Android 10+</span>
+                <span class="kind kind--example"><span class="kind__text">Step Guide</span></span>
+              </header>
+              <div class="step-card__view">
+                <div class="solver-pane is-active" data-pane="0" data-short="Cài đặt">
+                  <h3 class="step-card__title">9. Đồng bộ Clipboard 2 chiều Android ↔ PC (<code>scrcpy</code>)</h3>
+                  <div class="step-card__body">
+                    <p>Từ Android 10 trở lên, Google đã chặn các lệnh <code>adb shell service call clipboard</code> thông thường vì lý do bảo mật. Công cụ mã nguồn mở nhẹ nhất để vượt qua giới hạn này là <strong><code>scrcpy</code> (Screen Copy)</strong>.</p>
+                    <p><strong>B1. Cài đặt nhanh <code>scrcpy</code></strong> (nếu máy chưa có) qua Windows Terminal / PowerShell bằng <code>winget</code> hoặc <code>scoop</code>:</p>
+                  </div>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">powershell</span>
+                    <button class="blk-code__copy" type="button" data-copy="winget install Genymobile.scrcpy"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code>$ <span class="tok-f">winget</span> install Genymobile.scrcpy</code></pre>
+                  </div>
+                </div>
+
+                <div class="solver-pane" data-pane="1" data-short="Khởi chạy">
+                  <h3 class="step-card__title">B2. Khởi chạy <code>scrcpy</code></h3>
+                  <div class="step-card__body">
+                    <p>Sau khi cài xong, mở một cửa sổ Terminal mới và chạy lệnh:</p>
+                  </div>
+                  <div class="blk blk-code-wrap">
+                    <span class="blk-code__meta">cmd</span>
+                    <button class="blk-code__copy" type="button" data-copy="scrcpy"><span class="blk-code__copy-label">Copy</span></button>
+                    <pre class="blk-code"><code>$ <span class="tok-f">scrcpy</span></code></pre>
+                  </div>
+                  <div class="blk blk-callout is-tip">
+                    <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                    <p><strong>Xác nhận:</strong> Một cửa sổ phản chiếu màn hình điện thoại của bạn sẽ hiện lên trên máy tính.</p>
+                  </div>
+                </div>
+
+                <div class="solver-pane" data-pane="2" data-short="Copy/Paste">
+                  <h3 class="step-card__title">B3. Copy trực tiếp sang máy tính</h3>
+                  <div class="step-card__body">
+                    <ol>
+                      <li>Trên cửa sổ <code>scrcpy</code> (hoặc thao tác trực tiếp trên màn hình điện thoại), nhấn giữ vào đoạn text trong ứng dụng và chọn <strong>Sao chép (Copy)</strong> (hoặc bôi đen rồi bấm <code>Ctrl + C</code> ngay trên cửa sổ <code>scrcpy</code>).</li>
+                      <li>Quay lại ứng dụng trên máy tính (VS Code, Notepad, trình duyệt…) và nhấn <code>Ctrl + V</code>.</li>
+                    </ol>
+                  </div>
+                  <div class="blk blk-callout is-tip">
+                    <svg class="blk-callout__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+                    <p><strong>Xác nhận:</strong> Nội dung vừa copy trên điện thoại sẽ được dán thẳng vào máy tính nhờ cơ chế tự động đồng bộ clipboard của <code>scrcpy</code>.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="solver-bar">
+                <div class="stepper" data-stepper></div>
+                <div class="solver-nav">
+                  <button class="btn" type="button" data-prev>Previous</button>
+                  <button class="btn btn--primary" type="button" data-next>Next</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             CHƯƠNG 2: THẮC MẮC
+             ================================================================ -->
+        <div class="chapter-banner" id="chapter-2">
+          <span class="chapter-banner__num">2.</span>
+          <h2>Thắc mắc</h2>
+          <span class="chapter-banner__sub">Hỏi đáp &amp; giải thích khái niệm Native</span>
+        </div>
+
+        <!-- 1. TurboReactPackage -->
+        <section class="doc-section" id="qa-1" data-toc="qa-1" data-title="1. TurboReactPackage">
+          <article class="card step-card">
+            <header class="step-card__head">
+              <span class="step-card__count">2. Thắc mắc · 1. TurboReactPackage</span>
+              <span class="kind kind--concept"><span class="kind__text">Q&amp;A</span></span>
+            </header>
+            <div class="step-card__view">
+              <h3 class="step-card__title">1. <code>TurboReactPackage</code> là gì?</h3>
+              <div class="step-card__body">
+                <p><strong><code>TurboReactPackage</code></strong> chỉ gọi (khởi tạo) các native module <strong>cần thiết</strong> khi khởi động → giúp <strong>tăng tốc độ start ứng dụng</strong>.</p>
+              </div>
+
+              <figure class="blk blk-mermaid" data-fallback="turbo-flow">
+                <div class="mermaid" data-source="flowchart LR
+  S[App Startup] --> T[TurboReactPackage]
+  T --> C{Module được gọi?}
+  C -- Cần ngay --> L[Khởi tạo Native Module]
+  C -- Chưa cần --> W[Lazy / Chờ gọi sau]
+  L --> F[Giảm thời gian Cold Start]">flowchart LR
+  S[App Startup] --> T[TurboReactPackage]
+  T --> C{Module được gọi?}
+  C -- Cần ngay --> L[Khởi tạo Native Module]
+  C -- Chưa cần --> W[Lazy / Chờ gọi sau]
+  L --> F[Giảm thời gian Cold Start]</div>
+                <figcaption class="blk-mermaid__caption">Cơ chế nạp lười (lazy load) native module của TurboReactPackage khi khởi động app</figcaption>
+              </figure>
+            </div>
+          </article>
+        </section>
+
+        <footer class="page-foot">
+          <span>Trình bày trực quan từ <code>README.md</code> bằng hệ thống giao diện <strong>doc-to-visual-site</strong>.</span>
+          <span>Phím tắt: <code>Ctrl K</code> tìm kiếm · Nhấn <code>Copy</code> để sao chép nhanh lệnh sạch.</span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm trong tài liệu">
+    <div class="search-dialog">
+      <div class="search-dialog__head">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--ink-meta)" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm lỗi, hook, lệnh Gradle/ADB, scrcpy, TurboReactPackage…" autocomplete="off" />
+        <button class="icon-btn" type="button" id="searchClose" style="height:26px;padding:0 8px;font-size:11.5px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Mermaid CDN (optional, with automatic offline inline-SVG fallback below) -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* ------------------------------------------------------------------
+         1. Theme Switcher (persisted in localStorage)
+         ------------------------------------------------------------------ */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        localStorage.setItem("rn-notes-theme", theme);
+        const isDark = theme === "dark";
+        iconSun.style.display = isDark ? "block" : "none";
+        iconMoon.style.display = isDark ? "none" : "block";
+        renderMermaidForTheme();
+        renderOfflineFallbacks();
+      }
+
+      const savedTheme = localStorage.getItem("rn-notes-theme") || "light";
+      root.dataset.theme = savedTheme;
+      iconSun.style.display = savedTheme === "dark" ? "block" : "none";
+      iconMoon.style.display = savedTheme === "dark" ? "none" : "block";
+
+      themeToggle.addEventListener("click", () => {
+        applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      });
+
+      /* ------------------------------------------------------------------
+         2. Sidebar Mobile Drawer
+         ------------------------------------------------------------------ */
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+
+      function setDrawer(open) {
+        sidebar.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+      }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+
+      document.querySelectorAll(".toc-item").forEach((link) => {
+        link.addEventListener("click", () => {
+          if (window.innerWidth <= 899.98) setDrawer(false);
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         3. Scroll-Spy TOC & Reading Progress
+         ------------------------------------------------------------------ */
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks
+        .map((a) => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+
+      function setActiveToc(id) {
+        let activeIdx = 0;
+        tocLinks.forEach((a, idx) => {
+          const match = a.getAttribute("href") === `#${id}`;
+          a.classList.toggle("is-active", match);
+          if (match) activeIdx = idx;
+        });
+        const total = tocLinks.length;
+        progressText.textContent = `${activeIdx + 1} / ${total}`;
+        progressFill.style.width = `${Math.round(((activeIdx + 1) / total) * 100)}%`;
+      }
+
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            const visible = entries
+              .filter((e) => e.isIntersecting)
+              .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length) setActiveToc(visible[0].target.id);
+          },
+          { rootMargin: "-76px 0px -65% 0px", threshold: 0 }
+        );
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-1");
+
+      /* ------------------------------------------------------------------
+         4. Quick-Copy Command Button
+         ------------------------------------------------------------------ */
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const wrap = btn.closest(".blk-code-wrap");
+        const text = btn.dataset.copy ?? wrap?.querySelector("code")?.textContent?.trim() ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied");
+        if (label) label.textContent = "Copied";
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          if (label) label.textContent = "Copy";
+        }, 1600);
+      });
+
+      /* ------------------------------------------------------------------
+         5. Debug Quick-Fixes Filter Chips
+         ------------------------------------------------------------------ */
+      const debugChips = document.querySelectorAll("[data-debug-filter]");
+      const debugItems = document.querySelectorAll("#debugGrid .debug-item");
+      debugChips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const filter = chip.dataset.debugFilter;
+          debugChips.forEach((c) => c.classList.toggle("is-active", c === chip));
+          debugItems.forEach((item) => {
+            const cats = (item.dataset.cat || "").split(/\s+/);
+            item.style.display = filter === "all" || cats.includes(filter) ? "" : "none";
+          });
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         6. Hook Category Tabs
+         ------------------------------------------------------------------ */
+      const hookTabs = document.querySelectorAll("[data-hook-tab]");
+      const hookPanels = document.querySelectorAll("[data-hook-panel]");
+      hookTabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const name = tab.dataset.hookTab;
+          hookTabs.forEach((t) => t.classList.toggle("is-active", t === tab));
+          hookPanels.forEach((p) => p.classList.toggle("is-active", p.dataset.hookPanel === name));
+        });
+      });
+
+      /* ------------------------------------------------------------------
+         7. Step-by-Step Solution Solvers (Reusable Engine)
+         ------------------------------------------------------------------ */
+      let activeSolver = null;
+
+      document.querySelectorAll(".solver").forEach((solver) => {
+        const panes = [...solver.querySelectorAll(".solver-pane")];
+        const goals = [...solver.querySelectorAll(".goal")];
+        const countEl = solver.querySelector("[data-solver-count]");
+        const stepTextEl = solver.querySelector("[data-solver-step-text]");
+        const stepperEl = solver.querySelector("[data-stepper]");
+        const prevBtn = solver.querySelector("[data-prev]");
+        const nextBtn = solver.querySelector("[data-next]");
+        const visited = new Set([0]);
+        let current = 0;
+
+        // Build numbered pills
+        const pills = panes.map((pane, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "stepper__pill";
+          b.innerHTML = `<span>${idx + 1}</span><span class="stepper__label">${pane.dataset.short || ""}</span>`;
+          b.addEventListener("click", () => go(idx));
+          stepperEl.appendChild(b);
+          return b;
+        });
+
+        function render() {
+          panes.forEach((p, i) => p.classList.toggle("is-active", i === current));
+          goals.forEach((g, i) => {
+            g.classList.toggle("is-active", i === current);
+            const isDone = visited.has(i);
+            g.classList.toggle("is-done", isDone);
+            g.querySelector(".goal__badge").textContent = isDone ? "✓" : String(i + 1);
+          });
+          pills.forEach((p, i) => {
+            p.classList.toggle("is-active", i === current);
+            p.classList.toggle("is-done", visited.has(i) && i !== current);
+          });
+          if (countEl) countEl.textContent = `${visited.size}/${panes.length}`;
+          if (stepTextEl) {
+            const suffix = stepTextEl.textContent.split("·")[1];
+            stepTextEl.textContent = `Step ${current + 1} of ${panes.length}${suffix ? " ·" + suffix : ""}`;
+          }
+          prevBtn.disabled = current === 0;
+          nextBtn.disabled = current === panes.length - 1;
+
+          // Re-run Mermaid inside newly revealed pane if needed
+          if (panes[current].querySelector(".blk-mermaid")) {
+            if (window.mermaid) renderMermaidForTheme();
+            else renderOfflineFallbacks();
+          }
+        }
+
+        function go(idx) {
+          current = Math.max(0, Math.min(panes.length - 1, idx));
+          visited.add(current);
+          activeSolver = { go, getCurrent: () => current };
+          render();
+        }
+
+        goals.forEach((g) => g.addEventListener("click", () => go(Number(g.dataset.goto))));
+        prevBtn.addEventListener("click", () => go(current - 1));
+        nextBtn.addEventListener("click", () => go(current + 1));
+        solver.addEventListener("pointerdown", () => {
+          activeSolver = { go, getCurrent: () => current };
+        });
+
+        render();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+        if (e.key === "ArrowLeft" && activeSolver) activeSolver.go(activeSolver.getCurrent() - 1);
+        if (e.key === "ArrowRight" && activeSolver) activeSolver.go(activeSolver.getCurrent() + 1);
+      });
+
+      /* ------------------------------------------------------------------
+         8. 2.5D Isometric Inline SVG Engine (Reanimated 4-Layer Pipeline)
+         ------------------------------------------------------------------ */
+      const TILE_W = 28;
+      const TILE_H = 14;
+      const NS = "http://www.w3.org/2000/svg";
+
+      function iso(x, y, z = 0, cx = 400, cy = 290) {
+        return { x: cx + (x - y) * TILE_W, y: cy + (x + y) * TILE_H - z };
+      }
+
+      function slabPoints(x, y, w, d, h, z = 0, cx = 400, cy = 290) {
+        const p = (dx, dy, dz) => iso(x + dx, y + dy, z + dz, cx, cy);
+        const fmt = (pts) => pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+        return {
+          top: fmt([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)]),
+          left: fmt([p(0, d, h), p(w, d, h), p(w, d, 0), p(0, d, 0)]),
+          right: fmt([p(w, 0, h), p(w, d, h), p(w, d, 0), p(w, 0, 0)]),
+        };
+      }
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function buildReanimatedIso() {
+        const ringsG = document.getElementById("isoRings");
+        const sceneG = document.getElementById("isoScene");
+        const flowsG = document.getElementById("isoFlows");
+        if (!ringsG || !sceneG || !flowsG) return;
+
+        const cx = 368;
+        const cy = 258;
+
+        // Soft floor shadow ellipse
+        el("ellipse", {
+          cx: cx,
+          cy: cy + 165,
+          rx: 205,
+          ry: 58,
+          fill: "var(--ink)",
+          opacity: "0.08",
+          filter: "url(#iso-blur)",
+        }, ringsG);
+
+        // Layer specs from BOTTOM (4) to TOP (1) so painter's algorithm stacks cleanly!
+        const layers = [
+          {
+            id: 4,
+            z: -74,
+            h: 22,
+            w: 6.4,
+            d: 4.4,
+            topFill: "var(--iso-slab-top)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--card-line)",
+            tag: "4 · NATIVE GPU",
+            title: "<Animated.View />",
+            chip: true,
+          },
+          {
+            id: 3,
+            z: 8,
+            h: 18,
+            w: 5.8,
+            d: 4.0,
+            topFill: "var(--iso-group-b)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--iso-group-stroke)",
+            tag: "3 · WORKLET MAP",
+            title: "useAnimatedStyle",
+          },
+          {
+            id: 2,
+            z: 86,
+            h: 20,
+            w: 5.4,
+            d: 3.7,
+            topFill: "var(--iso-accent-top)",
+            leftFill: "var(--iso-accent-left)",
+            rightFill: "var(--iso-accent-right)",
+            stroke: "none",
+            tag: "2 · DRIVER ENGINE",
+            title: "withSpring / withTiming",
+            onAccent: true,
+          },
+          {
+            id: 1,
+            z: 162,
+            h: 18,
+            w: 5.0,
+            d: 3.4,
+            topFill: "var(--iso-group-a)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--iso-group-stroke)",
+            tag: "1 · SHARED STATE",
+            title: "useSharedValue(0)",
+          },
+        ];
+
+        // Vertical connector rails (dashed)
+        const railCenter = iso(0, 0, 0, cx, cy);
+        el("line", {
+          x1: railCenter.x, y1: railCenter.y - 165,
+          x2: railCenter.x, y2: railCenter.y + 80,
+          stroke: "var(--iso-pill-fg)",
+          "stroke-width": "1.6",
+          "stroke-dasharray": "4 5",
+          opacity: "0.55",
+        }, ringsG);
+
+        // Draw each layer
+        layers.forEach((L) => {
+          const g = el("g", { class: "iso-node", "data-iso-node": L.id }, sceneG);
+          const pts = slabPoints(-L.w / 2, -L.d / 2, L.w, L.d, L.h, L.z, cx, cy);
+
+          el("polygon", { points: pts.left, fill: L.leftFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
+          el("polygon", { points: pts.right, fill: L.rightFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
+          el("polygon", { points: pts.top, fill: L.topFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1.2 }, g);
+
+          // Native GPU chip on base layer
+          if (L.chip) {
+            const cPts = slabPoints(-1.7, -1.15, 3.4, 2.3, 14, L.z + L.h, cx, cy);
+            el("polygon", { points: cPts.left, fill: "#1f1d1c" }, g);
+            el("polygon", { points: cPts.right, fill: "#121110" }, g);
+            el("polygon", { points: cPts.top, fill: "var(--iso-chip)" }, g);
+            const chipLbl = iso(0, 0, L.z + L.h + 14, cx, cy);
+            const ct = el("text", {
+              x: chipLbl.x, y: chipLbl.y + 5,
+              "text-anchor": "middle",
+              fill: "#f3e9e1",
+              "font-family": "var(--font-mono)",
+              "font-size": "14",
+              "font-weight": "700",
+            }, g);
+            ct.textContent = "GPU / UIView";
+          }
+
+          // Right-side callout label line
+          const anchor = iso(L.w / 2, L.d / 2 - 0.6, L.z + L.h * 0.7, cx, cy);
+          const lblX = 556;
+          el("line", {
+            x1: anchor.x, y1: anchor.y,
+            x2: lblX - 10, y2: anchor.y,
+            stroke: "var(--ink-meta)",
+            "stroke-width": "1.2",
+            "stroke-dasharray": "3 3",
+          }, g);
+          el("circle", { cx: anchor.x, cy: anchor.y, r: "3.8", fill: L.id === 2 ? "var(--accent)" : "var(--iso-pill-fg)" }, g);
+
+          const tagText = el("text", {
+            x: lblX, y: anchor.y - 6,
+            fill: "var(--ink-meta)",
+            "font-family": "var(--font-mono)",
+            "font-size": "13",
+            "font-weight": "700",
+            "letter-spacing": "0.06em",
+          }, g);
+          tagText.textContent = L.tag;
+
+          const titleText = el("text", {
+            x: lblX, y: anchor.y + 15,
+            fill: "var(--ink-strong)",
+            "font-family": "var(--font-sans)",
+            "font-size": "17.5",
+            "font-weight": "700",
+          }, g);
+          titleText.textContent = L.title;
+
+          // On-slab subtle badge
+          const centerPt = iso(0, 0, L.z + L.h, cx, cy);
+          if (!L.chip) {
+            const inner = el("text", {
+              x: centerPt.x, y: centerPt.y + 5,
+              "text-anchor": "middle",
+              fill: L.onAccent ? "#fff" : "var(--ink-strong)",
+              "font-family": "var(--font-mono)",
+              "font-size": "14",
+              "font-weight": "700",
+            }, g);
+            inner.textContent = L.id === 1 ? "SharedMemory" : L.id === 2 ? "16.6ms / Frame" : "Worklet JSI";
+          }
+
+          g.addEventListener("click", () => selectIsoLayer(L.id));
+        });
+
+        // Animated Flow Pills on the left flank
+        const pills = [
+          { x: 122, y: 124, text: "UI THREAD", cls: "iso-flow-pill" },
+          { x: 112, y: 206, text: "60/120 FPS", cls: "iso-flow-pill iso-flow-pill--d2" },
+          { x: 106, y: 288, text: "BYPASS VDOM", cls: "iso-flow-pill iso-flow-pill--d3" },
+        ];
+        pills.forEach((p) => {
+          const pg = el("g", { class: p.cls }, flowsG);
+          const w = Math.max(118, p.text.length * 9.5 + 28);
+          el("rect", {
+            x: p.x - w / 2, y: p.y - 16,
+            width: w, height: 32, rx: 16,
+            fill: "var(--iso-pill-bg)",
+            stroke: "var(--iso-pill-fg)",
+            "stroke-width": "1.4",
+          }, pg);
+          const t = el("text", {
+            x: p.x, y: p.y + 5,
+            "text-anchor": "middle",
+            fill: "var(--iso-pill-fg)",
+            "font-family": "var(--font-mono)",
+            "font-size": "13",
+            "font-weight": "700",
+            "letter-spacing": "0.05em",
+          }, pg);
+          t.textContent = p.text;
+        });
+
+        // Left annotation: NO REACT RE-RENDER
+        const cap = el("text", {
+          x: 112, y: 368,
+          "text-anchor": "middle",
+          fill: "var(--ink-meta)",
+          "font-family": "var(--font-sans)",
+          "font-size": "14.5",
+          "font-weight": "600",
+        }, flowsG);
+        cap.textContent = "Component JS đứng yên";
+      }
+
+      function selectIsoLayer(id) {
+        document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.isoLayer) === id);
+        });
+        document.querySelectorAll("[data-iso-node]").forEach((node) => {
+          node.classList.toggle("is-dim", Number(node.dataset.isoNode) !== id);
+        });
+      }
+
+      document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
+        btn.addEventListener("click", () => selectIsoLayer(Number(btn.dataset.isoLayer)));
+      });
+
+      buildReanimatedIso();
+      selectIsoLayer(1);
+
+      /* ------------------------------------------------------------------
+         9. Mermaid Theme-Synced Rendering + Offline SVG Fallbacks
+         ------------------------------------------------------------------ */
+      function renderOfflineFallbacks() {
+        if (window.mermaid) return;
+        const isDark = root.dataset.theme === "dark";
+        const bg = isDark ? "#282422" : "#f8e9dd";
+        const stroke = isDark ? "#d6744a" : "#cf7b57";
+        const ink = isDark ? "#f6f1ec" : "#1d1c1b";
+        const meta = isDark ? "#a69d96" : "#66625f";
+        const dangerBg = isDark ? "#44231e" : "#fae1dc";
+        const dangerFg = isDark ? "#f4a498" : "#a13522";
+
+        const seqEl = document.querySelector('[data-fallback="stream-seq"] .mermaid');
+        if (seqEl) {
+          seqEl.innerHTML = `<svg viewBox="0 0 680 205" style="width:100%;max-width:680px;height:auto" role="img" aria-label="Sequence gây lỗi Stream Closed">
+            <g font-family="Inter, sans-serif" font-size="11.5" font-weight="650">
+              <rect x="8" y="10" width="112" height="32" rx="8" fill="${bg}" stroke="${stroke}"/>
+              <text x="64" y="30" text-anchor="middle" fill="${ink}">JS FormData</text>
+              <rect x="148" y="10" width="128" height="32" rx="8" fill="${bg}" stroke="${stroke}"/>
+              <text x="212" y="30" text-anchor="middle" fill="${ink}">NetworkingModule</text>
+              <rect x="304" y="10" width="122" height="32" rx="8" fill="${bg}" stroke="${stroke}"/>
+              <text x="365" y="30" text-anchor="middle" fill="${ink}">DevTools Preview</text>
+              <rect x="454" y="10" width="108" height="32" rx="8" fill="${bg}" stroke="${stroke}"/>
+              <text x="508" y="30" text-anchor="middle" fill="${ink}">RequestBodyUtil</text>
+              <rect x="590" y="10" width="82" height="32" rx="8" fill="${bg}" stroke="${stroke}"/>
+              <text x="631" y="30" text-anchor="middle" fill="${ink}">OkHttp</text>
+            </g>
+            <g stroke="${meta}" stroke-dasharray="3 3" opacity="0.6">
+              <line x1="64" y1="42" x2="64" y2="195"/><line x1="212" y1="42" x2="212" y2="195"/>
+              <line x1="365" y1="42" x2="365" y2="195"/><line x1="508" y1="42" x2="508" y2="195"/>
+              <line x1="631" y1="42" x2="631" y2="195"/>
+            </g>
+            <g font-family="ui-monospace, monospace" font-size="10.5">
+              <line x1="64" y1="68" x2="206" y2="68" stroke="${stroke}" stroke-width="1.6"/>
+              <text x="138" y="62" text-anchor="middle" fill="${ink}">1. POST file://</text>
+              <line x1="212" y1="96" x2="359" y2="96" stroke="${stroke}" stroke-width="1.6"/>
+              <text x="288" y="90" text-anchor="middle" fill="${ink}">2. getRequestBodyPreview()</text>
+              <line x1="365" y1="126" x2="502" y2="126" stroke="${dangerFg}" stroke-width="1.8"/>
+              <text x="436" y="120" text-anchor="middle" fill="${dangerFg}">3. 1st writeTo() → closeQuietly!</text>
+              <line x1="631" y1="156" x2="514" y2="156" stroke="${dangerFg}" stroke-width="1.8"/>
+              <text x="570" y="150" text-anchor="middle" fill="${dangerFg}">4. 2nd writeTo()</text>
+              <rect x="190" y="168" width="300" height="24" rx="12" fill="${dangerBg}" stroke="${dangerFg}"/>
+              <text x="340" y="184" text-anchor="middle" fill="${dangerFg}" font-weight="700">✕ IOException: Stream Closed</text>
+            </g>
+          </svg>`;
+        }
+
+        const turboEl = document.querySelector('[data-fallback="turbo-flow"] .mermaid');
+        if (turboEl) {
+          turboEl.innerHTML = `<svg viewBox="0 0 640 130" style="width:100%;max-width:640px;height:auto" role="img" aria-label="Sơ đồ lazy load TurboReactPackage">
+            <g font-family="Inter, sans-serif" font-size="12" font-weight="650">
+              <rect x="10" y="44" width="112" height="40" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+              <text x="66" y="68" text-anchor="middle" fill="${ink}">App Startup</text>
+              <line x1="122" y1="64" x2="156" y2="64" stroke="${meta}" stroke-width="1.8"/>
+              <rect x="156" y="44" width="150" height="40" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.8"/>
+              <text x="231" y="68" text-anchor="middle" fill="${ink}">TurboReactPackage</text>
+              <line x1="306" y1="54" x2="352" y2="32" stroke="${stroke}" stroke-width="1.6"/>
+              <line x1="306" y1="74" x2="352" y2="96" stroke="${meta}" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <rect x="352" y="10" width="144" height="40" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+              <text x="424" y="34" text-anchor="middle" fill="${ink}">Module cần ngay</text>
+              <rect x="352" y="76" width="144" height="40" rx="10" fill="none" stroke="${meta}" stroke-width="1.4" stroke-dasharray="4 3"/>
+              <text x="424" y="100" text-anchor="middle" fill="${meta}">Lazy (gọi sau)</text>
+              <line x1="496" y1="30" x2="528" y2="56" stroke="${stroke}" stroke-width="1.6"/>
+              <rect x="524" y="40" width="106" height="48" rx="10" fill="${isDark ? '#1b3837' : '#d9f2f0'}" stroke="${isDark ? '#5fd0cb' : '#1d8a8a'}" stroke-width="1.5"/>
+              <text x="577" y="62" text-anchor="middle" fill="${isDark ? '#5fd0cb' : '#1d8a8a'}" font-size="11">Khởi động</text>
+              <text x="577" y="77" text-anchor="middle" fill="${isDark ? '#5fd0cb' : '#1d8a8a'}" font-size="11">nhanh hơn</text>
+            </g>
+          </svg>`;
+        }
+      }
+
+      function renderMermaidForTheme() {
+        if (!window.mermaid) return;
+        const isDark = root.dataset.theme === "dark";
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: "base",
+          fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+          themeVariables: isDark
+            ? {
+                background: "#211e1c",
+                primaryColor: "#282422",
+                primaryBorderColor: "#d6744a",
+                primaryTextColor: "#f6f1ec",
+                lineColor: "#9c938d",
+                secondaryColor: "#29211d",
+                tertiaryColor: "#1a1817",
+                edgeLabelBackground: "#211e1c",
+                actorBkg: "#282422",
+                actorBorder: "#d6744a",
+                actorTextColor: "#f6f1ec",
+                signalColor: "#d6cec8",
+                signalTextColor: "#f6f1ec",
+              }
+            : {
+                background: "#fef6f0",
+                primaryColor: "#f8e9dd",
+                primaryBorderColor: "#cf7b57",
+                primaryTextColor: "#1d1c1b",
+                lineColor: "#8a7d74",
+                secondaryColor: "#fdf0e6",
+                tertiaryColor: "#fef4ec",
+                edgeLabelBackground: "#fef6f0",
+                actorBkg: "#f8e9dd",
+                actorBorder: "#cf7b57",
+                actorTextColor: "#1d1c1b",
+                signalColor: "#66625f",
+                signalTextColor: "#1d1c1b",
+              },
+        });
+        document.querySelectorAll(".blk-mermaid .mermaid").forEach((elNode) => {
+          if (elNode.offsetParent === null) return;
+          const src = elNode.dataset.source || elNode.textContent;
+          elNode.dataset.source = src;
+          elNode.removeAttribute("data-processed");
+          elNode.textContent = src;
+          try {
+            const p = window.mermaid.run({ nodes: [elNode] });
+            if (p && typeof p.catch === "function") p.catch(() => renderOfflineFallbacks());
+          } catch {
+            renderOfflineFallbacks();
+          }
+        });
+      }
+
+      window.addEventListener("load", () => {
+        if (window.mermaid) renderMermaidForTheme();
+        else renderOfflineFallbacks();
+      });
+
+      /* ------------------------------------------------------------------
+         10. Client-Side Search Modal (Ctrl + K)
+         ------------------------------------------------------------------ */
+      const searchModal = document.getElementById("searchModal");
+      const searchTrigger = document.getElementById("searchTrigger");
+      const searchClose = document.getElementById("searchClose");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+
+      const searchIndex = [
+        ...document.querySelectorAll("[data-toc][data-title]"),
+      ].map((sec) => ({
+        id: sec.id,
+        title: sec.dataset.title,
+        text: (sec.textContent || "").replace(/\s+/g, " ").trim(),
+      }));
+
+      // Also index individual debug quick fixes
+      document.querySelectorAll("#debugGrid .debug-item").forEach((item) => {
+        const err = item.querySelector(".debug-item__err")?.textContent?.trim();
+        if (err) {
+          searchIndex.push({
+            id: "sec-1-1",
+            title: err,
+            path: "1. Kiến thức › 1. Debug › 1.1",
+            text: (item.textContent || "").replace(/\s+/g, " ").trim(),
+          });
+        }
+      });
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => (
+          { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+        ));
+      }
+
+      function renderSearch(q) {
+        const query = q.trim().toLowerCase();
+        const matches = !query
+          ? searchIndex.slice(0, 10)
+          : searchIndex.filter(
+              (item) =>
+                item.title.toLowerCase().includes(query) ||
+                item.text.toLowerCase().includes(query)
+            );
+
+        if (!matches.length) {
+          searchResults.innerHTML = `<div class="search-empty">Không tìm thấy kết quả cho "<strong>${escapeHtml(q)}</strong>".</div>`;
+          return;
+        }
+
+        searchResults.innerHTML = matches
+          .slice(0, 14)
+          .map((m) => {
+            const snippet = escapeHtml(m.text.slice(0, 110));
+            return `<button class="search-result" type="button" data-jump="${escapeHtml(m.id)}">
+              <span class="search-result__path">${escapeHtml(m.path || "Mục lục")}</span>
+              <span class="search-result__title">${escapeHtml(m.title)}</span>
+              <span class="search-result__snippet">${snippet}…</span>
+            </button>`;
+          })
+          .join("");
+      }
+
+      function openSearch() {
+        searchModal.classList.add("is-open");
+        searchInput.value = "";
+        renderSearch("");
+        setTimeout(() => searchInput.focus(), 20);
+      }
+      function closeSearch() {
+        searchModal.classList.remove("is-open");
+      }
+
+      searchTrigger.addEventListener("click", openSearch);
+      searchClose.addEventListener("click", closeSearch);
+      searchModal.addEventListener("click", (e) => {
+        if (e.target === searchModal) closeSearch();
+      });
+      searchInput.addEventListener("input", (e) => renderSearch(e.target.value));
+      searchResults.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump]");
+        if (!btn) return;
+        const target = document.getElementById(btn.dataset.jump);
+        closeSearch();
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveToc(target.id);
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openSearch();
+        } else if (e.key === "Escape" && searchModal.classList.contains("is-open")) {
+          closeSearch();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
