@@ -715,22 +715,102 @@
     }
     .iso-node {
       cursor: pointer;
-      transition: opacity 0.22s ease, transform 0.22s ease;
+      transition: opacity 0.22s ease;
     }
-    .iso-node.is-dim { opacity: 0.34; }
+    .iso-node.is-dim { opacity: 0.36; }
     .iso-node:hover { opacity: 1; }
 
-    @keyframes isoFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-6px); }
+    /* 3-Layer Beveled Cables (OS Visualized pattern) */
+    .link--wire .w1 {
+      fill: none;
+      stroke: #c8693c;
+      stroke-width: 7.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    .iso-flow-pill {
-      animation: isoFloat 3.4s ease-in-out infinite;
+    .link--wire .w2 {
+      fill: none;
+      stroke: #ee9a66;
+      stroke-width: 5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
-    .iso-flow-pill--d2 { animation-delay: 0.7s; }
-    .iso-flow-pill--d3 { animation-delay: 1.4s; }
+    .link--wire .w3 {
+      fill: none;
+      stroke: #f7c19b;
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(0, -1.2px);
+    }
+    :root[data-theme="dark"] .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .link--wire .w3 { stroke: #f3b98f; }
+
+    .link--gate .ln-under {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.65;
+    }
+    .link--gate .ln {
+      fill: none;
+      stroke: var(--ink-meta);
+      stroke-width: 1.8px;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+      animation: dash-run 1.3s linear infinite;
+    }
+    @keyframes dash-run { to { stroke-dashoffset: -13px; } }
+
+    /* Traveling Data Packet Pills */
+    .pkt-pill {
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+    }
+    .pkt-text {
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pkt--push .pkt-pill { fill: #f4cd85; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--push .pkt-text { fill: #2a221d; }
+    .pkt--build .pkt-pill { fill: #e9946d; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--build .pkt-text { fill: #2a221d; }
+    .pkt--data .pkt-pill { fill: #3f7f86; }
+    .pkt--data .pkt-text { fill: #ffffff; }
+    .pkt--ok .pkt-pill { fill: #4c8a48; }
+    .pkt--ok .pkt-text { fill: #ffffff; }
+
+    /* Arrival Ping Ring */
+    .ping-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .iso-node.is-pinged .ping-ring {
+      animation: isoPing 0.65s ease-out;
+    }
+    @keyframes isoPing {
+      0% { opacity: 0; transform: scale(0.95); }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    .link-group { transition: opacity 0.22s ease; }
+    .link-group.is-dim { opacity: 0.28; }
+
     @media (prefers-reduced-motion: reduce) {
-      .iso-flow-pill { animation: none; }
+      .link--gate .ln { animation: none; }
+      .iso-node.is-pinged .ping-ring { animation: none; }
     }
 
     #isoControls {
@@ -1286,54 +1366,56 @@
             </div>
             <div class="iso-stage-wrap">
               <div class="iso-stage">
-                <svg class="stage-svg" viewBox="0 0 820 510" role="img" aria-label="Sơ đồ kiến trúc 2.5D Build và Deploy Mini App lên GitHub Pages">
+                <svg class="stage-svg" viewBox="0 0 860 440" role="img" aria-label="Sơ đồ 2.5D luồng commit-push → build bundle → publish dist → deploy gh-pages">
                   <defs>
-                    <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse">
-                      <path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" />
+                    <pattern id="iso-grid" width="58.89" height="34" patternUnits="userSpaceOnUse">
+                      <path d="M0 0 L58.89 34 M58.89 0 L0 34" fill="none" stroke="var(--line)" stroke-width="0.9" />
                     </pattern>
-                    <radialGradient id="grid-fade" cx="50%" cy="54%" r="48%">
+                    <radialGradient id="grid-fade" cx="50%" cy="50%" r="52%">
                       <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+                      <stop offset="68%" stop-color="#fff" stop-opacity="0.85" />
                       <stop offset="100%" stop-color="#fff" stop-opacity="0" />
                     </radialGradient>
                     <mask id="grid-mask">
-                      <rect width="820" height="510" fill="url(#grid-fade)" />
+                      <rect width="860" height="440" fill="url(#grid-fade)" />
                     </mask>
                     <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%">
-                      <feGaussianBlur stdDeviation="8" />
+                      <feGaussianBlur stdDeviation="6" />
                     </filter>
                   </defs>
                   <g class="layer-floor" mask="url(#grid-mask)">
-                    <rect width="820" height="510" fill="url(#iso-grid)" />
+                    <rect width="860" height="440" fill="url(#iso-grid)" />
                   </g>
-                  <g class="layer-rings" id="isoRings"></g>
+                  <g class="layer-shadows" id="isoShadows"></g>
+                  <g class="layer-links" id="isoLinks"></g>
                   <g class="layer-scene" id="isoScene"></g>
-                  <g class="layer-flows" id="isoFlows"></g>
+                  <g class="layer-packets" id="isoPackets"></g>
                 </svg>
               </div>
 
-              <div id="isoControls" role="group" aria-label="Chọn tầng kiến trúc">
+              <div id="isoControls" role="group" aria-label="Chọn bước trong pipeline">
                 <button class="iso-btn is-active" type="button" data-iso-layer="1">
-                  <span class="iso-btn__tag">Tầng 1 · Monorepo</span>
-                  <span class="iso-btn__title">Super-App-Showcase</span>
-                  <span class="iso-btn__desc">Chứa <code>apps/mini-app-a</code> (Git Submodule) và workflow <code>.github/workflows/jekyll-gh-pages.yml</code>. Push/cập nhật con trỏ submodule sẽ kích hoạt pipeline.</span>
+                  <span class="iso-btn__tag">1 · Commit &amp; Push</span>
+                  <span class="iso-btn__title">Monorepo (Super-App-Showcase)</span>
+                  <span class="iso-btn__desc">Đẩy commit (hoặc cập nhật con trỏ submodule <code>apps/mini-app-a</code>) lên nhánh <code>main</code> để kích hoạt workflow CI/CD.</span>
                 </button>
                 <button class="iso-btn" type="button" data-iso-layer="2">
-                  <span class="iso-btn__tag">Tầng 2 · GitHub Actions</span>
-                  <span class="iso-btn__title">Ubuntu Runner (CI/CD)</span>
-                  <span class="iso-btn__desc">1) Checkout <code>submodules: recursive</code> → 2) Node 22 &amp; Yarn 4.18.0 → 3) Rspack Production Build (Android + iOS) → 4) Publish <code>./dist</code> sang <code>gh-pages</code>.</span>
+                  <span class="iso-btn__tag">2 · Build Bundle</span>
+                  <span class="iso-btn__title">GitHub Actions (Ubuntu Runner)</span>
+                  <span class="iso-btn__desc">Checkout <code>submodules: recursive</code>, setup Node 22 + Yarn 4.18.0 và chạy Rspack build production cho <strong>Android + iOS</strong>.</span>
                 </button>
                 <button class="iso-btn" type="button" data-iso-layer="3">
-                  <span class="iso-btn__tag">Tầng 3 · GitHub Pages CDN</span>
-                  <span class="iso-btn__title">Branch: gh-pages</span>
-                  <span class="iso-btn__desc">Phục vụ tĩnh <code>/android/mf-manifest.json</code>, <code>/ios/mf-manifest.json</code>, các file <code>*.chunk.bundle</code> và <code>.nojekyll</code> ở root.</span>
+                  <span class="iso-btn__tag">3 · Publish ./dist</span>
+                  <span class="iso-btn__title">Output Bundle + .nojekyll</span>
+                  <span class="iso-btn__desc">Gom output <code>android/</code>, <code>ios/</code> (manifest + <code>*.chunk.bundle</code>) và file <code>.nojekyll</code> đặt ở root staging.</span>
                 </button>
                 <button class="iso-btn" type="button" data-iso-layer="4">
-                  <span class="iso-btn__tag">Tầng 4 · Host App Runtime</span>
-                  <span class="iso-btn__title">React Native (Module Federation)</span>
-                  <span class="iso-btn__desc"><code>MiniAppScreenA.tsx</code> gọi <code>registerRemotes()</code> rồi <code>loadRemote('mini_app_a/App')</code> để tải manifest và JS chunks trực tiếp từ CDN.</span>
+                  <span class="iso-btn__tag">4 · Deploy gh-pages</span>
+                  <span class="iso-btn__title">GitHub Pages CDN</span>
+                  <span class="iso-btn__desc">Đẩy lên nhánh <code>gh-pages</code> (<code>keep_files: true</code>). Khi truy cập URL deploy xem được <code>mf-manifest.json</code> và Host App tải động từ đây.</span>
                 </button>
               </div>
-              <p class="iso-caption">Nhấp vào từng khối 2.5D hoặc thẻ bên trên để làm nổi bật tầng tương ứng trong luồng CI/CD → CDN → Host App.</p>
+              <p class="iso-caption">Các ống cáp 3 lớp nối trực tiếp từng object theo trục isometric 2:1. Nhấp vào bất kỳ khối 2.5D hoặc thẻ nào để làm nổi bật stage và đường truyền tương ứng (hoặc nhấn <strong>Hiện tất cả</strong> bằng cách nhấp lại).</p>
             </div>
           </div>
         </section>
@@ -1388,10 +1470,10 @@ export default Repack.defineRspackConfig(env => {
 <span class="tok-k">const</span> GITHUB_USER_OR_ORG = <span class="tok-s">'xung-chan'</span>;
 
 <span class="tok-k">export default</span> Repack.<span class="tok-f">defineRspackConfig</span>(env =&gt; {
+  <span class="tok-c">// Đảm bảo các chunk con được tải đúng từ CDN</span>
   <span class="tok-k">const</span> publicPath = env.dev
     ? <span class="tok-s">`http://localhost:8082/${env.platform}/`</span>
     : <span class="tok-s">`https://${GITHUB_USER_OR_ORG}.github.io/${GITHUB_REPO_NAME}/${env.platform}/`</span>;
-
   <span class="tok-k">return</span> {
     output: {
       uniqueName: <span class="tok-s">'mini_app_a'</span>,
@@ -1437,7 +1519,13 @@ export default Repack.defineRspackConfig(env => {
 }</code></pre>
             </div>
             <div class="blk blk-callout is-warning">
-              <div><span class="blk-callout__label">Quan trọng — File <code>.nojekyll</code>:</span>GitHub Pages mặc định xử lý nội dung qua trình phân tích <strong>Jekyll</strong>. Jekyll sẽ tự động bỏ qua các file/thư mục bắt đầu bằng dấu gạch dưới (<code>_</code>) hoặc các file bundle đặc biệt. File <code>dist/.nojekyll</code> là bắt buộc để GitHub Pages phục vụ nguyên vẹn toàn bộ bundle tĩnh.</div>
+              <div>
+                <span class="blk-callout__label">Quan trọng — File <code>.nojekyll</code>:</span>
+                <ul style="margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:20.5px;">
+                  <li><strong>Khi KHÔNG có file <code>.nojekyll</code>:</strong> GitHub Pages mặc định chạy trình xử lý <strong>Jekyll</strong>. Chính Jekyll sẽ bỏ qua các file/thư mục bắt đầu bằng dấu <code>_</code> (gây lỗi <code>404</code> với <code>__federation_expose_App.chunk.bundle</code>).</li>
+                  <li><strong>Khi CÓ file <code>.nojekyll</code></strong> (file rỗng ở <code>root</code> branch <code>gh-pages</code>): đóng vai trò như một <strong>công tắc TẮT Jekyll</strong> (<em>no jekyll</em>), giúp GitHub Pages giữ nguyên và trả về tất cả file tĩnh, kể cả file bắt đầu bằng <code>_</code>.</li>
+                </ul>
+              </div>
             </div>
           </div>
         </section>
@@ -2180,22 +2268,22 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
         });
       });
 
-      /* 7. 2.5D Isometric Inline SVG Architecture Stack */
-      const TILE_W = 28;
-      const TILE_H = 14;
+      /* 7. 2.5D Isometric Pipeline with 3-Layer Beveled Cables & Traveling Packets */
       const NS = "http://www.w3.org/2000/svg";
 
-      function iso(x, y, z = 0, cx = 368, cy = 262) {
-        return { x: cx + (x - y) * TILE_W, y: cy + (x + y) * TILE_H - z };
+      function isoPoint(cx, cy, dx, dy, z = 0) {
+        return { x: cx + (dx - dy) * 26, y: cy + (dx + dy) * 13 - z };
       }
 
-      function slabPoints(x, y, w, d, h, z = 0, cx = 368, cy = 262) {
-        const p = (dx, dy, dz) => iso(x + dx, y + dy, z + dz, cx, cy);
+      function makeSlab(cx, cy, w, d, h, z = 0) {
+        const p = (dx, dy, dz) => isoPoint(cx, cy, dx, dy, z + dz);
         const fmt = (pts) => pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+        const hw = w / 2;
+        const hd = d / 2;
         return {
-          top: fmt([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)]),
-          left: fmt([p(0, d, h), p(w, d, h), p(w, d, 0), p(0, d, 0)]),
-          right: fmt([p(w, 0, h), p(w, d, h), p(w, d, 0), p(w, 0, 0)]),
+          top: fmt([p(-hw, -hd, h), p(hw, -hd, h), p(hw, hd, h), p(-hw, hd, h)]),
+          left: fmt([p(-hw, hd, h), p(hw, hd, h), p(hw, hd, 0), p(-hw, hd, 0)]),
+          right: fmt([p(hw, -hd, h), p(hw, hd, h), p(hw, hd, 0), p(hw, -hd, 0)]),
         };
       }
 
@@ -2206,222 +2294,351 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
         return node;
       }
 
+      function addWire(parent, id, d, linkFrom, linkTo) {
+        const g = svgEl("g", { class: "link link--wire link-group", "data-link": id, "data-from": linkFrom, "data-to": linkTo }, parent);
+        svgEl("path", { class: "w1", d }, g);
+        const mainPath = svgEl("path", { class: "w2", d }, g);
+        svgEl("path", { class: "w3", d }, g);
+        return mainPath;
+      }
+
       function buildDeployIso() {
-        const ringsG = document.getElementById("isoRings");
+        const shadowsG = document.getElementById("isoShadows");
+        const linksG = document.getElementById("isoLinks");
         const sceneG = document.getElementById("isoScene");
-        const flowsG = document.getElementById("isoFlows");
-        if (!ringsG || !sceneG || !flowsG) return;
+        const packetsG = document.getElementById("isoPackets");
+        if (!shadowsG || !linksG || !sceneG || !packetsG) return;
 
-        const cx = 352;
-        const cy = 264;
-
-        // Soft floor shadow
-        svgEl("ellipse", {
-          cx,
-          cy: cy + 168,
-          rx: 208,
-          ry: 58,
-          fill: "var(--ink)",
-          opacity: "0.08",
-          filter: "url(#iso-blur)",
-        }, ringsG);
-
-        // Vertical data-flow rail
-        const rail = iso(0, 0, 0, cx, cy);
-        svgEl("line", {
-          x1: rail.x, y1: rail.y - 165,
-          x2: rail.x, y2: rail.y + 84,
-          stroke: "var(--iso-pill-fg)",
-          "stroke-width": "1.8",
-          "stroke-dasharray": "4 5",
-          opacity: "0.55",
-        }, ringsG);
-
-        // Painter's algorithm: draw bottom (4) -> top (1)
-        const layers = [
-          {
-            id: 4,
-            z: -74,
-            h: 22,
-            w: 6.4,
-            d: 4.4,
-            topFill: "var(--iso-slab-top)",
-            leftFill: "var(--iso-slab-left)",
-            rightFill: "var(--iso-slab-right)",
-            stroke: "var(--card-line)",
-            tag: "4 · HOST APP RUNTIME",
-            title: "loadRemote('mini_app_a/App')",
-            chip: true,
-          },
-          {
-            id: 3,
-            z: 8,
-            h: 18,
-            w: 5.8,
-            d: 4.0,
-            topFill: "var(--iso-group-b)",
-            leftFill: "var(--iso-slab-left)",
-            rightFill: "var(--iso-slab-right)",
-            stroke: "var(--iso-group-stroke)",
-            tag: "3 · GITHUB PAGES CDN",
-            title: "gh-pages / mf-manifest",
-            badge: "chunks + .nojekyll",
-          },
-          {
-            id: 2,
-            z: 86,
-            h: 20,
-            w: 5.4,
-            d: 3.7,
-            topFill: "var(--iso-accent-top)",
-            leftFill: "var(--iso-accent-left)",
-            rightFill: "var(--iso-accent-right)",
-            stroke: "none",
-            tag: "2 · GITHUB ACTIONS",
-            title: "Ubuntu Runner · Rspack",
-            badge: "Android + iOS",
-            onAccent: true,
-          },
+        // 4 pipeline objects arranged cleanly left -> right with subtle diagonal isometric cadence
+        const nodes = [
           {
             id: 1,
-            z: 162,
-            h: 18,
-            w: 5.0,
-            d: 3.4,
+            cx: 118,
+            cy: 196,
+            w: 3.1,
+            d: 2.3,
+            h: 22,
             topFill: "var(--iso-group-a)",
             leftFill: "var(--iso-slab-left)",
             rightFill: "var(--iso-slab-right)",
             stroke: "var(--iso-group-stroke)",
-            tag: "1 · MONOREPO SOURCE",
-            title: "Super-App-Showcase",
-            badge: "submodule + workflow",
+            step: "01",
+            title: "Monorepo",
+            sub: "apps/mini-app-a",
+            chip: "git push",
+          },
+          {
+            id: 2,
+            cx: 326,
+            cy: 160,
+            w: 3.4,
+            d: 2.5,
+            h: 26,
+            topFill: "var(--iso-accent-top)",
+            leftFill: "var(--iso-accent-left)",
+            rightFill: "var(--iso-accent-right)",
+            stroke: "none",
+            step: "02",
+            title: "GitHub Actions",
+            sub: "Ubuntu · Rspack",
+            chip: "Android + iOS",
+            onAccent: true,
+          },
+          {
+            id: 3,
+            cx: 536,
+            cy: 214,
+            w: 3.1,
+            d: 2.3,
+            h: 22,
+            topFill: "var(--iso-group-b)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--iso-group-stroke)",
+            step: "03",
+            title: "Staging ./dist",
+            sub: "manifest + .nojekyll",
+            chip: "dist/",
+          },
+          {
+            id: 4,
+            cx: 742,
+            cy: 258,
+            w: 3.3,
+            d: 2.4,
+            h: 24,
+            topFill: "var(--iso-slab-top)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--card-line)",
+            step: "04",
+            title: "gh-pages CDN",
+            sub: "GitHub Pages Live",
+            chip: "mf-manifest",
+            darkChip: true,
           },
         ];
 
-        layers.forEach((L) => {
-          const g = svgEl("g", { class: "iso-node", "data-iso-node": L.id }, sceneG);
-          const pts = slabPoints(-L.w / 2, -L.d / 2, L.w, L.d, L.h, L.z, cx, cy);
-
-          svgEl("polygon", { points: pts.left, fill: L.leftFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
-          svgEl("polygon", { points: pts.right, fill: L.rightFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
-          svgEl("polygon", { points: pts.top, fill: L.topFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1.2 }, g);
-
-          if (L.chip) {
-            const cPts = slabPoints(-1.85, -1.15, 3.7, 2.3, 14, L.z + L.h, cx, cy);
-            svgEl("polygon", { points: cPts.left, fill: "#1f1d1c" }, g);
-            svgEl("polygon", { points: cPts.right, fill: "#121110" }, g);
-            svgEl("polygon", { points: cPts.top, fill: "var(--iso-chip)" }, g);
-            const chipLbl = iso(0, 0, L.z + L.h + 14, cx, cy);
-            const ct = svgEl("text", {
-              x: chipLbl.x, y: chipLbl.y + 5,
-              "text-anchor": "middle",
-              fill: "#f3e9e1",
-              "font-family": "var(--font-mono)",
-              "font-size": "13.5",
-              "font-weight": "700",
-            }, g);
-            ct.textContent = "MiniAppScreenA";
-          } else {
-            const centerPt = iso(0, 0, L.z + L.h, cx, cy);
-            const inner = svgEl("text", {
-              x: centerPt.x, y: centerPt.y + 5,
-              "text-anchor": "middle",
-              fill: L.onAccent ? "#fff" : "var(--ink-strong)",
-              "font-family": "var(--font-mono)",
-              "font-size": "13.5",
-              "font-weight": "700",
-            }, g);
-            inner.textContent = L.badge;
-          }
-
-          // Right callout line & labels
-          const anchor = iso(L.w / 2, L.d / 2 - 0.6, L.z + L.h * 0.7, cx, cy);
-          const lblX = 542;
-          svgEl("line", {
-            x1: anchor.x, y1: anchor.y,
-            x2: lblX - 10, y2: anchor.y,
-            stroke: "var(--ink-meta)",
-            "stroke-width": "1.2",
-            "stroke-dasharray": "3 3",
-          }, g);
-          svgEl("circle", { cx: anchor.x, cy: anchor.y, r: "4", fill: L.id === 2 ? "var(--accent)" : "var(--iso-pill-fg)" }, g);
-
-          const tagText = svgEl("text", {
-            x: lblX, y: anchor.y - 6,
-            fill: "var(--ink-meta)",
-            "font-family": "var(--font-mono)",
-            "font-size": "13",
-            "font-weight": "700",
-            "letter-spacing": "0.06em",
-          }, g);
-          tagText.textContent = L.tag;
-
-          const titleText = svgEl("text", {
-            x: lblX, y: anchor.y + 16,
-            fill: "var(--ink-strong)",
-            "font-family": "var(--font-sans)",
-            "font-size": "17",
-            "font-weight": "700",
-          }, g);
-          titleText.textContent = L.title;
-
-          g.addEventListener("click", () => selectIsoLayer(L.id));
+        // 1. Floor shadows (blurred terracotta tint)
+        nodes.forEach((n) => {
+          svgEl("ellipse", {
+            cx: n.cx,
+            cy: n.cy + 58,
+            rx: 78,
+            ry: 24,
+            fill: "#7a4a2a",
+            opacity: "0.14",
+            filter: "url(#iso-blur)",
+          }, shadowsG);
         });
 
-        // Left animated flow pills
-        const pills = [
-          { x: 108, y: 124, text: "GIT PUSH", cls: "iso-flow-pill" },
-          { x: 102, y: 206, text: "BUILD ./DIST", cls: "iso-flow-pill iso-flow-pill--d2" },
-          { x: 102, y: 288, text: "FETCH CDN", cls: "iso-flow-pill iso-flow-pill--d3" },
+        // 2. Three-layer beveled cables connecting objects with rounded elbows
+        const wirePaths = [
+          {
+            id: "w12",
+            from: 1,
+            to: 2,
+            label: "commit-push",
+            cls: "pkt--push",
+            width: 86,
+            d: "M 188 184 Q 222 178 242 162 Q 254 152 266 150",
+          },
+          {
+            id: "w23",
+            from: 2,
+            to: 3,
+            label: "build bundle",
+            cls: "pkt--build",
+            width: 90,
+            d: "M 398 148 Q 430 146 446 172 Q 460 194 476 198",
+          },
+          {
+            id: "w34",
+            from: 3,
+            to: 4,
+            label: "publish dist",
+            cls: "pkt--data",
+            width: 88,
+            d: "M 606 202 Q 638 202 652 224 Q 664 242 680 245",
+          },
         ];
-        pills.forEach((p) => {
-          const pg = svgEl("g", { class: p.cls }, flowsG);
-          const w = Math.max(122, p.text.length * 9.5 + 28);
-          svgEl("rect", {
-            x: p.x - w / 2, y: p.y - 16,
-            width: w, height: 32, rx: 16,
-            fill: "var(--iso-pill-bg)",
-            stroke: "var(--iso-pill-fg)",
-            "stroke-width": "1.4",
-          }, pg);
-          const t = svgEl("text", {
-            x: p.x, y: p.y + 5,
-            "text-anchor": "middle",
-            fill: "var(--iso-pill-fg)",
-            "font-family": "var(--font-mono)",
-            "font-size": "13",
-            "font-weight": "700",
-            "letter-spacing": "0.05em",
-          }, pg);
-          t.textContent = p.text;
-        });
 
-        const cap = svgEl("text", {
-          x: 102, y: 368,
+        // Subtle dashed Host App consumer track under gh-pages
+        const hostTrack = svgEl("g", { class: "link link--gate link-group", "data-link": "cdn-host", "data-from": 4, "data-to": 4 }, linksG);
+        svgEl("path", { class: "ln-under", d: "M 742 308 Q 742 362 670 362 L 490 362" }, hostTrack);
+        svgEl("path", { class: "ln", d: "M 742 308 Q 742 362 670 362 L 490 362" }, hostTrack);
+
+        const hostPill = svgEl("g", { transform: "translate(384, 344)" }, linksG);
+        svgEl("rect", {
+          x: 0, y: 0, width: 204, height: 36, rx: 10,
+          fill: "var(--surface)", stroke: "var(--card-line)", "stroke-width": "1.5",
+        }, hostPill);
+        const hostTxt = svgEl("text", {
+          x: 102, y: 18,
+          "text-anchor": "middle",
+          "dominant-baseline": "central",
+          fill: "var(--ink-strong)",
+          "font-family": "var(--font-mono)",
+          "font-size": "12",
+          "font-weight": "700",
+        }, hostPill);
+        hostTxt.textContent = "Host App: loadRemote()";
+
+        const hostSub = svgEl("text", {
+          x: 618, y: 382,
           "text-anchor": "middle",
           fill: "var(--ink-meta)",
           "font-family": "var(--font-sans)",
-          "font-size": "14",
+          "font-size": "12",
           "font-weight": "600",
-        }, flowsG);
-        cap.textContent = "Tự động end-to-end";
+        }, linksG);
+        hostSub.textContent = "Fetch mf-manifest.json & chunks";
+
+        // Build beveled wires
+        const wireObjs = wirePaths.map((wp) => {
+          const pathNode = addWire(linksG, wp.id, wp.d, wp.from, wp.to);
+          return { ...wp, pathNode, totalLen: pathNode.getTotalLength() };
+        });
+
+        // 3. Draw isometric objects (with arrival ping ring)
+        const nodeEls = new Map();
+        nodes.forEach((n) => {
+          const g = svgEl("g", { class: "iso-node", "data-iso-node": n.id }, sceneG);
+          const slab = makeSlab(n.cx, n.cy, n.w, n.d, n.h, 0);
+
+          // Arrival ping ring on top plane
+          svgEl("polygon", { class: "ping-ring", points: slab.top }, g);
+
+          svgEl("polygon", { points: slab.left, fill: n.leftFill, stroke: n.stroke, "stroke-width": n.stroke === "none" ? 0 : 1 }, g);
+          svgEl("polygon", { points: slab.right, fill: n.rightFill, stroke: n.stroke, "stroke-width": n.stroke === "none" ? 0 : 1 }, g);
+          svgEl("polygon", { points: slab.top, fill: n.topFill, stroke: n.stroke, "stroke-width": n.stroke === "none" ? 0 : 1.2 }, g);
+
+          // Top mini hardware/module chip
+          const chip = makeSlab(n.cx, n.cy - 2, n.w * 0.62, n.d * 0.56, 9, n.h);
+          if (n.darkChip) {
+            svgEl("polygon", { points: chip.left, fill: "#1f1d1c" }, g);
+            svgEl("polygon", { points: chip.right, fill: "#11100f" }, g);
+            svgEl("polygon", { points: chip.top, fill: "var(--iso-chip)" }, g);
+          } else {
+            svgEl("polygon", { points: chip.left, fill: n.onAccent ? "#b45a35" : "var(--surface-sunken)", opacity: "0.9" }, g);
+            svgEl("polygon", { points: chip.right, fill: n.onAccent ? "#8f4324" : "var(--line)", opacity: "0.9" }, g);
+            svgEl("polygon", { points: chip.top, fill: n.onAccent ? "#f7c19b" : "var(--surface)", stroke: n.onAccent ? "none" : "var(--line)", "stroke-width": "0.8" }, g);
+          }
+
+          // On-chip text
+          const chipTxt = svgEl("text", {
+            x: n.cx,
+            y: n.cy - n.h - 10,
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            fill: n.darkChip ? "#f3e9e1" : n.onAccent ? "#2d201a" : "var(--ink-strong)",
+            "font-family": "var(--font-mono)",
+            "font-size": "11.5",
+            "font-weight": "700",
+          }, g);
+          chipTxt.textContent = n.chip;
+
+          // Step pill above object
+          const stepY = n.cy - n.h - 54;
+          svgEl("rect", {
+            x: n.cx - 19, y: stepY - 11, width: 38, height: 22, rx: 11,
+            fill: n.id === 2 ? "var(--accent)" : "var(--surface)",
+            stroke: n.id === 2 ? "var(--accent)" : "var(--card-line)",
+            "stroke-width": "1.2",
+          }, g);
+          const stepTxt = svgEl("text", {
+            x: n.cx, y: stepY,
+            "text-anchor": "middle",
+            "dominant-baseline": "central",
+            fill: n.id === 2 ? "#fff" : "var(--ink-meta)",
+            "font-family": "var(--font-mono)",
+            "font-size": "11.5",
+            "font-weight": "700",
+          }, g);
+          stepTxt.textContent = n.step;
+
+          // Primary title & subtitle below object
+          const titleTxt = svgEl("text", {
+            x: n.cx, y: n.cy + 58,
+            "text-anchor": "middle",
+            fill: "var(--ink-strong)",
+            "font-family": "var(--font-sans)",
+            "font-size": "14.5",
+            "font-weight": "750",
+          }, g);
+          titleTxt.textContent = n.title;
+
+          const subTxt = svgEl("text", {
+            x: n.cx, y: n.cy + 76,
+            "text-anchor": "middle",
+            fill: "var(--ink-meta)",
+            "font-family": "var(--font-mono)",
+            "font-size": "11.5",
+            "font-weight": "600",
+          }, g);
+          subTxt.textContent = n.sub;
+
+          g.addEventListener("click", () => selectIsoLayer(n.id, true));
+          nodeEls.set(n.id, g);
+        });
+
+        // 4. Traveling packet pills (JS-driven getPointAtLength!)
+        const packets = wireObjs.map((w) => {
+          const pg = svgEl("g", { class: `pkt ${w.cls}` }, packetsG);
+          svgEl("rect", {
+            class: "pkt-pill",
+            x: -w.width / 2, y: -11,
+            width: w.width, height: 22, rx: 11,
+          }, pg);
+          const txt = svgEl("text", { class: "pkt-text", x: 0, y: 0 }, pg);
+          txt.textContent = w.label;
+          return { ...w, el: pg };
+        });
+
+        // Live badge floating on gh-pages completion
+        const livePkt = svgEl("g", { class: "pkt pkt--ok", transform: "translate(742, 162)" }, packetsG);
+        svgEl("rect", { class: "pkt-pill", x: -42, y: -11, width: 84, height: 22, rx: 11 }, livePkt);
+        const liveTxt = svgEl("text", { class: "pkt-text", x: 0, y: 0 }, livePkt);
+        liveTxt.textContent = "deploy live";
+
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduceMotion) {
+          packets.forEach((p) => {
+            const pt = p.pathNode.getPointAtLength(p.totalLen * 0.5);
+            p.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+          });
+        } else {
+          // Sequential pipeline loop: commit-push -> build bundle -> publish dist -> deploy live ping
+          const segDur = 1400; // ms per hop
+          const pauseDur = 850;
+          const totalCycle = segDur * packets.length + pauseDur;
+          let lastPinged = -1;
+          let start = performance.now();
+
+          function tick(now) {
+            const elapsed = (now - start) % totalCycle;
+            const activeSeg = Math.floor(elapsed / segDur);
+
+            packets.forEach((p, idx) => {
+              if (idx === activeSeg) {
+                const t = Math.min(1, (elapsed - idx * segDur) / segDur);
+                const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+                const pt = p.pathNode.getPointAtLength(eased * p.totalLen);
+                p.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                p.el.setAttribute("opacity", "1");
+                if (t > 0.9 && lastPinged !== p.to) {
+                  lastPinged = p.to;
+                  const targetNode = nodeEls.get(p.to);
+                  if (targetNode) {
+                    targetNode.classList.remove("is-pinged");
+                    void targetNode.offsetWidth;
+                    targetNode.classList.add("is-pinged");
+                  }
+                }
+              } else {
+                const pt = p.pathNode.getPointAtLength(p.totalLen * 0.5);
+                p.el.setAttribute("transform", `translate(${pt.x.toFixed(1)}, ${pt.y.toFixed(1)})`);
+                p.el.setAttribute("opacity", idx < activeSeg ? "0.92" : "0.52");
+              }
+            });
+
+            if (activeSeg >= packets.length) {
+              livePkt.setAttribute("opacity", "1");
+            } else {
+              livePkt.setAttribute("opacity", "0.78");
+              if (activeSeg === 0 && lastPinged !== -1 && (elapsed % segDur) < 120) lastPinged = -1;
+            }
+            requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        }
       }
 
-      function selectIsoLayer(id) {
+      let activeIsoId = null;
+      function selectIsoLayer(id, allowToggle = false) {
+        if (allowToggle && activeIsoId === id) {
+          activeIsoId = null;
+        } else {
+          activeIsoId = id;
+        }
         document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
-          btn.classList.toggle("is-active", Number(btn.dataset.isoLayer) === id);
+          btn.classList.toggle("is-active", activeIsoId !== null && Number(btn.dataset.isoLayer) === activeIsoId);
         });
         document.querySelectorAll("[data-iso-node]").forEach((node) => {
-          node.classList.toggle("is-dim", Number(node.dataset.isoNode) !== id);
+          node.classList.toggle("is-dim", activeIsoId !== null && Number(node.dataset.isoNode) !== activeIsoId);
+        });
+        document.querySelectorAll("[data-link]").forEach((lnk) => {
+          const connected = activeIsoId === null || Number(lnk.dataset.from) === activeIsoId || Number(lnk.dataset.to) === activeIsoId;
+          lnk.classList.toggle("is-dim", !connected);
         });
       }
 
       document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
-        btn.addEventListener("click", () => selectIsoLayer(Number(btn.dataset.isoLayer)));
+        btn.addEventListener("click", () => selectIsoLayer(Number(btn.dataset.isoLayer), true));
       });
 
       buildDeployIso();
-      selectIsoLayer(2);
+      selectIsoLayer(null);
 
       /* 8. Client-side Search (Ctrl + K) */
       const searchModal = document.getElementById("searchModal");
