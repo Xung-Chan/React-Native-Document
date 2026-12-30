@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Deploy Mini App lên GitHub Pages — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-wash: #fad4be;
+      --goal-done: #c97a55;
+
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+
+      --scroll-thumb: #e8d6ca;
+
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --header-h: 56px;
+      --sidebar-w: 276px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-wash: #4a2a1d;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       Header
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .brand__text { display: flex; flex-direction: column; min-width: 0; }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+    .icon-btn--square { width: 34px; padding: 0; }
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* ======================================================================
+       Shell & Sidebar TOC
+       ====================================================================== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter { margin-bottom: 10px; }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list { list-style: none; margin: 2px 0 4px; padding: 0; }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-item:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num { color: var(--accent-ink); }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* ======================================================================
+       Main Content Area
+       ====================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink-strong);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 11px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .chapter-banner__sub { font-size: 12.5px; color: var(--ink-meta); white-space: nowrap; }
+
+    /* Cards & Concept Paragraphs */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view { padding: 0 18px 18px; min-width: 0; }
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21.5px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 4px; }
+
+    .step-card__body code,
+    .blk-callout code,
+    .data-table code,
+    .issue-card code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout__label { font-weight: 700; color: var(--ink-strong); margin-right: 4px; }
+
+    /* Command / Code Block */
+    .blk-code-wrap {
+      position: relative;
+      margin: 14px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.55);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 12px 68px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code { padding: 38px 14px 13px 14px; }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.28);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* Mermaid Block */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 18px 16px 14px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid { display: flex; justify-content: center; min-width: 0; }
+    .blk-mermaid svg { max-width: 100%; height: auto; }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Step-by-Step Solver */
+    .solver {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .learn-card { padding: 14px 16px; }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: var(--callout-border);
+    }
+    .goal__badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+
+    .solver-pane { display: none; }
+    .solver-pane.is-active { display: block; }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-sunken);
+    }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stepper__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper__pill.is-done { color: var(--ink-body); border-color: var(--accent); }
+    .stepper__pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav { display: flex; gap: 8px; }
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-sunken); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+    }
+
+    /* Filter Chips & Troubleshooting Cards */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .issue-card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .issue-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .issue-card__title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .issue-card__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    .issue-card__tag {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .issue-card p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .issue-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+
+    /* Endpoint Copy List */
+    .url-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-sunken);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+    .url-row__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .url-row__label { font-weight: 650; color: var(--ink-strong); }
+    .url-row__link {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--accent-ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .url-row__link:hover { text-decoration: underline; }
+
+    /* Search Modal */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+    .search-dialog__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: var(--r-sm);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+    .search-result:hover { background: var(--surface-sunken); }
+    .search-result__path { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .search-result__title { font-size: 13.5px; font-weight: 650; color: var(--ink-strong); }
+    .search-result__snippet { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+    .search-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--ink-meta); }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 899.98px) {
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px 64px; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">Deploy Mini App to GitHub Pages</span>
+          <span class="brand__sub">Visual Guide · CI/CD &amp; Module Federation</span>
+        </div>
+      </a>
+    </div>
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Shell -->
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">1.</span>
+              <span class="toc-label">Sơ đồ kiến trúc</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item is-active" href="#sec-1"><span class="toc-num">1.1</span><span>Luồng CI/CD &amp; CDN</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">2.</span>
+              <span class="toc-label">Cấu hình cốt lõi</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-2-1"><span class="toc-num">2.1</span><span>rspack.config.mjs</span></a></li>
+              <li><a class="toc-item" href="#sec-2-2"><span class="toc-num">2.2</span><span>package.json &amp; .nojekyll</span></a></li>
+              <li><a class="toc-item" href="#sec-2-3"><span class="toc-num">2.3</span><span>Workflow CI/CD</span></a></li>
+              <li><a class="toc-item" href="#sec-2-4"><span class="toc-num">2.4</span><span>Nạp Remote tại Host</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">3.</span>
+              <span class="toc-label">Triển khai &amp; Kiểm thử</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-3"><span class="toc-num">3.1</span><span>Triển khai (Step-by-Step)</span></a></li>
+              <li><a class="toc-item" href="#sec-4"><span class="toc-num">3.2</span><span>Kiểm thử máy Local</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">4.</span>
+              <span class="toc-label">Lưu ý &amp; Khắc phục lỗi</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-5"><span class="toc-num">4.1</span><span>10 lỗi &amp; lưu ý thực tế</span></a></li>
+            </ul>
+          </details>
+        </nav>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="progress-meta">
+          <span>Tiến độ đọc</span>
+          <span id="progressText">1 / 8</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn: DEPLOY_GITHUB_PAGES.md · ~8 phút đọc</div>
+          <h1>Quy Trình Build &amp; Deploy Mini App Lên GitHub Pages</h1>
+          <p>Tổng hợp toàn bộ kiến trúc, cấu hình và quy trình tự động hóa (<strong>CI/CD</strong>) để đóng gói và phát hành bundle của <strong>Mini App A</strong> lên <strong>GitHub Pages CDN</strong>, đồng thời nạp động (<strong>Dynamic Remote Loading</strong>) vào <strong>Host App</strong> thông qua <strong>Module Federation (Re.Pack / Rspack)</strong>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>5</strong> Phần chính</span>
+            <span class="stat-pill"><strong>1</strong> Sơ đồ Mermaid</span>
+            <span class="stat-pill"><strong>1</strong> Step-by-Step Solver</span>
+            <span class="stat-pill"><strong>10</strong> Mục Troubleshooting</span>
+          </div>
+        </section>
+
+        <!-- SECTION 1 -->
+        <div class="chapter-banner" id="sec-1" data-toc data-title="1. Sơ Đồ Kiến Trúc Hoạt Động">
+          <h2><span class="chapter-banner__num">01.</span>Sơ Đồ Kiến Trúc Hoạt Động</h2>
+          <span class="chapter-banner__sub">Monorepo → Actions → gh-pages CDN → Host</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.1</span>
+            <span class="kind kind--concept"><span class="kind__text">Architecture</span></span>
+          </header>
+          <div class="step-card__view">
+            <div class="step-card__body">
+              <p>Khi có commit mới hoặc kích hoạt thủ công trên <strong>Super-App-Showcase Monorepo</strong>, GitHub Actions runner sẽ checkout đầy đủ Git Submodule, build bundle <strong>Android + iOS</strong> bằng Rspack ở chế độ production, đẩy thư mục <code>dist/</code> sang nhánh <code>gh-pages</code>. Từ đó Host App gọi <code>registerRemotes()</code> và <code>loadRemote()</code> để tải manifest và chunk trực tiếp qua CDN.</p>
+            </div>
+            <figure class="blk blk-mermaid" data-fallback="arch-flow">
+              <div class="mermaid">flowchart TD
+    subgraph Repo["Super-App-Showcase Monorepo"]
+        submodule["apps/mini-app-a (Git Submodule)"]
+        workflow[".github/workflows/jekyll-gh-pages.yml"]
+    end
+
+    subgraph CI["GitHub Actions (Ubuntu Runner)"]
+        step1["1. Checkout with submodules: recursive"]
+        step2["2. Setup Node 22 &amp; Yarn Berry (v4.18.0)"]
+        step3["3. Build Bundle Android + iOS (Rspack Production)"]
+        step4["4. Deploy dist/ to branch gh-pages"]
+    end
+
+    subgraph CDN["GitHub Pages Hosting (CDN)"]
+        dist["Branch: gh-pages"]
+        manifest["/android/mf-manifest.json\n/ios/mf-manifest.json\nchunks &amp; .nojekyll"]
+    end
+
+    subgraph HostApp["Host App (React Native)"]
+        screen["MiniAppScreenA.tsx"]
+        mf["registerRemotes() -> loadRemote('mini_app_a/App')"]
+    end
+
+    submodule -->|Push code / Trigger| workflow
+    workflow --> step1 --> step2 --> step3 --> step4
+    step4 -->|Publish| dist
+    dist --> manifest
+    manifest -->|Fetch Manifest &amp; JS Chunks| mf
+    mf --> screen</div>
+              <figcaption class="blk-mermaid__caption">Luồng đóng gói, phát hành lên GitHub Pages và nạp động vào Host App</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <div class="chapter-banner" id="sec-2">
+          <h2><span class="chapter-banner__num">02.</span>Các Thành Phần Cấu Hình Cốt Lõi</h2>
+          <span class="chapter-banner__sub">Rspack · Package · Workflow · Host</span>
+        </div>
+
+        <!-- 2.1 -->
+        <section class="card step-card" id="sec-2-1" data-toc data-title="2.1 rspack.config.mjs">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.1 · apps/mini-app-a/rspack.config.mjs</span>
+            <span class="kind kind--concept"><span class="kind__text">Concept</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Cấu hình Bundler của Mini App A</h3>
+            <div class="step-card__body">
+              <p>Để Host App tải được các file chunks từ GitHub Pages mà không bị lỗi sai đường dẫn (<strong>Public Path</strong>), <code>rspack.config.mjs</code> của Mini App phải được cấu hình đường dẫn tuyệt đối phân nhánh theo <code>env.dev</code>.</p>
+            </div>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">javascript</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy code" data-copy="const GITHUB_REPO_NAME = 'Super-App-Showcase';
+const GITHUB_USER_OR_ORG = 'xung-chan';
+
+export default Repack.defineRspackConfig(env => {
+  const publicPath = env.dev
+    ? `http://localhost:8082/${env.platform}/`
+    : `https://${GITHUB_USER_OR_ORG}.github.io/${GITHUB_REPO_NAME}/${env.platform}/`;
+
+  return {
+    output: {
+      uniqueName: 'mini_app_a',
+      clean: true,
+      path: path.resolve(__dirname, `dist/${env.platform}`),
+      publicPath,
+    },
+    plugins: [
+      new Repack.plugins.ModuleFederationPluginV2({
+        name: 'mini_app_a',
+        filename: 'mini_app_a.container.bundle',
+        exposes: {
+          './App': './App',
+        },
+        shared: getSharedDependencies({ eager: false }),
+      }),
+    ],
+  };
+});"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">const</span> GITHUB_REPO_NAME = <span class="tok-s">'Super-App-Showcase'</span>;
+<span class="tok-k">const</span> GITHUB_USER_OR_ORG = <span class="tok-s">'xung-chan'</span>;
+
+<span class="tok-k">export default</span> Repack.<span class="tok-f">defineRspackConfig</span>(env =&gt; {
+  <span class="tok-k">const</span> publicPath = env.dev
+    ? <span class="tok-s">`http://localhost:8082/${env.platform}/`</span>
+    : <span class="tok-s">`https://${GITHUB_USER_OR_ORG}.github.io/${GITHUB_REPO_NAME}/${env.platform}/`</span>;
+
+  <span class="tok-k">return</span> {
+    output: {
+      uniqueName: <span class="tok-s">'mini_app_a'</span>,
+      clean: <span class="tok-k">true</span>,
+      path: path.<span class="tok-f">resolve</span>(__dirname, <span class="tok-s">`dist/${env.platform}`</span>),
+      publicPath, <span class="tok-c">// Đảm bảo các chunk con được tải đúng từ CDN</span>
+    },
+    plugins: [
+      <span class="tok-k">new</span> Repack.plugins.<span class="tok-t">ModuleFederationPluginV2</span>({
+        name: <span class="tok-s">'mini_app_a'</span>,
+        filename: <span class="tok-s">'mini_app_a.container.bundle'</span>,
+        exposes: {
+          <span class="tok-s">'./App'</span>: <span class="tok-s">'./App'</span>,
+        },
+        shared: <span class="tok-f">getSharedDependencies</span>({ eager: <span class="tok-k">false</span> }),
+      }),
+    ],
+  };
+});</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.2 -->
+        <section class="card step-card" id="sec-2-2" data-toc data-title="2.2 package.json & .nojekyll">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.2 · apps/mini-app-a/package.json</span>
+            <span class="kind kind--concept"><span class="kind__text">Config</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Lệnh Build &amp; file <code>.nojekyll</code></h3>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">json</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy JSON" data-copy='"scripts": {
+  "build:android": "react-native webpack-bundle --platform android --dev false --config rspack.config.mjs",
+  "build:ios": "react-native webpack-bundle --platform ios --dev false --config rspack.config.mjs",
+  "build:gh-pages": "yarn build:android && yarn build:ios && touch dist/.nojekyll"
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-s">"scripts"</span>: {
+  <span class="tok-s">"build:android"</span>: <span class="tok-s">"react-native webpack-bundle --platform android --dev false --config rspack.config.mjs"</span>,
+  <span class="tok-s">"build:ios"</span>: <span class="tok-s">"react-native webpack-bundle --platform ios --dev false --config rspack.config.mjs"</span>,
+  <span class="tok-s">"build:gh-pages"</span>: <span class="tok-s">"yarn build:android &amp;&amp; yarn build:ios &amp;&amp; touch dist/.nojekyll"</span>
+}</code></pre>
+            </div>
+            <div class="blk blk-callout is-warning">
+              <div><span class="blk-callout__label">Quan trọng — File <code>.nojekyll</code>:</span>GitHub Pages mặc định xử lý nội dung qua trình phân tích <strong>Jekyll</strong>. Jekyll sẽ tự động bỏ qua các file/thư mục bắt đầu bằng dấu gạch dưới (<code>_</code>) hoặc các file bundle đặc biệt. File <code>dist/.nojekyll</code> là bắt buộc để GitHub Pages phục vụ nguyên vẹn toàn bộ bundle tĩnh.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.3 -->
+        <section class="card step-card" id="sec-2-3" data-toc data-title="2.3 Workflow CI/CD">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.3 · .github/workflows/jekyll-gh-pages.yml</span>
+            <span class="kind kind--concept"><span class="kind__text">CI/CD</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Workflow CI/CD tự động build &amp; deploy</h3>
+            <div class="step-card__body">
+              <p>Workflow tự động chạy khi push lên nhánh <code>main</code> hoặc kích hoạt thủ công từ tab <strong>Actions</strong>.</p>
+            </div>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">yaml</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy YAML" data-copy='name: Build and Deploy Mini App to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1. Checkout source code
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 2. Setup Node.js (v22)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: 3. Enable Corepack & Setup Yarn Berry
+        run: |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: 4. Install Dependencies
+        run: yarn install --immutable
+
+      - name: 5. Build Mini App for Android & iOS
+        env:
+          NODE_ENV: production
+        run: |
+          yarn workspace mini_app_a build:gh-pages
+
+      - name: 6. Đảm bảo file .nojekyll tồn tại
+        run: |
+          touch apps/mini-app-a/dist/.nojekyll
+
+      - name: 7. Deploy to GitHub Pages Branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./apps/mini-app-a/dist
+          publish_branch: gh-pages
+          force_orphan: true
+          commit_message: "Auto-deploy mini app bundle [skip ci]"'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">name:</span> Build and Deploy Mini App to GitHub Pages
+
+<span class="tok-k">on:</span>
+  <span class="tok-k">push:</span>
+    <span class="tok-k">branches:</span>
+      - main
+  <span class="tok-k">workflow_dispatch:</span>
+
+<span class="tok-k">permissions:</span>
+  <span class="tok-k">contents:</span> write
+
+<span class="tok-k">jobs:</span>
+  <span class="tok-k">build-and-deploy:</span>
+    <span class="tok-k">runs-on:</span> ubuntu-latest
+    <span class="tok-k">steps:</span>
+      <span class="tok-c"># 1. Kéo toàn bộ code bao gồm cả Git Submodule</span>
+      - <span class="tok-k">name:</span> 1. Checkout source code
+        <span class="tok-k">uses:</span> actions/checkout@v4
+        <span class="tok-k">with:</span>
+          <span class="tok-k">submodules:</span> recursive
+
+      <span class="tok-c"># 2. Cài đặt Node 22 (LTS)</span>
+      - <span class="tok-k">name:</span> 2. Setup Node.js (v22)
+        <span class="tok-k">uses:</span> actions/setup-node@v4
+        <span class="tok-k">with:</span>
+          <span class="tok-k">node-version:</span> <span class="tok-n">22</span>
+
+      <span class="tok-c"># 3. Kích hoạt Corepack cho Yarn Berry (v4.18.0)</span>
+      - <span class="tok-k">name:</span> 3. Enable Corepack &amp; Setup Yarn Berry
+        <span class="tok-k">run:</span> |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      <span class="tok-c"># 4. Cài đặt Dependencies đảm bảo tính toàn vẹn của lockfile</span>
+      - <span class="tok-k">name:</span> 4. Install Dependencies
+        <span class="tok-k">run:</span> yarn install --immutable
+
+      <span class="tok-c"># 5. Build Mini App A cho cả Android và iOS</span>
+      - <span class="tok-k">name:</span> 5. Build Mini App for Android &amp; iOS
+        <span class="tok-k">env:</span>
+          <span class="tok-k">NODE_ENV:</span> production
+        <span class="tok-k">run:</span> |
+          yarn workspace mini_app_a build:gh-pages
+
+      <span class="tok-c"># 6. Đảm bảo file .nojekyll luôn có mặt</span>
+      - <span class="tok-k">name:</span> 6. Đảm bảo file .nojekyll tồn tại
+        <span class="tok-k">run:</span> |
+          touch apps/mini-app-a/dist/.nojekyll
+
+      <span class="tok-c"># 7. Đẩy thư mục dist lên nhánh gh-pages</span>
+      - <span class="tok-k">name:</span> 7. Deploy to GitHub Pages Branch
+        <span class="tok-k">uses:</span> peaceiris/actions-gh-pages@v4
+        <span class="tok-k">with:</span>
+          <span class="tok-k">github_token:</span> ${{ secrets.GITHUB_TOKEN }}
+          <span class="tok-k">publish_dir:</span> ./apps/mini-app-a/dist
+          <span class="tok-k">publish_branch:</span> gh-pages
+          <span class="tok-k">force_orphan:</span> <span class="tok-k">true</span>
+          <span class="tok-k">commit_message:</span> <span class="tok-s">"Auto-deploy mini app bundle [skip ci]"</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.4 -->
+        <section class="card step-card" id="sec-2-4" data-toc data-title="2.4 Nạp Remote tại Host">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.4 · apps/host-app/src/screens/MiniAppScreenA.tsx</span>
+            <span class="kind kind--example"><span class="kind__text">Host Integration</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Cấu hình Nạp Remote tại Host App</h3>
+            <div class="step-card__body">
+              <p>Trong Host App, sử dụng hàm <code>registerRemotes</code> và <code>loadRemote</code> của <strong>Module Federation Enhanced Runtime</strong> để nạp động Mini App từ local dev server hoặc GitHub Pages CDN.</p>
+            </div>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">typescript</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy TypeScript" data-copy="const GITHUB_REPO_NAME = 'Super-App-Showcase';
+const GITHUB_USER_OR_ORG = 'xung-chan';
+
+const FederatedMiniAppA = React.lazy(async () => {
+  const USE_REMOTE_CDN = true;
+
+  const mini_app_a_port = 8082;
+  const mini_app_a_url =
+    __DEV__ && !USE_REMOTE_CDN
+      ? `http://localhost:${mini_app_a_port}/${Platform.OS}/mf-manifest.json`
+      : `https://${GITHUB_USER_OR_ORG}.github.io/${GITHUB_REPO_NAME}/${Platform.OS}/mf-manifest.json`;
+
+  registerRemotes([
+    {
+      name: 'mini_app_a',
+      entry: mini_app_a_url,
+    },
+  ]);
+
+  return loadRemote('mini_app_a/App') as Promise<{
+    default: React.ComponentType<any>;
+  }>;
+});"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">const</span> GITHUB_REPO_NAME = <span class="tok-s">'Super-App-Showcase'</span>;
+<span class="tok-k">const</span> GITHUB_USER_OR_ORG = <span class="tok-s">'xung-chan'</span>;
+
+<span class="tok-k">const</span> FederatedMiniAppA = React.<span class="tok-f">lazy</span>(<span class="tok-k">async</span> () =&gt; {
+  <span class="tok-c">// Cờ cho phép ép tải từ GitHub Pages CDN ngay cả khi đang chạy Dev Server</span>
+  <span class="tok-k">const</span> USE_REMOTE_CDN = <span class="tok-k">true</span>;
+
+  <span class="tok-k">const</span> mini_app_a_port = <span class="tok-n">8082</span>;
+  <span class="tok-k">const</span> mini_app_a_url =
+    __DEV__ &amp;&amp; !USE_REMOTE_CDN
+      ? <span class="tok-s">`http://localhost:${mini_app_a_port}/${Platform.OS}/mf-manifest.json`</span>
+      : <span class="tok-s">`https://${GITHUB_USER_OR_ORG}.github.io/${GITHUB_REPO_NAME}/${Platform.OS}/mf-manifest.json`</span>;
+
+  <span class="tok-f">registerRemotes</span>([
+    {
+      name: <span class="tok-s">'mini_app_a'</span>,
+      entry: mini_app_a_url,
+    },
+  ]);
+
+  <span class="tok-k">return</span> <span class="tok-f">loadRemote</span>(<span class="tok-s">'mini_app_a/App'</span>) <span class="tok-k">as</span> <span class="tok-t">Promise</span>&lt;{
+    default: React.<span class="tok-t">ComponentType</span>&lt;<span class="tok-t">any</span>&gt;;
+  }&gt;;
+});</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3 -->
+        <div class="chapter-banner" id="sec-3" data-toc data-title="3. Các Bước Thao Tác Triển Khai">
+          <h2><span class="chapter-banner__num">03.</span>Triển Khai &amp; Kiểm Thử Local</h2>
+          <span class="chapter-banner__sub">Step-by-Step Solver · Local Matrix</span>
+        </div>
+
+        <div class="solver">
+          <aside class="card learn-card">
+            <div class="learn-card__head">
+              <span>Quy trình triển khai</span>
+              <span class="learn-card__count" data-solver-count>1/3</span>
+            </div>
+            <ol class="goals">
+              <li class="goal is-active is-done" data-goto="0">
+                <span class="goal__badge">✓</span>
+                <span>Bước 1: Cấu hình GitHub Pages</span>
+              </li>
+              <li class="goal" data-goto="1">
+                <span class="goal__badge">2</span>
+                <span>Bước 2: Commit &amp; Push code</span>
+              </li>
+              <li class="goal" data-goto="2">
+                <span class="goal__badge">3</span>
+                <span>Bước 3: Kiểm tra Actions &amp; Manifest</span>
+              </li>
+            </ol>
+          </aside>
+
+          <section class="card step-card" style="margin-bottom:0">
+            <header class="step-card__head">
+              <span class="step-card__count" data-solver-step-text>Step 1 of 3 · Deploy Runbook</span>
+              <span class="kind kind--solution"><span class="kind__text">Step-by-Step</span></span>
+            </header>
+
+            <!-- Pane 1 -->
+            <div class="step-card__view solver-pane is-active" data-short="Setup Pages">
+              <h3 class="step-card__title">Cấu hình GitHub Repository (một lần đầu)</h3>
+              <div class="step-card__body">
+                <ol>
+                  <li>Vào repository GitHub: <strong>Settings</strong> &gt; <strong>Pages</strong>.</li>
+                  <li>Tại mục <strong>Build and deployment</strong>:
+                    <ul>
+                      <li><strong>Source</strong>: Chọn <code>Deploy from a branch</code>.</li>
+                      <li><strong>Branch</strong>: Chọn <code>gh-pages</code> / thư mục <code>/(root)</code>.</li>
+                    </ul>
+                  </li>
+                  <li>Nhấn <strong>Save</strong>.</li>
+                </ol>
+              </div>
+              <div class="blk blk-callout is-tip">
+                <div><span class="blk-callout__label">Tip:</span>Chỉ cần thực hiện bước này 1 lần cho mỗi repository. Các lần deploy tiếp theo GitHub Actions tự cập nhật nhánh <code>gh-pages</code>.</div>
+              </div>
+            </div>
+
+            <!-- Pane 2 -->
+            <div class="step-card__view solver-pane" data-short="Push Code">
+              <h3 class="step-card__title">Thực hiện thay đổi và Push code</h3>
+              <div class="step-card__body">
+                <p>Mỗi khi có cập nhật trong Mini App hoặc Host App, kiểm tra trạng thái, commit và đẩy lên nhánh <code>main</code>:</p>
+              </div>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">powershell</span>
+                <button class="blk-code__copy" type="button" aria-label="Copy commands" data-copy='git status
+git add .
+git commit -m "feat: update mini-app-a feature and remote configs"
+git push origin main'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-c"># 1. Kiểm tra trạng thái thay đổi</span>
+<span class="tok-f">git</span> status
+
+<span class="tok-c"># 2. Add và commit</span>
+<span class="tok-f">git</span> add .
+<span class="tok-f">git</span> commit -m <span class="tok-s">"feat: update mini-app-a feature and remote configs"</span>
+
+<span class="tok-c"># 3. Đẩy lên nhánh main</span>
+<span class="tok-f">git</span> push origin main</code></pre>
+              </div>
+            </div>
+
+            <!-- Pane 3 -->
+            <div class="step-card__view solver-pane" data-short="Verify CDN">
+              <h3 class="step-card__title">Kiểm tra tiến trình GitHub Actions &amp; Manifest</h3>
+              <div class="step-card__body">
+                <ol>
+                  <li>Vào tab <strong>Actions</strong> trên GitHub.</li>
+                  <li>Kiểm tra workflow <strong>Build and Deploy Mini App to GitHub Pages</strong> chạy qua 7 bước màu xanh lá.</li>
+                  <li>Sau khi hoàn thành, mở các đường dẫn <code>mf-manifest.json</code> bên dưới để xác nhận bundle đã lên CDN:</li>
+                </ol>
+                <div class="url-list">
+                  <div class="url-row">
+                    <div class="url-row__info">
+                      <span class="url-row__label">Mini App A (Android)</span>
+                      <a class="url-row__link" href="https://xung-chan.github.io/Super-App-Showcase/mini_app_a/android/mf-manifest.json" target="_blank" rel="noopener">https://xung-chan.github.io/Super-App-Showcase/mini_app_a/android/mf-manifest.json</a>
+                    </div>
+                  </div>
+                  <div class="url-row">
+                    <div class="url-row__info">
+                      <span class="url-row__label">Mini App A (iOS)</span>
+                      <a class="url-row__link" href="https://xung-chan.github.io/Super-App-Showcase/mini_app_a/ios/mf-manifest.json" target="_blank" rel="noopener">https://xung-chan.github.io/Super-App-Showcase/mini_app_a/ios/mf-manifest.json</a>
+                    </div>
+                  </div>
+                  <div class="url-row">
+                    <div class="url-row__info">
+                      <span class="url-row__label">Mini App B (Android)</span>
+                      <a class="url-row__link" href="https://xung-chan.github.io/Super-App-Showcase/mini_app_b/android/mf-manifest.json" target="_blank" rel="noopener">https://xung-chan.github.io/Super-App-Showcase/mini_app_b/android/mf-manifest.json</a>
+                    </div>
+                  </div>
+                  <div class="url-row">
+                    <div class="url-row__info">
+                      <span class="url-row__label">Mini App B (iOS)</span>
+                      <a class="url-row__link" href="https://xung-chan.github.io/Super-App-Showcase/mini_app_b/ios/mf-manifest.json" target="_blank" rel="noopener">https://xung-chan.github.io/Super-App-Showcase/mini_app_b/ios/mf-manifest.json</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="solver-bar">
+              <div class="stepper" data-stepper></div>
+              <div class="solver-nav">
+                <button class="btn" type="button" data-prev>Previous</button>
+                <button class="btn btn--primary" type="button" data-next>Next</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+
+        <!-- SECTION 4: Local Testing Table -->
+        <section class="card step-card" id="sec-4" data-toc data-title="4. Hướng Dẫn Kiểm Thử Local" style="margin-top:20px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 3.2 · Testing Matrix</span>
+            <span class="kind kind--example"><span class="kind__text">Verification</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Hướng Dẫn Kiểm Thử Trên Máy Local</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Chế độ</th>
+                    <th>Cấu hình trong <code>MiniAppScreenA.tsx</code></th>
+                    <th>Điều kiện môi trường</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Test Localhost (Dev)</strong></td>
+                    <td><code>USE_REMOTE_CDN = false</code></td>
+                    <td>Bật cả 2 dev server: Host (8081) và Mini App (8082). Chạy: <code>adb reverse tcp:8081 tcp:8081</code> &amp; <code>adb reverse tcp:8082 tcp:8082</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Test GitHub Pages (CDN)</strong></td>
+                    <td><code>USE_REMOTE_CDN = true</code></td>
+                    <td>Chỉ cần bật Host App Dev Server (<code>npm start</code>). Mini App sẽ được nạp trực tiếp qua Internet từ GitHub Pages.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Production APK</strong></td>
+                    <td>Mặc định (Tự động ăn nhánh CDN)</td>
+                    <td>Build file APK Release (<code>./gradlew assembleRelease</code>). Ứng dụng chạy độc lập không phụ thuộc máy tính.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">sh</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy adb reverse commands" data-copy="adb reverse tcp:8081 tcp:8081
+adb reverse tcp:8082 tcp:8082"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-f">adb</span> reverse tcp:<span class="tok-n">8081</span> tcp:<span class="tok-n">8081</span>
+<span class="tok-f">adb</span> reverse tcp:<span class="tok-n">8082</span> tcp:<span class="tok-n">8082</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: Troubleshooting -->
+        <div class="chapter-banner" id="sec-5" data-toc data-title="5. Lưu Ý & Khắc Phục Lỗi Thường Gặp">
+          <h2><span class="chapter-banner__num">04.</span>Những Điểm Cần Lưu Ý &amp; Khắc Phục Lỗi Thường Gặp</h2>
+          <span class="chapter-banner__sub">10 vấn đề thực tế khi triển khai</span>
+        </div>
+
+        <div class="chip-row" role="group" aria-label="Lọc nhóm lỗi">
+          <button class="chip is-active" type="button" data-filter="all">Tất cả (10)</button>
+          <button class="chip" type="button" data-filter="ci">CI/CD &amp; Yarn</button>
+          <button class="chip" type="button" data-filter="submodule">Submodule</button>
+          <button class="chip" type="button" data-filter="cdn">CDN &amp; publicPath</button>
+        </div>
+
+        <div class="issue-grid" id="issueGrid">
+          <article class="issue-card" data-cat="ci">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">01</span>Lỗi <code>Unrecognized configuration: approvedGitRepositories</code></h3>
+              <span class="issue-card__tag">CI/CD &amp; Yarn</span>
+            </div>
+            <p><strong>Nguyên nhân:</strong> Không đồng bộ phiên bản Yarn Berry giữa máy local và CI.</p>
+            <p><strong>Khắc phục:</strong> Luôn đồng bộ phiên bản Yarn trong <code>package.json</code> (<code>"packageManager": "yarn@4.18.0"</code>) và workflow CI (<code>corepack prepare yarn@4.18.0</code>).</p>
+          </article>
+
+          <article class="issue-card" data-cat="submodule">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">02</span>Lỗi <code>submodule</code> bị rỗng trên CI</h3>
+              <span class="issue-card__tag">Submodule</span>
+            </div>
+            <p><strong>Nguyên nhân:</strong> <code>actions/checkout@v4</code> mặc định không tự động clone submodule.</p>
+            <p><strong>Khắc phục:</strong> Thêm tham số <code>submodules: recursive</code> vào bước checkout.</p>
+          </article>
+
+          <article class="issue-card" data-cat="ci">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">03</span>Lỗi <code>The lockfile would have been modified by this install (--immutable)</code></h3>
+              <span class="issue-card__tag">CI/CD &amp; Yarn</span>
+            </div>
+            <p><strong>Nguyên nhân:</strong> Thêm/bớt dependency nhưng chưa cập nhật <code>yarn.lock</code>.</p>
+            <p><strong>Khắc phục:</strong> Chạy <code>yarn install</code> ở máy local trước để cập nhật <code>yarn.lock</code>, sau đó commit cả <code>yarn.lock</code>.</p>
+          </article>
+
+          <article class="issue-card" data-cat="ci">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">04</span>Lỗi <code>jlink.exe does not exist</code> khi build Android</h3>
+              <span class="issue-card__tag">Android Build</span>
+            </div>
+            <p><strong>Khắc phục:</strong> Đảm bảo trong <code>apps/host-app/android/gradle.properties</code> đã cấu hình <code>org.gradle.java.installations.auto-detect=false</code> và trỏ đúng đường dẫn JBR của Android Studio.</p>
+          </article>
+
+          <article class="issue-card" data-cat="submodule">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">05</span>Đẩy code lên submodule mini-app thì repo cha có tự build không?</h3>
+              <span class="issue-card__tag">Submodule</span>
+            </div>
+            <p><strong>Câu trả lời:</strong> <strong>Không.</strong> Repo cha chỉ lưu con trỏ commit hash của repo con. Khi push code lên repo con, repo cha không có commit/push mới nào trên nhánh <code>main</code>.</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">powershell</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy commands" data-copy='git add apps/mini-app-a
+git commit -m "chore: update mini-app-a to latest version"
+git push origin main'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-c"># Tại repo cha</span>
+<span class="tok-f">git</span> add apps/mini-app-a
+<span class="tok-f">git</span> commit -m <span class="tok-s">"chore: update mini-app-a to latest version"</span>
+<span class="tok-f">git</span> push origin main</code></pre>
+            </div>
+          </article>
+
+          <article class="issue-card" data-cat="cdn">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">06</span>Có thể deploy nhiều branch trên GitHub Pages không?</h3>
+              <span class="issue-card__tag">CDN Layout</span>
+            </div>
+            <p><strong>Câu trả lời:</strong> <strong>Không</strong> (mỗi repo GitHub chỉ kích hoạt được 1 branch duy nhất cho GitHub Pages, thường là <code>gh-pages</code>). Gom chung tất cả các mini-app vào cùng 1 branch theo thư mục con:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">text</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy tree" data-copy="gh-pages/ (Root nhánh GitHub Pages)
+├── .nojekyll
+├── mini_app_a/
+│   ├── android/ (chứa mf-manifest.json, *.chunk.bundle)
+│   └── ios/
+└── mini_app_b/
+    ├── android/
+    └── ios/"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>gh-pages/ (Root nhánh GitHub Pages)
+├── .nojekyll
+├── mini_app_a/
+│   ├── android/ (chứa mf-manifest.json, *.chunk.bundle)
+│   └── ios/
+└── mini_app_b/
+    ├── android/
+    └── ios/</code></pre>
+            </div>
+          </article>
+
+          <article class="issue-card" data-cat="cdn">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">07</span>Lỗi <code>ChunkLoadError: Loading chunk __federation_expose_App failed</code> (HTTP 404)</h3>
+              <span class="issue-card__tag">CDN &amp; Jekyll</span>
+            </div>
+            <p><strong>Hiện tượng:</strong> Host App tải được <code>mf-manifest.json</code> và <code>mini_app_a.container.bundle</code>, nhưng khi nạp màn hình mini-app thì văng lỗi <code>ChunkLoadError</code>.</p>
+            <ul>
+              <li><strong>Nguyên nhân 1 (Chính):</strong> File <code>.nojekyll</code> nằm sai vị trí (bị nhét trong <code>mini_app_a/.nojekyll</code> thay vì ngoài cùng <code>root</code> nhánh <code>gh-pages</code>). Jekyll mặc định chặn và trả về 404 cho file bắt đầu bằng dấu <code>_</code> như <code>__federation_expose_App.chunk.bundle</code>.</li>
+              <li><strong>Nguyên nhân 2:</strong> <code>publicPath</code> trong <code>rspack.config.mjs</code> lúc build cũ trỏ sai đường dẫn CDN (ví dụ <code>/mini-app-a/</code> thay vì <code>/Super-App-Showcase/mini_app_a/</code>).</li>
+            </ul>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">yaml</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy YAML" data-copy='- name: 6. Chuẩn bị cấu trúc thư mục deploy
+  run: |
+    mkdir -p ./deploy-dist/mini_app_a
+    cp -r ./apps/mini-app-a/dist/. ./deploy-dist/mini_app_a/
+    touch ./deploy-dist/.nojekyll
+
+- name: 7. Deploy Mini App A to GitHub Pages Branch
+  uses: peaceiris/actions-gh-pages@v4
+  with:
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+    publish_dir: ./deploy-dist
+    publish_branch: gh-pages
+    keep_files: true
+    commit_message: "Auto-deploy mini_app_a bundle [skip ci]"'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>- <span class="tok-k">name:</span> 6. Chuẩn bị cấu trúc thư mục deploy
+  <span class="tok-k">run:</span> |
+    mkdir -p ./deploy-dist/mini_app_a
+    cp -r ./apps/mini-app-a/dist/. ./deploy-dist/mini_app_a/
+    touch ./deploy-dist/.nojekyll
+
+- <span class="tok-k">name:</span> 7. Deploy Mini App A to GitHub Pages Branch
+  <span class="tok-k">uses:</span> peaceiris/actions-gh-pages@v4
+  <span class="tok-k">with:</span>
+    <span class="tok-k">github_token:</span> ${{ secrets.GITHUB_TOKEN }}
+    <span class="tok-k">publish_dir:</span> ./deploy-dist
+    <span class="tok-k">publish_branch:</span> gh-pages
+    <span class="tok-k">keep_files:</span> <span class="tok-k">true</span>
+    <span class="tok-k">commit_message:</span> <span class="tok-s">"Auto-deploy mini_app_a bundle [skip ci]"</span></code></pre>
+            </div>
+          </article>
+
+          <article class="issue-card" data-cat="submodule ci">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">08</span>CI không tự kích hoạt khi push commit cập nhật Submodule</h3>
+              <span class="issue-card__tag">Submodule &amp; CI</span>
+            </div>
+            <p><strong>Nguyên nhân:</strong> Workflow chỉ cấu hình <code>paths: ['apps/mini-app-a/**']</code>. Trong Git, submodule được lưu là một gitlink đơn lẻ <code>apps/mini-app-a</code> nên bộ lọc <code>/**</code> không khớp.</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">yaml</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy YAML" data-copy="paths:
+  - 'apps/mini-app-a'
+  - 'apps/mini-app-a/**'
+  - '.github/workflows/deploy-mini-app-a.yml'"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">paths:</span>
+  - <span class="tok-s">'apps/mini-app-a'</span>      <span class="tok-c"># Bắt sự kiện cập nhật con trỏ Submodule</span>
+  - <span class="tok-s">'apps/mini-app-a/**'</span>   <span class="tok-c"># Bắt sự kiện file bên trong</span>
+  - <span class="tok-s">'.github/workflows/deploy-mini-app-a.yml'</span></code></pre>
+            </div>
+          </article>
+
+          <article class="issue-card" data-cat="ci cdn">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">09</span>Deploy đè / xóa mất Mini App khác trên nhánh <code>gh-pages</code></h3>
+              <span class="issue-card__tag">CI/CD</span>
+            </div>
+            <p><strong>Nguyên nhân:</strong> Cờ <code>force_orphan: true</code> của <code>peaceiris/actions-gh-pages</code> xóa sạch lịch sử và toàn bộ file cũ trên nhánh <code>gh-pages</code>.</p>
+            <p><strong>Khắc phục:</strong> Bỏ <code>force_orphan: true</code>, bật <code>keep_files: true</code> và thêm cấu hình <code>concurrency</code> để tránh conflict <code>git push rejected</code>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">yaml</span>
+              <button class="blk-code__copy" type="button" aria-label="Copy YAML" data-copy="concurrency:
+  group: github-pages-deploy
+  cancel-in-progress: false"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">concurrency:</span>
+  <span class="tok-k">group:</span> github-pages-deploy
+  <span class="tok-k">cancel-in-progress:</span> <span class="tok-k">false</span></code></pre>
+            </div>
+          </article>
+
+          <article class="issue-card" data-cat="cdn">
+            <div class="issue-card__head">
+              <h3 class="issue-card__title"><span class="issue-card__num">10</span>Bản chất của <code>publicPath</code> &amp; tại sao phải xét <code>env.dev</code></h3>
+              <span class="issue-card__tag">publicPath</span>
+            </div>
+            <p><code>rspack.config.mjs</code> dùng chung cho cả <code>npm start</code> (dev server local) và <code>yarn build:android/ios</code> (đóng gói deploy):</p>
+            <ul>
+              <li>Khi <code>env.dev === true</code> (Dev server): <code>publicPath</code> trỏ về <code>http://localhost:&lt;port&gt;/&lt;platform&gt;/</code> để điện thoại kết nối với máy tính và thực hiện hot-reload.</li>
+              <li>Khi <code>env.dev === false</code> (Production build): Rspack <strong>ghi cứng (hardcode)</strong> chuỗi URL này vào bundle và <code>mf-manifest.json</code> vì GitHub Pages chỉ là hosting tĩnh.</li>
+              <li>Nếu chỉ để <code>localhost</code> → build lên GitHub Pages bị lỗi mạng. Nếu chỉ để <code>GitHub Pages</code> → lúc dev local app luôn tải code cũ từ CDN.</li>
+            </ul>
+          </article>
+        </div>
+
+        <footer class="site-footer">
+          <span>Nguồn: <code>docs/Superapp/DEPLOY_GITHUB_PAGES.md</code></span>
+          <span>Visualized with <strong>doc-to-visual-site</strong></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm nội dung">
+    <div class="search-dialog">
+      <div class="search-dialog__bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm mục, lệnh hoặc lỗi (vd: nojekyll, ChunkLoadError, submodule)..." />
+        <button class="icon-btn" type="button" id="searchClose" style="height:28px;font-size:12px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
+  <script>
+    (() => {
+      "use strict";
+
+      /* 1. Theme Switcher */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        localStorage.setItem("gh-pages-guide-theme", theme);
+        const isDark = theme === "dark";
+        iconSun.style.display = isDark ? "block" : "none";
+        iconMoon.style.display = isDark ? "none" : "block";
+        renderMermaidForTheme();
+        renderOfflineFallback();
+      }
+      const savedTheme = localStorage.getItem("gh-pages-guide-theme") || "light";
+      root.dataset.theme = savedTheme;
+      iconSun.style.display = savedTheme === "dark" ? "block" : "none";
+      iconMoon.style.display = savedTheme === "dark" ? "none" : "block";
+      themeToggle.addEventListener("click", () => {
+        applyTheme(root.dataset.theme === "dark" ? "light" : "dark");
+      });
+
+      /* 2. Sidebar Drawer */
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+      function setDrawer(open) {
+        sidebar.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+      }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll(".toc-item").forEach((a) => {
+        a.addEventListener("click", () => {
+          if (window.innerWidth <= 899.98) setDrawer(false);
+        });
+      });
+
+      /* 3. Scroll-Spy TOC & Progress */
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+
+      function setActiveToc(id) {
+        let activeIdx = 0;
+        tocLinks.forEach((a, i) => {
+          const match = a.getAttribute("href") === `#${id}`;
+          a.classList.toggle("is-active", match);
+          if (match) activeIdx = i;
+        });
+        const total = tocLinks.length;
+        progressText.textContent = `${activeIdx + 1} / ${total}`;
+        progressFill.style.width = `${Math.round(((activeIdx + 1) / total) * 100)}%`;
+      }
+
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+            if (visible.length) setActiveToc(visible[0].target.id);
+          },
+          { rootMargin: "-76px 0px -65% 0px", threshold: 0 }
+        );
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-1");
+
+      /* 4. Quick-Copy */
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const wrap = btn.closest(".blk-code-wrap");
+        const text = btn.dataset.copy ?? wrap?.querySelector("code")?.textContent?.trim() ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied");
+        if (label) label.textContent = "Copied";
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          if (label) label.textContent = "Copy";
+        }, 1600);
+      });
+
+      /* 5. Step-by-Step Solver */
+      document.querySelectorAll(".solver").forEach((solver) => {
+        const panes = [...solver.querySelectorAll(".solver-pane")];
+        const goals = [...solver.querySelectorAll(".goal")];
+        const countEl = solver.querySelector("[data-solver-count]");
+        const stepTextEl = solver.querySelector("[data-solver-step-text]");
+        const stepperEl = solver.querySelector("[data-stepper]");
+        const prevBtn = solver.querySelector("[data-prev]");
+        const nextBtn = solver.querySelector("[data-next]");
+        const visited = new Set([0]);
+        let current = 0;
+
+        const pills = panes.map((pane, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "stepper__pill";
+          b.innerHTML = `<span>${idx + 1}</span><span class="stepper__label">${pane.dataset.short || ""}</span>`;
+          b.addEventListener("click", () => go(idx));
+          stepperEl.appendChild(b);
+          return b;
+        });
+
+        function render() {
+          panes.forEach((p, i) => p.classList.toggle("is-active", i === current));
+          goals.forEach((g, i) => {
+            g.classList.toggle("is-active", i === current);
+            const done = visited.has(i);
+            g.classList.toggle("is-done", done);
+            g.querySelector(".goal__badge").textContent = done ? "✓" : String(i + 1);
+          });
+          pills.forEach((p, i) => {
+            p.classList.toggle("is-active", i === current);
+            p.classList.toggle("is-done", visited.has(i) && i !== current);
+          });
+          if (countEl) countEl.textContent = `${visited.size}/${panes.length}`;
+          if (stepTextEl) stepTextEl.textContent = `Step ${current + 1} of ${panes.length} · Deploy Runbook`;
+          prevBtn.disabled = current === 0;
+          nextBtn.disabled = current === panes.length - 1;
+        }
+
+        function go(idx) {
+          current = Math.max(0, Math.min(panes.length - 1, idx));
+          visited.add(current);
+          render();
+        }
+        goals.forEach((g) => g.addEventListener("click", () => go(Number(g.dataset.goto))));
+        prevBtn.addEventListener("click", () => go(current - 1));
+        nextBtn.addEventListener("click", () => go(current + 1));
+        document.addEventListener("keydown", (e) => {
+          if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+          if (e.key === "ArrowLeft") go(current - 1);
+          if (e.key === "ArrowRight") go(current + 1);
+        });
+        render();
+      });
+
+      /* 6. Troubleshooting Filter Chips */
+      const chips = document.querySelectorAll("[data-filter]");
+      const cards = document.querySelectorAll("#issueGrid .issue-card");
+      chips.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const f = chip.dataset.filter;
+          chips.forEach((c) => c.classList.toggle("is-active", c === chip));
+          cards.forEach((card) => {
+            const cats = (card.dataset.cat || "").split(/\s+/);
+            card.style.display = f === "all" || cats.includes(f) ? "" : "none";
+          });
+        });
+      });
+
+      /* 7. Mermaid Rendering + Offline Fallback */
+      function renderOfflineFallback() {
+        if (window.mermaid) return;
+        const el = document.querySelector('[data-fallback="arch-flow"] .mermaid');
+        if (!el) return;
+        const isDark = root.dataset.theme === "dark";
+        const bg = isDark ? "#282422" : "#f8e9dd";
+        const stroke = isDark ? "#d6744a" : "#cf7b57";
+        const ink = isDark ? "#f6f1ec" : "#1d1c1b";
+        const meta = isDark ? "#a69d96" : "#66625f";
+        el.innerHTML = `<svg viewBox="0 0 740 132" style="width:100%;max-width:740px;height:auto" role="img" aria-label="Sơ đồ CI/CD deploy lên GitHub Pages">
+          <g font-family="Inter, sans-serif" font-size="12" font-weight="650">
+            <rect x="8" y="34" width="150" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+            <text x="83" y="60" text-anchor="middle" fill="${ink}">Monorepo</text>
+            <text x="83" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">submodule + workflow</text>
+            <line x1="158" y1="65" x2="196" y2="65" stroke="${meta}" stroke-width="1.8"/>
+            <rect x="196" y="34" width="160" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+            <text x="276" y="60" text-anchor="middle" fill="${ink}">GitHub Actions</text>
+            <text x="276" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">Node 22 · Yarn · Rspack</text>
+            <line x1="356" y1="65" x2="394" y2="65" stroke="${meta}" stroke-width="1.8"/>
+            <rect x="394" y="34" width="152" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
+            <text x="470" y="60" text-anchor="middle" fill="${ink}">gh-pages CDN</text>
+            <text x="470" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">manifest &amp; .nojekyll</text>
+            <line x1="546" y1="65" x2="584" y2="65" stroke="${meta}" stroke-width="1.8"/>
+            <rect x="584" y="34" width="148" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.8"/>
+            <text x="658" y="60" text-anchor="middle" fill="${ink}">Host App</text>
+            <text x="658" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">loadRemote()</text>
+          </g>
+        </svg>`;
+      }
+
+      function renderMermaidForTheme() {
+        if (!window.mermaid) return;
+        const isDark = root.dataset.theme === "dark";
+        window.mermaid.initialize({
+          startOnLoad: false,
+          theme: "base",
+          fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
+          themeVariables: isDark
+            ? {
+                background: "#211e1c",
+                primaryColor: "#282422",
+                primaryBorderColor: "#d6744a",
+                primaryTextColor: "#f6f1ec",
+                lineColor: "#9c938d",
+                secondaryColor: "#29211d",
+                tertiaryColor: "#1a1817",
+                edgeLabelBackground: "#211e1c",
+              }
+            : {
+                background: "#fef6f0",
+                primaryColor: "#f8e9dd",
+                primaryBorderColor: "#cf7b57",
+                primaryTextColor: "#1d1c1b",
+                lineColor: "#8a7d74",
+                secondaryColor: "#fdf0e6",
+                tertiaryColor: "#fef4ec",
+                edgeLabelBackground: "#fef6f0",
+              },
+        });
+        document.querySelectorAll(".blk-mermaid .mermaid").forEach((node) => {
+          const src = node.dataset.source || node.textContent;
+          node.dataset.source = src;
+          node.removeAttribute("data-processed");
+          node.textContent = src;
+          try {
+            const p = window.mermaid.run({ nodes: [node] });
+            if (p && typeof p.catch === "function") p.catch(() => renderOfflineFallback());
+          } catch {
+            renderOfflineFallback();
+          }
+        });
+      }
+      window.addEventListener("load", () => {
+        if (window.mermaid) renderMermaidForTheme();
+        else renderOfflineFallback();
+      });
+
+      /* 8. Client-side Search (Ctrl + K) */
+      const searchModal = document.getElementById("searchModal");
+      const searchTrigger = document.getElementById("searchTrigger");
+      const searchClose = document.getElementById("searchClose");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+
+      const searchIndex = [
+        ...[...document.querySelectorAll("[data-toc][data-title]")].map((sec) => ({
+          id: sec.id,
+          title: sec.dataset.title,
+          path: "Mục lục",
+          text: (sec.textContent || "").replace(/\s+/g, " ").trim(),
+        })),
+        ...[...document.querySelectorAll("#issueGrid .issue-card")].map((card) => ({
+          id: "sec-5",
+          title: card.querySelector(".issue-card__title")?.textContent?.trim() || "Lưu ý",
+          path: "4. Lưu ý & Khắc phục lỗi",
+          text: (card.textContent || "").replace(/\s+/g, " ").trim(),
+        })),
+      ];
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, (ch) => (
+          { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]
+        ));
+      }
+
+      function renderSearch(q) {
+        const query = q.trim().toLowerCase();
+        const matches = !query
+          ? searchIndex.slice(0, 10)
+          : searchIndex.filter(
+              (item) => item.title.toLowerCase().includes(query) || item.text.toLowerCase().includes(query)
+            );
+        if (!matches.length) {
+          searchResults.innerHTML = `<div class="search-empty">Không tìm thấy kết quả cho "<strong>${escapeHtml(q)}</strong>".</div>`;
+          return;
+        }
+        searchResults.innerHTML = matches.slice(0, 14).map((m) => `
+          <button class="search-result" type="button" data-jump="${escapeHtml(m.id)}">
+            <span class="search-result__path">${escapeHtml(m.path)}</span>
+            <span class="search-result__title">${escapeHtml(m.title)}</span>
+            <span class="search-result__snippet">${escapeHtml(m.text.slice(0, 105))}…</span>
+          </button>
+        `).join("");
+      }
+
+      function openSearch() {
+        searchModal.classList.add("is-open");
+        searchInput.value = "";
+        renderSearch("");
+        setTimeout(() => searchInput.focus(), 20);
+      }
+      function closeSearch() { searchModal.classList.remove("is-open"); }
+
+      searchTrigger.addEventListener("click", openSearch);
+      searchClose.addEventListener("click", closeSearch);
+      searchModal.addEventListener("click", (e) => { if (e.target === searchModal) closeSearch(); });
+      searchInput.addEventListener("input", (e) => renderSearch(e.target.value));
+      searchResults.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-jump]");
+        if (!btn) return;
+        const target = document.getElementById(btn.dataset.jump);
+        closeSearch();
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          setActiveToc(target.id);
+        }
+      });
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+          e.preventDefault();
+          openSearch();
+        } else if (e.key === "Escape" && searchModal.classList.contains("is-open")) {
+          closeSearch();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

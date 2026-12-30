@@ -1,0 +1,112 @@
+name: Update README TOC
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - "webs/**/*.html"
+      - ".github/workflows/update-readme.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-readme
+  cancel-in-progress: false
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate README.md from webs/
+        run: |
+          node <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          const WEBS_DIR = 'webs';
+          const BASE_URL = 'https://xung-chan.github.io/React-Native-Document/';
+
+          function decodeEntities(str) {
+            return str
+              .replace(/&amp;/g, '&')
+              .replace(/&lt;/g, '<')
+              .replace(/&gt;/g, '>')
+              .replace(/&quot;/g, '"')
+              .replace(/&#39;/g, "'");
+          }
+
+          function getTitle(filePath, fallbackName) {
+            const content = fs.readFileSync(filePath, 'utf8');
+            const match = content.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+            if (!match) return fallbackName;
+            return decodeEntities(match[1].replace(/\s+/g, ' ').trim()) || fallbackName;
+          }
+
+          function toUrl(relPosixPath) {
+            return BASE_URL + relPosixPath.split('/').map(encodeURIComponent).join('/');
+          }
+
+          function walk(dir, depth = 0) {
+            const entries = fs.readdirSync(dir, { withFileTypes: true })
+              .filter((e) => !e.name.startsWith('.'));
+
+            const files = entries
+              .filter((e) => e.isFile() && e.name.toLowerCase().endsWith('.html'))
+              .sort((a, b) => {
+                if (a.name.toLowerCase() === 'index.html') return -1;
+                if (b.name.toLowerCase() === 'index.html') return 1;
+                return a.name.localeCompare(b.name, 'vi');
+              });
+
+            const dirs = entries
+              .filter((e) => e.isDirectory())
+              .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
+
+            const lines = [];
+            const indent = '  '.repeat(depth);
+
+            for (const f of files) {
+              const fullPath = path.join(dir, f.name);
+              const relPosix = path.relative(WEBS_DIR, fullPath).split(path.sep).join('/');
+              const fallback = f.name.replace(/\.html$/i, '');
+              const title = getTitle(fullPath, fallback);
+              lines.push(`${indent}- [${title}](${toUrl(relPosix)})`);
+            }
+
+            for (const d of dirs) {
+              const subLines = walk(path.join(dir, d.name), depth + 1);
+              if (subLines.length > 0) {
+                lines.push(`${indent}- **${d.name}**`);
+                lines.push(...subLines);
+              }
+            }
+
+            return lines;
+          }
+
+          const tocLines = fs.existsSync(WEBS_DIR) ? walk(WEBS_DIR) : [];
+          const body = tocLines.length
+            ? tocLines.join('\n')
+            : '- *(Chưa có file HTML nào trong `webs/`)*';
+
+          const readme = `# React Native Document\n\n## MỤC LỤC\n\n${body}\n`;
+          fs.writeFileSync('README.md', readme, 'utf8');
+          EOF
+
+      - name: Commit and push if changed
+        run: |
+          if git diff --quiet README.md; then
+            echo "README.md is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "chore: auto-update README.md TOC from webs/"
+          git push
