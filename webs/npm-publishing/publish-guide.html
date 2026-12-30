@@ -1,0 +1,1794 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Build &amp; Publish Library React Native lên NPM — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-wash: #fad4be;
+      --goal-done: #c97a55;
+
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+
+      --scroll-thumb: #e8d6ca;
+
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
+
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --header-h: 56px;
+      --sidebar-w: 276px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-wash: #4a2a1d;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       Header
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .brand__text { display: flex; flex-direction: column; min-width: 0; }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+    .icon-btn--square { width: 34px; padding: 0; }
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* ======================================================================
+       Shell & Sidebar TOC
+       ====================================================================== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter { margin-bottom: 10px; }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list { list-style: none; margin: 2px 0 4px; padding: 0; }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-item:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num { color: var(--accent-ink); }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* ======================================================================
+       Main Content Area
+       ====================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink-strong);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 11px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .chapter-banner__sub { font-size: 12.5px; color: var(--ink-meta); white-space: nowrap; }
+
+    /* Cards & Concept Paragraphs */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view { padding: 0 18px 18px; min-width: 0; }
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21.5px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 4px; }
+
+    .step-card__body code,
+    .blk-callout code,
+    .data-table code,
+    .issue-card code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout__label { font-weight: 700; color: var(--ink-strong); margin-right: 4px; }
+
+    /* Command / Code Block */
+    .blk-code-wrap {
+      position: relative;
+      margin: 14px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.55);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 12px 68px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code { padding: 38px 14px 13px 14px; }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.28);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* 2.5D Isometric Stage */
+    .iso-stage-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+    }
+    .iso-stage {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .iso-node.is-dim { opacity: 0.36; }
+    .iso-node:hover { opacity: 1; }
+
+    /* 3-Layer Beveled Cables (OS Visualized pattern) */
+    .link--wire .w1 {
+      fill: none;
+      stroke: #c8693c;
+      stroke-width: 7.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w2 {
+      fill: none;
+      stroke: #ee9a66;
+      stroke-width: 5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w3 {
+      fill: none;
+      stroke: #f7c19b;
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(0, -1.2px);
+    }
+    :root[data-theme="dark"] .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .link--wire .w3 { stroke: #f3b98f; }
+
+    .link--gate .ln-under {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.65;
+    }
+    .link--gate .ln {
+      fill: none;
+      stroke: var(--ink-meta);
+      stroke-width: 1.8px;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+      animation: dash-run 1.3s linear infinite;
+    }
+    @keyframes dash-run { to { stroke-dashoffset: -13px; } }
+
+    /* Traveling Data Packet Pills */
+    .pkt-pill {
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+    }
+    .pkt-text {
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pkt--push .pkt-pill { fill: #f4cd85; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--push .pkt-text { fill: #2a221d; }
+    .pkt--build .pkt-pill { fill: #e9946d; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--build .pkt-text { fill: #2a221d; }
+    .pkt--data .pkt-pill { fill: #3f7f86; }
+    .pkt--data .pkt-text { fill: #ffffff; }
+    .pkt--ok .pkt-pill { fill: #4c8a48; }
+    .pkt--ok .pkt-text { fill: #ffffff; }
+
+    /* Arrival Ping Ring */
+    .ping-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .iso-node.is-pinged .ping-ring {
+      animation: isoPing 0.65s ease-out;
+    }
+    @keyframes isoPing {
+      0% { opacity: 0; transform: scale(0.95); }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    .link-group { transition: opacity 0.22s ease; }
+    .link-group.is-dim { opacity: 0.28; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .link--gate .ln { animation: none; }
+      .iso-node.is-pinged .ping-ring { animation: none; }
+    }
+
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .iso-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .iso-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+    }
+    .iso-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .iso-btn__tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+      text-transform: uppercase;
+    }
+    .iso-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-btn__desc {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+    }
+    .iso-btn.is-active .iso-btn__desc { color: var(--ink-body); }
+    .iso-caption {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Mermaid Block */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 18px 16px 14px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid { display: flex; justify-content: center; min-width: 0; }
+    .blk-mermaid svg { max-width: 100%; height: auto; }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Step-by-Step Solver */
+    .solver {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .learn-card { padding: 14px 16px; }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: var(--callout-border);
+    }
+    .goal__badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+
+    .solver-pane { display: none; }
+    .solver-pane.is-active { display: block; }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-sunken);
+    }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stepper__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper__pill.is-done { color: var(--ink-body); border-color: var(--accent); }
+    .stepper__pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav { display: flex; gap: 8px; }
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-sunken); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+    }
+
+    /* Filter Chips & Troubleshooting Cards */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .issue-card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .issue-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .issue-card__title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .issue-card__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    .issue-card__tag {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .issue-card p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .issue-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+
+    /* Endpoint Copy List */
+    .url-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-sunken);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+    .url-row__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .url-row__label { font-weight: 650; color: var(--ink-strong); }
+    .url-row__link {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--accent-ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .url-row__link:hover { text-decoration: underline; }
+
+    /* Search Modal */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+    .search-dialog__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: var(--r-sm);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+    .search-result:hover { background: var(--surface-sunken); }
+    .search-result__path { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .search-result__title { font-size: 13.5px; font-weight: 650; color: var(--ink-strong); }
+    .search-result__snippet { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+    .search-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--ink-meta); }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: minmax(0, 1fr); }
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px 64px; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .data-table th, .data-table td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.5; }
+    .data-table th { background: var(--surface-sunken); color: var(--ink-strong); font-weight: 650; font-size: 12.5px; }
+    .table-wrap { overflow-x: auto; }
+    .tab-bar { display: inline-flex; gap: 6px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px; margin: 10px 0 12px; flex-wrap: wrap; }
+    .tab-btn { border: 0; background: transparent; color: var(--ink-muted); font-family: inherit; font-size: 12.5px; font-weight: 550; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn.is-active { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,0.06); font-weight: 650; }
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+    .info-card { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-md); padding: 15px 17px; box-shadow: var(--card-shadow); }
+    .info-card h4 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink-strong); }
+    .info-card p, .info-card li { font-size: 13.5px; color: var(--ink-body); line-height: 1.58; }
+    .info-card ul, .info-card ol { margin: 6px 0 0; padding-left: 18px; }
+    .sidebar-rel { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .sidebar-rel__label { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-meta); padding: 0 10px 6px; }
+    @media (max-width: 780px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">Publish Library lên NPM</span>
+          <span class="brand__sub">React Native · Visual Guide</span>
+        </div>
+      </a>
+    </div>
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head"><span class="toc-num">1.</span><span class="toc-label">Quy trình Publish</span><svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item is-active" href="#sec-flow"><span class="toc-num">1.1</span><span>7 bước (Step-by-Step)</span></a></li>
+            </ul>
+          </details>
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head"><span class="toc-num">2.</span><span class="toc-label">Giải đáp chuyên sâu</span><svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-example"><span class="toc-num">2.1</span><span>Cơ chế example trỏ về cha</span></a></li>
+              <li><a class="toc-item" href="#sec-compare"><span class="toc-num">2.2</span><span>npm publish vs release-it</span></a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="sidebar-rel">
+          <div class="sidebar-rel__label">Liên quan</div>
+          <a class="toc-item" href="../tooling/troubleshooting.html"><span>Troubleshooting (E403, bob) →</span></a>
+        </div>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="progress-meta"><span>Tiến độ đọc</span><span id="progressText">1 / 3</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn: docs/npm-publishing/publish-guide.md · ~6 phút đọc</div>
+          <h1>Build &amp; Publish Library React Native lên NPM</h1>
+          <p>Quy trình hoàn chỉnh từ khởi tạo template bằng <code>create-react-native-library</code>, kiểm thử qua app <code>example</code>, kiểm tra gói trước khi phát hành, đến xuất bản lên <strong>npmjs.com</strong> bằng <code>npm publish</code> hoặc <code>release-it</code>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>7</strong> Bước phát hành</span>
+            <span class="stat-pill"><strong>2</strong> Cách publish</span>
+            <span class="stat-pill"><strong>5</strong> File config <code>example</code></span>
+          </div>
+        </section>
+
+        <!-- Section 1: 7-Step Publishing Pipeline -->
+        <div class="chapter-banner" id="sec-flow" data-toc data-title="1.1 7 bước (Step-by-Step)">
+          <h2><span class="chapter-banner__num">01.</span>Quy Trình Publish (Step-by-Step)</h2>
+          <span class="chapter-banner__sub">Từ tạo template đến xác nhận trên npmjs.com</span>
+        </div>
+
+        <div class="solver">
+          <div class="solver-goals">
+            <span class="solver-goals__title">Checklist</span>
+            <div class="goals-list">
+              <div class="goal is-active is-done"><span class="goal__badge">✓</span><span>Template</span></div>
+              <div class="goal"><span class="goal__badge">2</span><span>Public</span></div>
+              <div class="goal"><span class="goal__badge">3</span><span>Code</span></div>
+              <div class="goal"><span class="goal__badge">4</span><span>Test</span></div>
+              <div class="goal"><span class="goal__badge">5</span><span>Check</span></div>
+              <div class="goal"><span class="goal__badge">6</span><span>Publish</span></div>
+              <div class="goal"><span class="goal__badge">7</span><span>Verify</span></div>
+            </div>
+            <span class="solver-goals__count" data-solver-count>1/7</span>
+          </div>
+
+          <section class="card step-card" style="margin-bottom:0">
+            <header class="step-card__head">
+              <span class="step-card__count" data-solver-step-text>Step 1 of 7 · NPM Publishing Flow</span>
+              <span class="kind kind--example"><span class="kind__text">Guide</span></span>
+            </header>
+
+            <!-- Step 1 -->
+            <div class="step-card__view solver-pane is-active" data-short="Template">
+              <h3 class="step-card__title">1. Tạo Template bằng CLI</h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">cmd</span>
+                <button class="blk-code__copy" type="button" data-copy="npx create-react-native-library@latest packages/ekyc-sdk"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-f">npx</span> create-react-native-library@latest packages/ekyc-sdk</code></pre>
+              </div>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">project structure</span>
+                <button class="blk-code__copy" type="button" data-copy="react-native-awesome-module/
+├── android/
+├── ios/
+├── src/
+├── example/
+├── package.json
+└── bob.config.js"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>react-native-awesome-module/
+├── android/          <span class="tok-c"># Mã nguồn Kotlin/Java &amp; build.gradle cho Android</span>
+├── ios/              <span class="tok-c"># Mã nguồn Swift/Obj-C &amp; Podspec cho iOS</span>
+├── src/              <span class="tok-c"># Mã nguồn TypeScript/JavaScript (Bridge)</span>
+├── example/          <span class="tok-c"># Ứng dụng React Native mẫu để test thư viện cục bộ</span>
+├── package.json      <span class="tok-c"># File cấu hình của thư viện</span>
+└── bob.config.js     <span class="tok-c"># Cấu hình compiler (Builder Bob)</span></code></pre>
+              </div>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card__view solver-pane" data-short="Public">
+              <h3 class="step-card__title">2. Chỉnh cấu hình publish sang public</h3>
+              <p class="step-card__body">Bắt buộc với scoped package (<code>@xungchan/...</code>) muốn phát hành công khai:</p>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">package.json</span>
+                <button class="blk-code__copy" type="button" data-copy='"publishConfig": {
+  "access": "public"
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">"publishConfig"</span>: {
+  ...
+  <span class="tok-k">"access"</span>: <span class="tok-s">"public"</span>
+}</code></pre>
+              </div>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card__view solver-pane" data-short="Code">
+              <h3 class="step-card__title">3. Code module &amp; viết <code>README.md</code></h3>
+              <p class="step-card__body">Triển khai logic trong <code>src/</code> (và native <code>android/</code>, <code>ios/</code> nếu có), đồng thời viết <code>README.md</code> hướng dẫn cài đặt và sử dụng cho người dùng thư viện.</p>
+            </div>
+
+            <!-- Step 4 -->
+            <div class="step-card__view solver-pane" data-short="Test">
+              <h3 class="step-card__title">4. Kiểm thử trong ứng dụng <code>example</code></h3>
+              <p class="step-card__body">Gọi và kiểm thử toàn bộ các <code>function</code> / component được export ngay trong <code>example/</code> (có hot-reload trực tiếp từ <code>../src</code> — xem chi tiết ở <a href="#sec-example" style="color:var(--accent-strong);font-weight:600">Mục 2.1</a>).</p>
+            </div>
+
+            <!-- Step 5 -->
+            <div class="step-card__view solver-pane" data-short="Check">
+              <h3 class="step-card__title">5. Kiểm tra chất lượng &amp; đóng gói thử</h3>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">cmd</span>
+                <button class="blk-code__copy" type="button" data-copy="yarn typecheck
+yarn lint --fix
+yarn prepare
+npm pack --dry-run"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-f">yarn</span> typecheck
+<span class="tok-f">yarn</span> lint --fix
+<span class="tok-f">yarn</span> prepare
+<span class="tok-f">npm</span> pack --dry-run</code></pre>
+              </div>
+            </div>
+
+            <!-- Step 6 -->
+            <div class="step-card__view solver-pane" data-short="Publish">
+              <h3 class="step-card__title">6. Publish lên NPM</h3>
+              <p class="step-card__body">Nếu chưa đăng nhập:</p>
+              <div class="blk blk-code-wrap" style="margin-top:6px">
+                <span class="blk-code__meta">cmd</span>
+                <button class="blk-code__copy" type="button" data-copy="npm login
+npm whoami"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-f">npm</span> login
+<span class="tok-f">npm</span> whoami</code></pre>
+              </div>
+
+              <div class="tab-bar" data-tab-group="pub" style="margin-top:14px">
+                <button class="tab-btn is-active" type="button" data-tab="release">Cách 2: release-it (Khuyên dùng)</button>
+                <button class="tab-btn" type="button" data-tab="direct">Cách 1: npm publish (Nhanh)</button>
+              </div>
+
+              <div class="tab-pane is-active" data-tab-pane="pub:release">
+                <p class="step-card__body">Tự động hỏi version (patch/minor/major), chạy <code>yarn prepare</code>, tạo Git commit/tag/GitHub Release và publish lên npm:</p>
+                <div class="blk blk-code-wrap" style="margin-top:8px">
+                  <span class="blk-code__meta">bash</span>
+                  <button class="blk-code__copy" type="button" data-copy='git add .
+git commit -m "feat: complete ekyc sdk core implementation"
+yarn release'><span class="blk-code__copy-label">Copy</span></button>
+                  <pre class="blk-code"><code><span class="tok-f">git</span> add .
+<span class="tok-f">git</span> commit -m <span class="tok-s">"feat: complete ekyc sdk core implementation"</span>
+
+<span class="tok-f">yarn</span> release <span class="tok-c"># hoặc: npx release-it</span></code></pre>
+                </div>
+              </div>
+
+              <div class="tab-pane" data-tab-pane="pub:direct">
+                <div class="blk blk-code-wrap">
+                  <span class="blk-code__meta">bash</span>
+                  <button class="blk-code__copy" type="button" data-copy="yarn prepare
+npm publish --access public"><span class="blk-code__copy-label">Copy</span></button>
+                  <pre class="blk-code"><code><span class="tok-c"># 1. Build thư viện</span>
+<span class="tok-f">yarn</span> prepare
+
+<span class="tok-c"># 2. Publish (bắt buộc --access public vì là scoped package)</span>
+<span class="tok-f">npm</span> publish --access public</code></pre>
+                </div>
+              </div>
+
+              <div class="blk-callout is-warning" style="margin-top:12px">
+                <div><strong>Gặp lỗi <code>E403 Forbidden</code> (2FA / granular access token)?</strong> Tạo access token (bật bypass 2FA) trên <code>npmjs.com</code> và dán vào <code>C:\Users\&lt;User&gt;\.npmrc</code> (xem thêm trong <a href="../tooling/troubleshooting.html" style="color:var(--accent-ink);font-weight:600">Troubleshooting →</a>).</div>
+              </div>
+            </div>
+
+            <!-- Step 7 -->
+            <div class="step-card__view solver-pane" data-short="Verify">
+              <h3 class="step-card__title">7. Kiểm tra sau khi Publish</h3>
+              <ol class="step-card__body" style="padding-left:18px">
+                <li>Mở <code>https://www.npmjs.com/package/@xungchan/ekyc-core</code> xác nhận package đã hiển thị.</li>
+                <li>Cài thử vào một project React Native độc lập:</li>
+              </ol>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">bash</span>
+                <button class="blk-code__copy" type="button" data-copy="npm install @xungchan/ekyc-core"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-f">npm</span> install @xungchan/ekyc-core</code></pre>
+              </div>
+            </div>
+
+            <footer class="solver-bar">
+              <div class="stepper" data-stepper></div>
+              <div class="solver-nav">
+                <button class="btn" type="button" data-prev>Previous</button>
+                <button class="btn btn--primary" type="button" data-next>Next</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+
+        <!-- Section 2.1: How example resolves parent library -->
+        <div class="chapter-banner" id="sec-example" data-toc data-title="2.1 Cơ chế example trỏ về cha">
+          <h2><span class="chapter-banner__num">02.</span>Làm sao <code>example</code> import được thư viện cha?</h2>
+          <span class="chapter-banner__sub">5 file cấu hình giúp hot-reload trực tiếp từ <code>../src</code></span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:14px">
+            <p class="step-card__body">Hệ thống build được cấu hình để trỏ trực tiếp <code>@xungchan/ekyc-core</code> về mã nguồn thư mục cha (<code>..</code>), giúp test &amp; hot-reload ngay lập tức mà <strong>không cần build hay publish</strong>:</p>
+            <div class="tab-bar" data-tab-group="excfg">
+              <button class="tab-btn is-active" type="button" data-tab="tsconfig">tsconfig.json</button>
+              <button class="tab-btn" type="button" data-tab="pkg">package.json</button>
+              <button class="tab-btn" type="button" data-tab="metro">metro.config.js</button>
+              <button class="tab-btn" type="button" data-tab="babel">babel.config.js</button>
+              <button class="tab-btn" type="button" data-tab="rn">react-native.config.js</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="excfg:tsconfig">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">root/tsconfig.json</span>
+                <button class="blk-code__copy" type="button" data-copy='"compilerOptions": {
+  "paths": {
+    "@xungchan/ekyc-core": ["./src/index"]
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">"compilerOptions"</span>: {
+  <span class="tok-k">"paths"</span>: {
+    <span class="tok-s">"@xungchan/ekyc-core"</span>: [<span class="tok-s">"./src/index"</span>]
+  }
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="excfg:pkg">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">root/package.json</span>
+                <button class="blk-code__copy" type="button" data-copy='"name": "@xungchan/ekyc-core",
+"exports": {
+  ".": {
+    "xungchan-ekyc-core-source": "./src/index.tsx"
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">"name"</span>: <span class="tok-s">"@xungchan/ekyc-core"</span>,
+<span class="tok-k">"exports"</span>: {
+  <span class="tok-s">"."</span>: {
+    <span class="tok-s">"xungchan-ekyc-core-source"</span>: <span class="tok-s">"./src/index.tsx"</span>,
+    ...
+  }
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="excfg:metro">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">example/metro.config.js</span>
+                <button class="blk-code__copy" type="button" data-copy="const root = path.resolve(__dirname, '..');
+
+const config = withMetroConfig(getDefaultConfig(__dirname), {
+  root,
+  dirname: __dirname,
+  conditions: ['xungchan-ekyc-core-source'],
+});"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">const</span> root = path.<span class="tok-f">resolve</span>(__dirname, <span class="tok-s">'..'</span>);
+
+<span class="tok-k">const</span> config = <span class="tok-f">withMetroConfig</span>(<span class="tok-f">getDefaultConfig</span>(__dirname), {
+  root,
+  dirname: __dirname,
+  conditions: [<span class="tok-s">'xungchan-ekyc-core-source'</span>],
+});</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="excfg:babel">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">example/babel.config.js</span>
+                <button class="blk-code__copy" type="button" data-copy="const { getConfig } = require('react-native-builder-bob/babel-config');
+const pkg = require('../package.json');
+const root = path.resolve(__dirname, '..');
+
+module.exports = getConfig(..., { root, pkg });"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">const</span> { getConfig } = <span class="tok-f">require</span>(<span class="tok-s">'react-native-builder-bob/babel-config'</span>);
+<span class="tok-k">const</span> pkg = <span class="tok-f">require</span>(<span class="tok-s">'../package.json'</span>);
+<span class="tok-k">const</span> root = path.<span class="tok-f">resolve</span>(__dirname, <span class="tok-s">'..'</span>);
+
+module.exports = <span class="tok-f">getConfig</span>(..., { root, pkg });</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="excfg:rn">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">example/react-native.config.js</span>
+                <button class="blk-code__copy" type="button" data-copy="dependencies: {
+  [pkg.name]: { // '@xungchan/ekyc-core'
+    root: path.join(__dirname, '..'),
+    platforms: {
+      ios: {},
+      android: {},
+    },
+  },
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>dependencies: {
+  [pkg.name]: { <span class="tok-c">// '@xungchan/ekyc-core'</span>
+    root: path.<span class="tok-f">join</span>(__dirname, <span class="tok-s">'..'</span>),
+    platforms: { ios: {}, android: {} },
+  },
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2.2: Compare publish modes -->
+        <div class="chapter-banner" id="sec-compare" data-toc data-title="2.2 npm publish vs release-it">
+          <h2><span class="chapter-banner__num">03.</span>So sánh: <code>npm publish</code> vs <code>yarn release</code> (<code>release-it</code>)</h2>
+          <span class="chapter-banner__sub">Mức độ tự động hóa &amp; quản lý vòng đời phiên bản</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:16px">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Tiêu chí</th><th>Cách 1: <code>npm publish --access public</code></th><th>Cách 2: <code>yarn release</code> (<code>release-it</code>)</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><strong>Bản chất</strong></td><td>Lệnh gốc của <code>npm</code> đẩy package lên registry</td><td>Bộ công cụ tự động hóa toàn bộ quy trình phát hành</td></tr>
+                  <tr><td><strong>Tăng version</strong></td><td><strong>Thủ công</strong> (tự sửa <code>package.json</code>)</td><td><strong>Tự động</strong> (hỏi patch / minor / major)</td></tr>
+                  <tr><td><strong>Build (<code>bob build</code>)</strong></td><td>Cần nhớ chạy <code>yarn prepare</code> trước</td><td><strong>Tự động</strong> kích hoạt script build</td></tr>
+                  <tr><td><strong>Git Commit &amp; Tag</strong></td><td>Không tạo</td><td><strong>Tự động</strong> tạo commit &amp; tag</td></tr>
+                  <tr><td><strong>GitHub Release &amp; Changelog</strong></td><td>Không có</td><td><strong>Tự động</strong> trích xuất từ commit</td></tr>
+                  <tr><td><strong>Đẩy lên npm</strong></td><td>Có</td><td>Có</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="two-col">
+              <div class="info-card">
+                <h4>Khi nào dùng <code>npm publish --access public</code>?</h4>
+                <ul>
+                  <li>Sửa nhanh lỗi khẩn cấp không muốn tạo commit/tag Git.</li>
+                  <li>Khi cấu hình CI/CD (GitHub Actions) tự publish.</li>
+                  <li><strong>Hạn chế:</strong> dễ quên bump version (lỗi <code>E403</code>) và lệch lịch sử Git ↔ npm.</li>
+                </ul>
+              </div>
+              <div class="info-card">
+                <h4>Quy trình 7 bước tự động của <code>yarn release</code></h4>
+                <ol>
+                  <li>Hỏi version mới (<code>0.1.0 → 0.1.1 / 0.2.0</code>).</li>
+                  <li>Chạy <code>bob build</code> (<code>prepare</code>) &amp; cập nhật <code>package.json</code>.</li>
+                  <li>Tạo Git commit + Tag &amp; push lên GitHub.</li>
+                  <li>Tạo GitHub Release &amp; publish gói lên npm.</li>
+                </ol>
+              </div>
+            </div>
+
+            <div class="blk-callout is-tip" style="margin-top:14px">
+              <div><strong>Gợi ý thực hiện:</strong> Với lần phát hành đầu tiên <code>0.1.0</code> — <strong>nhanh nhất</strong> dùng <code>npm publish --access public</code>; <strong>chuẩn quy trình</strong> dùng <code>yarn release</code> (hoặc <code>npx release-it</code>).</div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <span>Nguồn: <code>docs/npm-publishing/publish-guide.md</code></span>
+          <span>Visualized with <strong>doc-to-visual-site</strong></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
+    <div class="search-dialog">
+      <div class="search-dialog__bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm bước hoặc config (vd: release-it, E403, metro.config.js)..." />
+        <button class="icon-btn" type="button" id="searchClose" style="height:28px;font-size:12px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+      function applyTheme(t) { root.dataset.theme = t; localStorage.setItem("npm-docs-theme", t); iconSun.style.display = t === "dark" ? "block" : "none"; iconMoon.style.display = t === "dark" ? "none" : "block"; }
+      applyTheme(localStorage.getItem("npm-docs-theme") || "light");
+      themeToggle.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+      function setDrawer(open) { sidebar.classList.toggle("is-open", open); backdrop.classList.toggle("is-open", open); menuToggle.setAttribute("aria-expanded", String(open)); }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll(".toc-item").forEach((a) => a.addEventListener("click", () => { if (window.innerWidth <= 899.98) setDrawer(false); }));
+
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      function setActiveToc(id) {
+        let idx = 0;
+        tocLinks.forEach((a, i) => { const m = a.getAttribute("href") === `#${id}`; a.classList.toggle("is-active", m); if (m) idx = i; });
+        progressText.textContent = `${idx + 1} / ${tocLinks.length}`;
+        progressFill.style.width = `${Math.round(((idx + 1) / tocLinks.length) * 100)}%`;
+      }
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver((entries) => {
+          const v = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (v.length) setActiveToc(v[0].target.id);
+        }, { rootMargin: "-76px 0px -65% 0px", threshold: 0 });
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-flow");
+
+      document.querySelectorAll(".solver").forEach((solver) => {
+        const panes = [...solver.querySelectorAll(".solver-pane")];
+        const goals = [...solver.querySelectorAll(".goal")];
+        const countEl = solver.querySelector("[data-solver-count]");
+        const stepTextEl = solver.querySelector("[data-solver-step-text]");
+        const stepperEl = solver.querySelector("[data-stepper]");
+        const prevBtn = solver.querySelector("[data-prev]");
+        const nextBtn = solver.querySelector("[data-next]");
+        const visited = new Set([0]);
+        let current = 0;
+        const pills = panes.map((pane, idx) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "stepper__pill";
+          b.innerHTML = `<span>${idx + 1}</span><span class="stepper__label">${pane.dataset.short || ""}</span>`;
+          b.addEventListener("click", () => go(idx));
+          stepperEl.appendChild(b);
+          return b;
+        });
+        goals.forEach((g, idx) => { g.style.cursor = "pointer"; g.addEventListener("click", () => go(idx)); });
+        function render() {
+          panes.forEach((p, i) => p.classList.toggle("is-active", i === current));
+          goals.forEach((g, i) => { g.classList.toggle("is-active", i === current); const d = visited.has(i); g.classList.toggle("is-done", d); g.querySelector(".goal__badge").textContent = d ? "✓" : String(i + 1); });
+          pills.forEach((p, i) => { p.classList.toggle("is-active", i === current); p.classList.toggle("is-done", visited.has(i) && i !== current); });
+          if (countEl) countEl.textContent = `${visited.size}/${panes.length}`;
+          if (stepTextEl) stepTextEl.textContent = `Step ${current + 1} of ${panes.length} · NPM Publishing Flow`;
+          prevBtn.disabled = current === 0; nextBtn.disabled = current === panes.length - 1;
+        }
+        function go(idx) { current = Math.max(0, Math.min(panes.length - 1, idx)); visited.add(current); render(); }
+        prevBtn.addEventListener("click", () => go(current - 1));
+        nextBtn.addEventListener("click", () => go(current + 1));
+        render();
+      });
+
+      document.querySelectorAll("[data-tab-group]").forEach((bar) => {
+        const group = bar.dataset.tabGroup;
+        bar.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            bar.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            document.querySelectorAll(`[data-tab-pane^="${group}:"]`).forEach((p) => p.classList.toggle("is-active", p.dataset.tabPane === `${group}:${tab}`));
+          });
+        });
+      });
+
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const text = btn.dataset.copy ?? btn.closest(".blk-code-wrap")?.querySelector("code")?.textContent?.trim() ?? "";
+        try { await navigator.clipboard.writeText(text); } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied"); if (label) label.textContent = "Copied";
+        setTimeout(() => { btn.classList.remove("is-copied"); if (label) label.textContent = "Copy"; }, 1600);
+      });
+
+      const searchModal = document.getElementById("searchModal");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchItems = [...document.querySelectorAll("[data-toc]")].map((el) => ({ id: el.id, title: el.dataset.title || el.textContent.trim().slice(0, 60), text: el.textContent.toLowerCase() }));
+      function renderSearch(q = "") {
+        const query = q.trim().toLowerCase();
+        const filtered = query ? searchItems.filter((it) => it.title.toLowerCase().includes(query) || it.text.includes(query)) : searchItems;
+        searchResults.innerHTML = filtered.length ? filtered.map((it) => `<a class="search-item" href="#${it.id}"><span>${it.title}</span></a>`).join("") : `<div style="padding:14px;color:var(--ink-muted);font-size:13px">Không tìm thấy mục phù hợp.</div>`;
+        searchResults.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => searchModal.classList.remove("is-open")));
+      }
+      function openSearch() { searchModal.classList.add("is-open"); renderSearch(searchInput.value); setTimeout(() => searchInput.focus(), 40); }
+      document.getElementById("searchTrigger").addEventListener("click", openSearch);
+      document.getElementById("searchClose").addEventListener("click", () => searchModal.classList.remove("is-open"));
+      searchModal.addEventListener("click", (e) => { if (e.target === searchModal) searchModal.classList.remove("is-open"); });
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+        if (e.key === "Escape") searchModal.classList.remove("is-open");
+      });
+    })();
+  </script>
+</body>
+</html>

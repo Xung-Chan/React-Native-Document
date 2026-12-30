@@ -1,18 +1,18 @@
 # Tổng hợp Troubleshooting & Debug (React Native)
 
-File tập hợp toàn bộ các lỗi thường gặp và cách debug để dễ dàng tra cứu bằng Ctrl + F.
+File duy nhất tập hợp toàn bộ các lỗi thường gặp, nguyên nhân gốc rễ và cách khắc phục từ tất cả tài liệu trong `docs/` để dễ dàng tra cứu bằng `Ctrl + F`.
 
 ## Mục lục
 - [1. Lỗi chung (React Native, Android, Gradle & Windows)](#1-lỗi-chung-react-native-android-gradle--windows)
-- [2. Superapp (Re.Pack & Module Federation)](#2-superapp-repack--module-federation)
-- [3. Native Modules & Tích hợp SDK .aar](#3-native-modules--tích-hợp-sdk-aar)
-- [4. Build & Publish NPM Library](#4-build--publish-npm-library)
-- [5. Xem thêm lỗi theo từng bài hướng dẫn](#5-xem-thêm-lỗi-theo-từng-bài-hướng-dẫn)
+- [2. Multi-Environment (`react-native-config`)](#2-multi-environment-react-native-config)
+- [3. Superapp (Re.Pack & Module Federation)](#3-superapp-repack--module-federation)
+- [4. CI/CD, Submodule & Deploy GitHub Pages](#4-cicd-submodule--deploy-github-pages)
+- [5. Native Modules, Codegen & Tích hợp SDK `.aar`](#5-native-modules-codegen--tích-hợp-sdk-aar)
+- [6. Build & Publish NPM Library](#6-build--publish-npm-library)
 
 ---
 
 ## 1. Lỗi chung (React Native, Android, Gradle & Windows)
-
 - Can't find View Manager 
   -> rebuild metro and apk
 - filename longer than 260 characters 
@@ -175,12 +175,38 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name
   ```cmd
   ./gradlew clean
   ./gradlew assembleRelease
-  ```
 
 ---
 
-## 2. Superapp (Re.Pack & Module Federation)
+## 2. Multi-Environment (`react-native-config`)
 
+> Tài liệu gốc: [multi-environment-config.md](../architecture/multi-environment-config.md)
+### 1. Lỗi: `Config.MY_VAR` trả về `undefined`
+- **Nguyên nhân:** Khối `project.ext.envConfigFiles` bị đặt bên dưới dòng `apply from: .../dotenv.gradle`.
+- **Giải pháp:** Đưa `project.ext.envConfigFiles` lên trước dòng `apply from: .../dotenv.gradle` và chạy `./gradlew clean` rồi build lại.
+
+### 2. Lỗi: `*** Missing .env file ****` khi chạy `./gradlew clean` hoặc build
+- **Nguyên nhân:** Task Gradle chạy không có tên flavor (ví dụ task `clean`, `tasks`), `dotenv.gradle` không đoán được flavor nên fallback về tìm file `.env`.
+- **Giải pháp:** Thêm dòng `project.ext.defaultEnvFile = ".env.dev"` ngay bên dưới `project.ext.envConfigFiles`.
+
+### 3. Lỗi: `Activity class {.../MainActivity} does not exist` khi chạy `run-android`
+- **Nguyên nhân:** Flavor của bạn có hậu tố (ví dụ `applicationId "com.example.dev"`), nhưng React Native CLI mặc định lại gọi `adb shell am start` với ID gốc trong `defaultConfig`.
+- **Giải pháp:** Thêm `--appIdSuffix=dev` vào lệnh `react-native run-android`.
+
+### 4. Thay đổi biến trong file `.env` nhưng trong code không cập nhật
+- **Nguyên nhân:** Native build cache của Gradle và Metro cache chưa được làm mới.
+- **Giải pháp:** Chạy lại task tạo `BuildConfig` cho đúng variant (nhanh hơn nhiều so với `./gradlew clean`):
+  1. Tạo lại `BuildConfig` từ file `.env` mới (cú pháp `generate<Flavor><BuildType>BuildConfig`):
+     ```bash
+     cd android && ./gradlew generateUatDebugBuildConfig && cd ..
+     ```
+  2. Rebuild / chạy lại app: `npm run android`
+
+---
+
+## 3. Superapp (Re.Pack & Module Federation)
+
+> Tài liệu gốc: [setup-monorepo-repack.md](../superapp/setup-monorepo-repack.md)
 - Shared module is not available for eager consumption 
   -> Setup lại rspack.config.mjs theo tài liệu callback
 - [runtime not ready]: Error: [ Federation Runtime ]: Invalid loadShareSync function call from runtime #RUNTIME-006
@@ -190,8 +216,117 @@ New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name
 
 ---
 
-## 3. Native Modules & Tích hợp SDK .aar
+## 4. CI/CD, Submodule & Deploy GitHub Pages
 
+> Tài liệu gốc: [deploy-github-pages.md](../superapp/deploy-github-pages.md)
+### 1. Lỗi `Unrecognized configuration: approvedGitRepositories`
+- **Nguyên nhân**: Không đồng bộ phiên bản Yarn Berry giữa máy local và CI.
+- **Khắc phục**: Luôn đảm bảo đồng bộ phiên bản Yarn trong `package.json` (`"packageManager": "yarn@4.18.0"`) và workflow CI (`corepack prepare yarn@4.18.0`).
+
+### 2. Lỗi `submodule` bị rỗng trên CI
+- **Nguyên nhân**: `actions/checkout@v4` mặc định không tự động clone submodule.
+- **Khắc phục**: Thêm tham số `submodules: recursive` vào bước checkout.
+
+### 3. Lỗi `The lockfile would have been modified by this install (--immutable)`
+- **Nguyên nhân**: Thêm/bớt dependency nhưng chưa cập nhật `yarn.lock`.
+- **Khắc phục**: Phải chạy `yarn install` ở máy local trước để cập nhật `yarn.lock`, sau đó commit cả `yarn.lock`.
+
+### 4. Lỗi `jlink.exe does not exist` khi build Android
+- **Khắc phục**: Đảm bảo trong `apps/host-app/android/gradle.properties` đã cấu hình `org.gradle.java.installations.auto-detect=false` và trỏ đúng đường dẫn JBR của Android Studio.
+
+### 5. Đẩy code lên submodule mini-app thì workspace repo cha có tự động build không?
+- **Câu trả lời**: **Không**.
+- **Nguyên nhân**: Repo cha chỉ lưu con trỏ commit hash của repo con. Khi push code lên repo con, repo cha không có commit/push mới nào trên nhánh `main`.
+- **Khắc phục**: Ở repo con commit & push xong, tại repo cha cập nhật con trỏ submodule rồi push lên `main`:
+  ```powershell
+  # Tại repo cha
+  git add apps/mini-app-a
+  git commit -m "chore: update mini-app-a to latest version"
+  git push origin main
+  ```
+
+### 6. Có thể deploy nhiều branch trên GitHub Pages không? Cấu trúc gom nhiều Mini App thế nào?
+- **Câu trả lời**: **Không** (Mỗi repo GitHub chỉ kích hoạt được 1 branch duy nhất cho GitHub Pages, thường là `gh-pages`).
+- **Giải pháp**: Gom chung tất cả các mini-app vào cùng 1 branch `gh-pages` theo cấu trúc thư mục con:
+  ```text
+  gh-pages/ (Root nhánh GitHub Pages)
+  ├── .nojekyll
+  ├── mini_app_a/
+  │   ├── android/ (chứa mf-manifest.json, *.chunk.bundle)
+  │   └── ios/
+  └── mini_app_b/
+      ├── android/
+      └── ios/
+  ```
+
+### 7. Lỗi `ChunkLoadError: Loading chunk __federation_expose_App failed` (HTTP 404 qua CDN)
+- **Hiện tượng**: Host App tải được `mf-manifest.json` và `mini_app_a.container.bundle`, nhưng đến khi nạp màn hình mini-app thì văng lỗi `ChunkLoadError`.
+- **Nguyên nhân 1 (Chính)**: File `.nojekyll` nằm sai vị trí (bị nhét vào trong `mini_app_a/.nojekyll` thay vì ở ngoài cùng `root` của nhánh `gh-pages`). Mặc định GitHub Pages bật Jekyll compiler; Jekyll sẽ **chặn và trả về 404** cho tất cả các file/thư mục có tên bắt đầu bằng dấu gạch dưới `_` (ở đây là file `__federation_expose_App.chunk.bundle`).
+- **Nguyên nhân 2**: `publicPath` trong `rspack.config.mjs` lúc build cũ trỏ sai đường dẫn CDN (ví dụ trỏ về repo cũ `/mini-app-a/` thay vì `/Super-App-Showcase/mini_app_a/`).
+- **Khắc phục**:
+  - Tạo thư mục staging `./deploy-dist` trong workflow trước khi deploy để đảm bảo file `.nojekyll` luôn nằm ở root:
+    ```yaml
+    - name: 6. Chuẩn bị cấu trúc thư mục deploy
+      run: |
+        mkdir -p ./deploy-dist/mini_app_a
+        cp -r ./apps/mini-app-a/dist/. ./deploy-dist/mini_app_a/
+        touch ./deploy-dist/.nojekyll
+
+    - name: 7. Deploy Mini App A to GitHub Pages Branch
+      uses: peaceiris/actions-gh-pages@v4
+      with:
+        github_token: ${{ secrets.GITHUB_TOKEN }}
+        publish_dir: ./deploy-dist
+        publish_branch: gh-pages
+        keep_files: true
+        commit_message: "Auto-deploy mini_app_a bundle [skip ci]"
+    ```
+  - Cập nhật `publicPath` trong `rspack.config.mjs` trỏ đúng CDN subfolder.
+
+### 8. Lỗi CI không tự động kích hoạt khi push commit cập nhật Submodule
+- **Hiện tượng**: Đã commit thay đổi con trỏ submodule ở repo cha và push lên `main`, nhưng workflow deploy không chạy.
+- **Nguyên nhân**: Trong workflow chỉ cấu hình `paths: ['apps/mini-app-a/**']`. Trong Git, submodule được lưu là một gitlink đơn lẻ `apps/mini-app-a` (không có dấu `/` hay file con). Bộ lọc `/**` chỉ khớp với file bên trong nên không khớp với bản thân submodule.
+- **Khắc phục**: Thêm dòng `- 'apps/mini-app-a'` vào `paths`:
+  ```yaml
+  paths:
+    - 'apps/mini-app-a'      # Bắt sự kiện cập nhật con trỏ Submodule
+    - 'apps/mini-app-a/**'   # Bắt sự kiện file bên trong
+    - '.github/workflows/deploy-mini-app-a.yml'
+  ```
+
+### 9. Lỗi deploy đè/xóa mất Mini App khác trên nhánh `gh-pages`
+- **Nguyên nhân**: Dùng cờ `force_orphan: true` của `peaceiris/actions-gh-pages` làm xóa sạch lịch sử và toàn bộ file cũ trên nhánh `gh-pages`.
+- **Khắc phục**: 
+  - Bỏ `force_orphan: true`, bật `keep_files: true` để giữ nguyên các thư mục của app khác.
+  - Thêm cấu hình `concurrency` để nếu cả 2 workflow cùng chạy một lúc thì xếp hàng chờ nhau, tránh lỗi conflict `git push rejected`:
+    ```yaml
+    concurrency:
+      group: github-pages-deploy
+      cancel-in-progress: false
+    ```
+
+### 10. Bản chất của `publicPath` và tại sao bắt buộc phải xét `env.dev` trong `rspack.config.mjs`
+- **Thắc mắc**: Tại sao phải dùng `env.dev ? localhost : cdn_url`?
+- **Bản chất**:
+  - `rspack.config.mjs` dùng cho cả 2 lệnh: `npm start` (dev server local) và `yarn build:android/ios` (đóng gói deploy).
+  - Khi `env.dev === true` (Dev server): `publicPath` trỏ về `http://localhost:<port>/<platform>/` để điện thoại kết nối với máy tính và thực hiện hot-reload.
+  - Khi `env.dev === false` (Production build): Rspack **ghi cứng (hardcode)** chuỗi URL này vào bundle và `mf-manifest.json`. GitHub Pages chỉ là hosting file tĩnh, không thể tự sinh URL cho JavaScript. Nhờ có `publicPath` này, container bundle trên máy người dùng mới biết đường dẫn trên mạng để tải tiếp các chunk con (`*.chunk.bundle`).
+  - Nếu bỏ kiểm tra `env.dev`:
+    - Chỉ để `localhost`: Khi build đẩy lên GitHub Pages, điện thoại mở app sẽ bị lỗi mạng vì tìm `localhost` của điện thoại.
+    - Chỉ để `GitHub Pages`: Lúc dev dưới local máy tính, app sẽ luôn tải code cũ từ CDN về chạy thay vì chạy code mới vừa gõ.
+
+---
+
+## 5. Native Modules, Codegen & Tích hợp SDK `.aar`
+
+> Tài liệu gốc: [native-modules-and-turbomodules.md](../native/native-modules-and-turbomodules.md)
+
+### 5.1. Lỗi `UnsupportedGenericParserError` (React Native Codegen)
+- **Log lỗi:** `UnsupportedGenericParserError: Module NativeFacePortrait: Unrecognized generic type 'FacePortraitFinalizeParams' in NativeModule spec.`
+- **Nguyên nhân:** Do giới hạn phân tích cú pháp tĩnh (static parser) của React Native Codegen.
+- **Khắc phục:** Đặt các type (`interface`) trực tiếp vào trong file spec (`Native<Name>.ts`) để Codegen quét được thay vì import từ file khác.
+
+### 5.2. Tích hợp SDK `.aar` (`noCompress` & `ViewBindings`)
 - `E  FD: Failed to open the model_data file descriptor.`
   -> Thêm noCompress vào `apps/host-app/android/app/build.gradle`
 ```groovy
@@ -228,8 +363,24 @@ dependencies {
 
 ---
 
-## 4. Build & Publish NPM Library
+## 6. Build & Publish NPM Library
 
+> Tài liệu gốc: [publish-guide.md](../npm-publishing/publish-guide.md)
+
+### 6.1. Lỗi `E403 Forbidden` (Two-factor authentication / granular access token)
+```cmd
+npm error code E403
+npm error 403 403 Forbidden - PUT https://registry.npmjs.org/@xungchan%2fekyc-core - Two-factor authentication or granular access token with bypass 2fa enabled is required to publish packages.
+npm error 403 In most cases, you or one of your dependencies are requesting a package version that is forbidden by your security policy, or on a server you do not have access to.
+ERROR Process exited with code 1
+```
+- **Giải pháp:** Tạo granular access token (bật bypass 2FA) trên `npmjs.com`, sau đó dán token vào file `~/.npmrc` (Windows: `C:\Users\<User>\.npmrc`).
+
+### 6.2. Lỗi `E403: You cannot publish over the previously published versions`
+- **Nguyên nhân:** Publish lại bằng `npm publish` nhưng quên tăng số `version` trong `package.json`.
+- **Giải pháp:** Bump `version` thủ công trước khi publish, hoặc dùng `yarn release` (`release-it`) để tự động hóa việc nâng version, commit, tag và publish.
+
+### 6.3. Lỗi `react-native-strict-api` & `Frame Processor Error` (VisionCamera / `bob build`)
 - ` Property 'create' does not exist on type 'typeof import("d:/SourceCode/SuperAppShowcase/packages/ekyc-sdk/example/node_modules/react-native/types_generated/Libraries/StyleSheet/StyleSheet")'.ts(2339)`
  ```diff tsconfig.json
   "customConditions": [
@@ -267,10 +418,3 @@ dependencies {
       };
       ```
       Sau đó chạy lại `yarn prepare` (hoặc `bob build`) trước khi release / publish package.
-
----
-
-## 5. Xem thêm lỗi theo từng bài hướng dẫn
-
-- [Multi-Environment (eact-native-config)](../architecture/multi-environment-config.md#các-lưu-ý-quan-trọng--khắc-phục-sự-cố-troubleshooting)
-- [Deploy Mini App lên GitHub Pages](../superapp/deploy-github-pages.md#5-những-điểm-cần-lưu-ý--khắc-phục-lỗi-thường-gặp)

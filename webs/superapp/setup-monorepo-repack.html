@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup Superapp (Yarn, Turborepo &amp; Re.Pack) — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-wash: #fad4be;
+      --goal-done: #c97a55;
+
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+
+      --scroll-thumb: #e8d6ca;
+
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
+
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --header-h: 56px;
+      --sidebar-w: 276px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-wash: #4a2a1d;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       Header
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .brand__text { display: flex; flex-direction: column; min-width: 0; }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+    .icon-btn--square { width: 34px; padding: 0; }
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* ======================================================================
+       Shell & Sidebar TOC
+       ====================================================================== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter { margin-bottom: 10px; }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list { list-style: none; margin: 2px 0 4px; padding: 0; }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-item:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num { color: var(--accent-ink); }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* ======================================================================
+       Main Content Area
+       ====================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink-strong);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 11px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .chapter-banner__sub { font-size: 12.5px; color: var(--ink-meta); white-space: nowrap; }
+
+    /* Cards & Concept Paragraphs */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view { padding: 0 18px 18px; min-width: 0; }
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21.5px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 4px; }
+
+    .step-card__body code,
+    .blk-callout code,
+    .data-table code,
+    .issue-card code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout__label { font-weight: 700; color: var(--ink-strong); margin-right: 4px; }
+
+    /* Command / Code Block */
+    .blk-code-wrap {
+      position: relative;
+      margin: 14px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.55);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 12px 68px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code { padding: 38px 14px 13px 14px; }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.28);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* 2.5D Isometric Stage */
+    .iso-stage-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+    }
+    .iso-stage {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .iso-node.is-dim { opacity: 0.36; }
+    .iso-node:hover { opacity: 1; }
+
+    /* 3-Layer Beveled Cables (OS Visualized pattern) */
+    .link--wire .w1 {
+      fill: none;
+      stroke: #c8693c;
+      stroke-width: 7.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w2 {
+      fill: none;
+      stroke: #ee9a66;
+      stroke-width: 5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w3 {
+      fill: none;
+      stroke: #f7c19b;
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(0, -1.2px);
+    }
+    :root[data-theme="dark"] .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .link--wire .w3 { stroke: #f3b98f; }
+
+    .link--gate .ln-under {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.65;
+    }
+    .link--gate .ln {
+      fill: none;
+      stroke: var(--ink-meta);
+      stroke-width: 1.8px;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+      animation: dash-run 1.3s linear infinite;
+    }
+    @keyframes dash-run { to { stroke-dashoffset: -13px; } }
+
+    /* Traveling Data Packet Pills */
+    .pkt-pill {
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+    }
+    .pkt-text {
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pkt--push .pkt-pill { fill: #f4cd85; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--push .pkt-text { fill: #2a221d; }
+    .pkt--build .pkt-pill { fill: #e9946d; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--build .pkt-text { fill: #2a221d; }
+    .pkt--data .pkt-pill { fill: #3f7f86; }
+    .pkt--data .pkt-text { fill: #ffffff; }
+    .pkt--ok .pkt-pill { fill: #4c8a48; }
+    .pkt--ok .pkt-text { fill: #ffffff; }
+
+    /* Arrival Ping Ring */
+    .ping-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .iso-node.is-pinged .ping-ring {
+      animation: isoPing 0.65s ease-out;
+    }
+    @keyframes isoPing {
+      0% { opacity: 0; transform: scale(0.95); }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    .link-group { transition: opacity 0.22s ease; }
+    .link-group.is-dim { opacity: 0.28; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .link--gate .ln { animation: none; }
+      .iso-node.is-pinged .ping-ring { animation: none; }
+    }
+
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .iso-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .iso-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+    }
+    .iso-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .iso-btn__tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+      text-transform: uppercase;
+    }
+    .iso-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-btn__desc {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+    }
+    .iso-btn.is-active .iso-btn__desc { color: var(--ink-body); }
+    .iso-caption {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Mermaid Block */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 18px 16px 14px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid { display: flex; justify-content: center; min-width: 0; }
+    .blk-mermaid svg { max-width: 100%; height: auto; }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Step-by-Step Solver */
+    .solver {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .learn-card { padding: 14px 16px; }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: var(--callout-border);
+    }
+    .goal__badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+
+    .solver-pane { display: none; }
+    .solver-pane.is-active { display: block; }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-sunken);
+    }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stepper__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper__pill.is-done { color: var(--ink-body); border-color: var(--accent); }
+    .stepper__pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav { display: flex; gap: 8px; }
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-sunken); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+    }
+
+    /* Filter Chips & Troubleshooting Cards */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .issue-card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .issue-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .issue-card__title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .issue-card__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    .issue-card__tag {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .issue-card p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .issue-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+
+    /* Endpoint Copy List */
+    .url-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-sunken);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+    .url-row__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .url-row__label { font-weight: 650; color: var(--ink-strong); }
+    .url-row__link {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--accent-ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .url-row__link:hover { text-decoration: underline; }
+
+    /* Search Modal */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+    .search-dialog__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: var(--r-sm);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+    .search-result:hover { background: var(--surface-sunken); }
+    .search-result__path { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .search-result__title { font-size: 13.5px; font-weight: 650; color: var(--ink-strong); }
+    .search-result__snippet { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+    .search-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--ink-meta); }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: minmax(0, 1fr); }
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px 64px; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+    .tab-bar {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-sm);
+      padding: 4px;
+      margin: 10px 0 12px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.is-active {
+      background: var(--surface);
+      color: var(--accent-ink);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      font-weight: 650;
+    }
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+    .concept-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .concept-card {
+      background: var(--surface);
+      border: 1px solid var(--card-line);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .concept-card h4 {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      margin: 0 0 6px;
+    }
+    .concept-card p,
+    .concept-card li {
+      font-size: 13.5px;
+      color: var(--ink-body);
+      line-height: 1.6;
+    }
+    .concept-card ul { margin: 6px 0 0; padding-left: 18px; }
+    .figure-box {
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-md);
+      padding: 14px;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .figure-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      display: block;
+      margin: 0 auto;
+    }
+    .figure-box figcaption {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+    }
+    /* 2.5D Isometric Stage (OS Visualized pattern) */
+    .iso-stage {
+      position: relative;
+      margin: 14px 0 0;
+      border-radius: var(--r-md);
+      border: 1px solid var(--card-line);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .iso-stage .stage-svg { display: block; width: 100%; height: auto; }
+    .iso-stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+    .stage-svg .link--wire .w1 { stroke: #c8693c; stroke-width: 7.5px; stroke-linecap: round; fill: none; }
+    .stage-svg .link--wire .w2 { stroke: #ee9a66; stroke-width: 5px; stroke-linecap: round; fill: none; }
+    .stage-svg .link--wire .w3 { stroke: #f7c19b; stroke-width: 1.4px; stroke-linecap: round; fill: none; transform: translate(0, -1.2px); }
+    :root[data-theme="dark"] .stage-svg .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .stage-svg .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .stage-svg .link--wire .w3 { stroke: #f3b98f; }
+    .stage-svg .pkt text {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .sidebar-rel {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+    .sidebar-rel__label {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-meta);
+      padding: 0 10px 6px;
+    }
+    .step-note-list {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--ink-body);
+    }
+    @media (max-width: 720px) {
+      .concept-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">Setup Superapp (Yarn, Turborepo &amp; Re.Pack)</span>
+          <span class="brand__sub">Visual Guide · Monorepo &amp; Module Federation</span>
+        </div>
+      </a>
+    </div>
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">1.</span>
+              <span class="toc-label">Monorepo &amp; Workspace</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item is-active" href="#sec-1-1"><span class="toc-num">1.1</span><span>Root &amp; Turborepo</span></a></li>
+              <li><a class="toc-item" href="#sec-1-2"><span class="toc-num">1.2</span><span>Shared Packages</span></a></li>
+              <li><a class="toc-item" href="#sec-1-3"><span class="toc-num">1.3</span><span>Tạo các Apps</span></a></li>
+              <li><a class="toc-item" href="#sec-1-4"><span class="toc-num">1.4</span><span>Kết nối Shared UI</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">2.</span>
+              <span class="toc-label">Cấu hình Re.Pack</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-2-1"><span class="toc-num">2.1</span><span>Cài đặt &amp; Scripts</span></a></li>
+              <li><a class="toc-item" href="#sec-2-2"><span class="toc-num">2.2</span><span>rspack.config.mjs</span></a></li>
+              <li><a class="toc-item" href="#sec-2-3"><span class="toc-num">2.3</span><span>ModuleFederationPluginV2</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">3.</span>
+              <span class="toc-label">Native &amp; Chạy App</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-3-1"><span class="toc-num">3.1</span><span>iOS &amp; Android Native</span></a></li>
+              <li><a class="toc-item" href="#sec-3-2"><span class="toc-num">3.2</span><span>Chạy &amp; Triển khai OTA</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">4.</span>
+              <span class="toc-label">Kiến thức cốt lõi</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-4-1"><span class="toc-num">4.1</span><span>Chunk, URLResolver &amp; ScriptManager</span></a></li>
+              <li><a class="toc-item" href="#sec-4-2"><span class="toc-num">4.2</span><span>Ví dụ scriptId vs caller</span></a></li>
+              <li><a class="toc-item" href="#sec-4-3"><span class="toc-num">4.3</span><span>Load Mini-App (Dynamic vs Static)</span></a></li>
+            </ul>
+          </details>
+        </nav>
+
+        <div class="sidebar-rel">
+          <div class="sidebar-rel__label">Cùng chuyên mục Superapp</div>
+          <a class="toc-item" href="release-workflow-and-env-matrix.html"><span>Release Workflow &amp; Env →</span></a>
+          <a class="toc-item" href="deploy-github-pages.html"><span>Deploy GitHub Pages →</span></a>
+        </div>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="progress-meta">
+          <span>Tiến độ đọc</span>
+          <span id="progressText">1 / 12</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn: docs/superapp/setup-monorepo-repack.md · ~10 phút đọc</div>
+          <h1>Setup Superapp với Yarn, Turborepo &amp; Re.Pack</h1>
+          <p>Hướng dẫn từng bước thiết lập kiến trúc <strong>Superapp Monorepo</strong> sử dụng <strong>Yarn Workspaces</strong>, <strong>Turborepo</strong>, thay thế Metro bằng <strong>Re.Pack (Rspack)</strong> và tích hợp <strong>Module Federation V2</strong> cùng sơ đồ <strong>2.5D Runtime Loading</strong>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>4</strong> Phần chính</span>
+            <span class="stat-pill"><strong>12</strong> Mục cấu hình</span>
+            <span class="stat-pill"><strong>MF V2</strong> Rspack / Re.Pack</span>
+          </div>
+        </section>
+
+        <!-- CHAPTER 1 -->
+        <div class="chapter-banner" id="sec-1-1" data-toc data-title="1.1 Root Workspace & Turborepo">
+          <h2><span class="chapter-banner__num">01.</span>Root Workspace, Shared Packages &amp; Apps</h2>
+          <span class="chapter-banner__sub">Khởi tạo cấu trúc monorepo chuẩn</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.1 · Root Workspace &amp; Turborepo</span>
+            <span class="kind kind--concept"><span class="kind__text">Setup</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Khởi tạo Root <code>package.json</code> &amp; <code>turbo.json</code></h3>
+            <p class="step-card__body">1. Khởi tạo file <code>package.json</code> ở thư mục gốc:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="yarn init -y"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-f">yarn</span> init -y</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:14px">2. Thêm cấu hình <code>workspaces</code> và cài <code>turbo</code> làm <code>devDependencies</code>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">package.json (root)</span>
+              <button class="blk-code__copy" type="button" data-copy='{
+  "name": "SuperAppShowcase",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.js",
+  "repository": "https://github.com/Xung-Chan/Super-App-Showcase.git",
+  "author": "Nguyễn Mai Duy Trường <115866921+Xung-Chan@users.noreply.github.com>",
+  "license": "MIT",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run start --parallel",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "clean": "turbo run clean",
+    "format": "prettier --write \"**/*.{js,ts,tsx,json}\""
+  },
+  "devDependencies": {
+    "turbo": "latest",
+    "prettier": "^3.0.0"
+  },
+  "packageManager": "yarn@1.22.22"
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>{
+  <span class="tok-k">"name"</span>: <span class="tok-s">"SuperAppShowcase"</span>,
+  <span class="tok-k">"private"</span>: <span class="tok-k">true</span>,
+  <span class="tok-k">"version"</span>: <span class="tok-s">"1.0.0"</span>,
+  <span class="tok-k">"main"</span>: <span class="tok-s">"index.js"</span>,
+  <span class="tok-k">"repository"</span>: <span class="tok-s">"https://github.com/Xung-Chan/Super-App-Showcase.git"</span>,
+  <span class="tok-k">"author"</span>: <span class="tok-s">"Nguyễn Mai Duy Trường &lt;115866921+Xung-Chan@users.noreply.github.com&gt;"</span>,
+  <span class="tok-k">"license"</span>: <span class="tok-s">"MIT"</span>,
+  <span class="tok-k">"workspaces"</span>: [
+    <span class="tok-s">"apps/*"</span>,
+    <span class="tok-s">"packages/*"</span>
+  ],
+  <span class="tok-k">"scripts"</span>: {
+    <span class="tok-k">"dev"</span>: <span class="tok-s">"turbo run start --parallel"</span>,
+    <span class="tok-k">"build"</span>: <span class="tok-s">"turbo run build"</span>,
+    <span class="tok-k">"start"</span>: <span class="tok-s">"turbo run start"</span>,
+    <span class="tok-k">"lint"</span>: <span class="tok-s">"turbo run lint"</span>,
+    <span class="tok-k">"clean"</span>: <span class="tok-s">"turbo run clean"</span>,
+    <span class="tok-k">"format"</span>: <span class="tok-s">"prettier --write \"**/*.{js,ts,tsx,json}\""</span>
+  },
+  <span class="tok-k">"devDependencies"</span>: {
+    <span class="tok-k">"turbo"</span>: <span class="tok-s">"latest"</span>,
+    <span class="tok-k">"prettier"</span>: <span class="tok-s">"^3.0.0"</span>
+  },
+  <span class="tok-k">"packageManager"</span>: <span class="tok-s">"yarn@1.22.22"</span> <span class="tok-c">// update to v4</span>
+}</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:14px">3. Tạo file <code>turbo.json</code> ở thư mục gốc:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">turbo.json</span>
+              <button class="blk-code__copy" type="button" data-copy='{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["build/**", "dist/**", "android/app/build/**", "ios/build/**"]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true
+    },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
+    "clean": {
+      "cache": false
+    }
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>{
+  <span class="tok-k">"$schema"</span>: <span class="tok-s">"https://turbo.build/schema.json"</span>,
+  <span class="tok-k">"tasks"</span>: {
+    <span class="tok-k">"build"</span>: {
+      <span class="tok-k">"dependsOn"</span>: [<span class="tok-s">"^build"</span>],
+      <span class="tok-k">"outputs"</span>: [<span class="tok-s">"build/**"</span>, <span class="tok-s">"dist/**"</span>, <span class="tok-s">"android/app/build/**"</span>, <span class="tok-s">"ios/build/**"</span>]
+    },
+    <span class="tok-k">"start"</span>: {
+      <span class="tok-k">"cache"</span>: <span class="tok-k">false</span>,
+      <span class="tok-k">"persistent"</span>: <span class="tok-k">true</span>
+    },
+    <span class="tok-k">"lint"</span>: {
+      <span class="tok-k">"dependsOn"</span>: [<span class="tok-s">"^lint"</span>]
+    },
+    <span class="tok-k">"clean"</span>: {
+      <span class="tok-k">"cache"</span>: <span class="tok-k">false</span>
+    }
+  }
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1.2 Shared Packages -->
+        <section class="card step-card" id="sec-1-2" data-toc data-title="1.2 Shared Packages" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.2 · packages/shared-ui</span>
+            <span class="kind kind--concept"><span class="kind__text">Workspace</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Tạo Shared UI Package</h3>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="mkdir packages
+mkdir packages/shared-ui
+cd packages/shared-ui
+yarn init -y"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>mkdir packages
+mkdir packages/shared-ui
+cd packages/shared-ui
+<span class="tok-f">yarn</span> init -y</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:12px">Cấu hình <code>package.json</code> của <code>shared-ui</code> — đổi tên thành <code>@superapp/shared-ui</code>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">packages/shared-ui/package.json</span>
+              <button class="blk-code__copy" type="button" data-copy='{
+  "name": "@superapp/shared-ui",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "peerDependencies": {
+    "react": "*",
+    "react-native": "*"
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>{
+  <span class="tok-k">"name"</span>: <span class="tok-s">"@superapp/shared-ui"</span>,
+  <span class="tok-k">"version"</span>: <span class="tok-s">"1.0.0"</span>,
+  <span class="tok-k">"main"</span>: <span class="tok-s">"index.ts"</span>,
+  <span class="tok-k">"peerDependencies"</span>: {
+    <span class="tok-k">"react"</span>: <span class="tok-s">"*"</span>,
+    <span class="tok-k">"react-native"</span>: <span class="tok-s">"*"</span>
+  }
+}</code></pre>
+            </div>
+            <div class="blk-callout is-insight" style="margin-top:12px">
+              <div><strong>Tác dụng của <code>peerDependencies</code>:</strong><br/>1. Báo cho Yarn biết ủy quyền phiên bản thư viện cho app đang sử dụng <code>shared-ui</code>.<br/>2. Sử dụng chung một phiên bản trong <code>node_modules</code>.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1.3 Apps -->
+        <section class="card step-card" id="sec-1-3" data-toc data-title="1.3 Tạo các Apps" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.3 · apps/*</span>
+            <span class="kind kind--example"><span class="kind__text">CLI</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Khởi tạo HostApp, MiniAppA &amp; MiniAppB</h3>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="cd ../../
+mkdir apps
+cd apps
+
+npx react-native@latest init HostApp --directory host-app
+npx react-native@latest init MiniAppA --directory mini-app-a
+npx react-native@latest init MiniAppB --directory mini-app-b"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>cd ../../ <span class="tok-c"># Quay lại thư mục gốc (superapp-workspace)</span>
+mkdir apps
+cd apps
+
+<span class="tok-f">npx</span> react-native@latest init HostApp --directory host-app
+<span class="tok-f">npx</span> react-native@latest init MiniAppA --directory mini-app-a
+<span class="tok-f">npx</span> react-native@latest init MiniAppB --directory mini-app-b</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:12px">Dọn các file rác không cần thiết bên trong <code>host-app</code> và các <code>mini-app</code>: <code>node_modules</code>, <code>.bundle</code>, <code>.git</code>. Sau đó cài đặt lại toàn bộ từ thư mục gốc:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="cd ..
+yarn install"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>cd .. <span class="tok-c"># Quay lại thư mục superapp-workspace</span>
+<span class="tok-f">yarn</span> install</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1.4 Connect Shared UI -->
+        <section class="card step-card" id="sec-1-4" data-toc data-title="1.4 Kết nối Shared UI" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.4 · Workspace Symlinks</span>
+            <span class="kind kind--concept"><span class="kind__text">Config</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Kết nối <code>@superapp/shared-ui</code> vào các Apps</h3>
+            <p class="step-card__body">Mở <code>package.json</code> của <code>host-app</code>, <code>mini-app-a</code>, <code>mini-app-b</code> và thêm vào <code>dependencies</code>, sau đó chạy lại <code>yarn install</code> ở thư mục gốc để cập nhật symlinks:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">json</span>
+              <button class="blk-code__copy" type="button" data-copy='"@superapp/shared-ui": "workspace:*"'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">"@superapp/shared-ui"</span>: <span class="tok-s">"workspace:*"</span></code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 2 -->
+        <div class="chapter-banner" id="sec-2-1" data-toc data-title="2.1 Cài Re.Pack & Scripts">
+          <h2><span class="chapter-banner__num">02.</span>Thay Thế Metro Bằng Re.Pack &amp; Module Federation</h2>
+          <span class="chapter-banner__sub">Cấu hình Rspack bundler &amp; remote/expose plugins</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.1 · Install Re.Pack &amp; Scripts</span>
+            <span class="kind kind--example"><span class="kind__text">CLI</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Cài <code>@callstack/repack</code> &amp; cập nhật <code>scripts</code></h3>
+            <p class="step-card__body">Lưu ý: Tên workspace là trường <code>"name"</code> bên trong <code>package.json</code> của app đó.</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="yarn workspace HostApp add -D @callstack/repack
+yarn workspace MiniAppA add -D @callstack/repack
+yarn workspace MiniAppB add -D @callstack/repack"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-f">yarn</span> workspace HostApp add -D @callstack/repack
+<span class="tok-f">yarn</span> workspace MiniAppA add -D @callstack/repack
+<span class="tok-f">yarn</span> workspace MiniAppB add -D @callstack/repack</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:12px">Sửa lệnh khởi động trong <code>package.json</code> của <strong>từng app</strong>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">package.json</span>
+              <button class="blk-code__copy" type="button" data-copy='"scripts": {
+  "start": "react-native webpack-start --config rspack.config.mjs"
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">"scripts"</span>: {
+  <span class="tok-k">"start"</span>: <span class="tok-s">"react-native webpack-start --config rspack.config.mjs"</span>
+  <span class="tok-c">// Thay vì "react-native start" (metro)</span>
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.2 react-native.config.js & rspack.config.mjs -->
+        <section class="card step-card" id="sec-2-2" data-toc data-title="2.2 react-native.config.js & rspack" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.2 · Bundler Config</span>
+            <span class="kind kind--concept"><span class="kind__text">Config</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Tạo <code>react-native.config.js</code> &amp; khởi tạo <code>rspack.config.mjs</code></h3>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">react-native.config.js</span>
+              <button class="blk-code__copy" type="button" data-copy="const webpackCommands = require('@callstack/repack/commands/rspack');
+
+module.exports = {
+  commands: webpackCommands,
+};"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">const</span> webpackCommands = <span class="tok-f">require</span>(<span class="tok-s">'@callstack/repack/commands/rspack'</span>);
+
+module.exports = {
+  commands: webpackCommands,
+};</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:12px">Khởi tạo config và cài <code>@module-federation/enhanced</code>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="cd apps/HostApp
+npx @callstack/repack-init
+
+yarn workspace host_app add @module-federation/enhanced
+yarn workspace mini_app_a add @module-federation/enhanced"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>cd apps/HostApp
+<span class="tok-f">npx</span> @callstack/repack-init
+
+<span class="tok-f">yarn</span> workspace host_app add @module-federation/enhanced
+<span class="tok-f">yarn</span> workspace mini_app_a add @module-federation/enhanced</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:12px">Cập nhật cấu hình <code>output</code> và <code>resolve</code> trong <code>rspack.config.mjs</code>:</p>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">rspack.config.mjs</span>
+              <button class="blk-code__copy" type="button" data-copy="output: {
+  uniqueName: 'host_app',
+},
+resolve: {
+  ...Repack.getResolveOptions(env.platform, {
+    enablePackageExports: true,
+    preferNativePlatform: true,
+  }),
+},"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>output: {
+  uniqueName: <span class="tok-s">'host_app'</span>,
+},
+resolve: {
+  ...Repack.<span class="tok-f">getResolveOptions</span>(env.platform, {
+    enablePackageExports: <span class="tok-k">true</span>,
+    preferNativePlatform: <span class="tok-k">true</span>,
+  }),
+},</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.3 ModuleFederationPluginV2 -->
+        <section class="card step-card" id="sec-2-3" data-toc data-title="2.3 ModuleFederationPluginV2" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.3 · Plugins Configuration</span>
+            <span class="kind kind--example"><span class="kind__text">Host / Mini</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Cấu hình <code>ModuleFederationPluginV2</code></h3>
+            <div class="tab-bar" data-tab-group="mf">
+              <button class="tab-btn is-active" type="button" data-tab="host">Host App</button>
+              <button class="tab-btn" type="button" data-tab="mini">Mini App</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="mf:host">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">apps/host-app/rspack.config.mjs</span>
+                <button class="blk-code__copy" type="button" data-copy="plugins: [
+  new Repack.RepackPlugin(),
+
+  new Repack.plugins.ModuleFederationPluginV2({
+    name: 'host_app',
+    dts: false,
+    remotes: {
+      mini_app_a: `mini_app_a@http://localhost:${MINI_APP_PORT}/${env.platform}/mf-manifest.json`,
+    },
+    shared: {
+      react: { singleton: true, eager: true },
+      'react-native': { singleton: true, eager: true },
+      'react-native-safe-area-context': { singleton: true, eager: true },
+    },
+  }),
+],"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>plugins: [
+  <span class="tok-k">new</span> Repack.<span class="tok-t">RepackPlugin</span>(),
+
+  <span class="tok-k">new</span> Repack.plugins.<span class="tok-t">ModuleFederationPluginV2</span>({
+    name: <span class="tok-s">'host_app'</span>,
+    dts: <span class="tok-k">false</span>,
+    remotes: {
+      mini_app_a: <span class="tok-s">`mini_app_a@http://localhost:${MINI_APP_PORT}/${env.platform}/mf-manifest.json`</span>,
+    },
+    shared: {
+      react: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+      <span class="tok-s">'react-native'</span>: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+      <span class="tok-s">'react-native-safe-area-context'</span>: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+    },
+  }),
+],</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="mf:mini">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">apps/mini-app-a/rspack.config.mjs</span>
+                <button class="blk-code__copy" type="button" data-copy="plugins: [
+  new Repack.RepackPlugin(),
+
+  new Repack.plugins.ModuleFederationPluginV2({
+    name: 'mini_app_a',
+    filename: 'mini_app_a.container.bundle',
+    dts: false,
+    exposes: {
+      './App': './App',
+    },
+    shared: {
+      react: { singleton: true, eager: true },
+      'react-native': { singleton: true, eager: true },
+      'react-native-safe-area-context': { singleton: true, eager: true },
+    },
+  }),
+],"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>plugins: [
+  <span class="tok-k">new</span> Repack.<span class="tok-t">RepackPlugin</span>(),
+
+  <span class="tok-k">new</span> Repack.plugins.<span class="tok-t">ModuleFederationPluginV2</span>({
+    name: <span class="tok-s">'mini_app_a'</span>,
+    filename: <span class="tok-s">'mini_app_a.container.bundle'</span>,
+    dts: <span class="tok-k">false</span>,
+    exposes: {
+      <span class="tok-s">'./App'</span>: <span class="tok-s">'./App'</span>,
+    },
+    shared: {
+      react: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+      <span class="tok-s">'react-native'</span>: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+      <span class="tok-s">'react-native-safe-area-context'</span>: { singleton: <span class="tok-k">true</span>, eager: <span class="tok-k">true</span> },
+    },
+  }),
+],</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CHAPTER 3 -->
+        <div class="chapter-banner" id="sec-3-1" data-toc data-title="3.1 iOS & Android Native">
+          <h2><span class="chapter-banner__num">03.</span>Xử Lý Native Code &amp; Chạy Ứng Dụng</h2>
+          <span class="chapter-banner__sub">Điều chỉnh đường dẫn hoisted <code>node_modules</code> cho Monorepo</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 3.1 · Native Monorepo Paths</span>
+            <span class="kind kind--concept"><span class="kind__text">iOS / Android</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Cập nhật đường dẫn React Native trong dự án Native</h3>
+            <div class="tab-bar" data-tab-group="native">
+              <button class="tab-btn is-active" type="button" data-tab="android">Android (3 Gradle files)</button>
+              <button class="tab-btn" type="button" data-tab="ios">iOS (Podfile)</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="native:android">
+              <p class="step-card__body"><strong>File 1:</strong> <code>android/settings.gradle</code> (xóa nội dung cũ và thay bằng):</p>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">android/settings.gradle</span>
+                <button class="blk-code__copy" type="button" data-copy="pluginManagement { includeBuild(&quot;../../../node_modules/@react-native/gradle-plugin&quot;) }
+plugins { id(&quot;com.facebook.react.settings&quot;) }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'host_app'
+include ':app'
+includeBuild('../../../node_modules/@react-native/gradle-plugin')"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>pluginManagement { includeBuild(<span class="tok-s">"../../../node_modules/@react-native/gradle-plugin"</span>) }
+plugins { id(<span class="tok-s">"com.facebook.react.settings"</span>) }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -&gt; ex.autolinkLibrariesFromCommand() }
+rootProject.name = <span class="tok-s">'host_app'</span>
+include <span class="tok-s">':app'</span>
+includeBuild(<span class="tok-s">'../../../node_modules/@react-native/gradle-plugin'</span>)</code></pre>
+              </div>
+              <p class="step-card__body" style="margin-top:12px"><strong>File 2:</strong> <code>android/gradle.properties</code> (thêm 2 dòng ở cuối file):</p>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">android/gradle.properties</span>
+                <button class="blk-code__copy" type="button" data-copy="REACT_NATIVE_DIR=../../../node_modules/react-native
+reactNativeDir=../../../node_modules/react-native"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>REACT_NATIVE_DIR=../../../node_modules/react-native
+reactNativeDir=../../../node_modules/react-native</code></pre>
+              </div>
+              <p class="step-card__body" style="margin-top:12px"><strong>File 3:</strong> <code>android/app/build.gradle</code> (bỏ comment và sửa khối <code>react { ... }</code>):</p>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">android/app/build.gradle</span>
+                <button class="blk-code__copy" type="button" data-copy='react {
+  root = file("../../")
+  reactNativeDir = file("../../../../node_modules/react-native")
+  codegenDir = file("../../../../node_modules/@react-native/codegen")
+  cliFile = file("../../../../node_modules/react-native/cli.js")
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>react {
+  root = <span class="tok-f">file</span>(<span class="tok-s">"../../"</span>)
+  reactNativeDir = <span class="tok-f">file</span>(<span class="tok-s">"../../../../node_modules/react-native"</span>)
+  codegenDir = <span class="tok-f">file</span>(<span class="tok-s">"../../../../node_modules/@react-native/codegen"</span>)
+  cliFile = <span class="tok-f">file</span>(<span class="tok-s">"../../../../node_modules/react-native/cli.js"</span>)
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="native:ios">
+              <p class="step-card__body">Trong file <code>Podfile</code> của cả 3 app, sửa lại đường dẫn tìm kiếm React Native rồi chạy <code>pod install</code>:</p>
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">Podfile</span>
+                <button class="blk-code__copy" type="button" data-copy="require_relative '../../../node_modules/react-native/scripts/react_native_pods'"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-c"># Ví dụ sửa đường dẫn require React Native</span>
+<span class="tok-f">require_relative</span> <span class="tok-s">'../../../node_modules/react-native/scripts/react_native_pods'</span></code></pre>
+              </div>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">cmd</span>
+                <button class="blk-code__copy" type="button" data-copy="cd apps/host-app/ios && pod install"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>cd apps/host-app/ios &amp;&amp; <span class="tok-f">pod</span> install</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card step-card" id="sec-3-2" data-toc data-title="3.2 Chạy & Triển khai OTA" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 3.2 · Run &amp; Deploy</span>
+            <span class="kind kind--example"><span class="kind__text">Run</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Chạy ứng dụng &amp; tổng quan Triển khai Production / OTA</h3>
+            <div class="blk blk-code-wrap">
+              <span class="blk-code__meta">cmd</span>
+              <button class="blk-code__copy" type="button" data-copy="yarn dev
+yarn workspace HostApp run android"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-f">yarn</span> dev
+<span class="tok-f">yarn</span> workspace HostApp run android</code></pre>
+            </div>
+            <div class="blk-callout is-insight" style="margin-top:14px">
+              <div><strong>Hai phần triển khai độc lập:</strong><br/>1. <strong>Mini Apps (Remotes):</strong> Đóng gói thành JS Bundles + Assets và deploy lên Cloud Storage / CDN (AWS S3, Cloudflare R2, Firebase Hosting, GitHub Pages...) để cập nhật OTA mà không chờ duyệt Store.<br/>2. <strong>Host App (Shell):</strong> Đóng gói thành <code>.apk</code> / <code>.ipa</code> phát hành lên Google Play / App Store.</div>
+            </div>
+            <p class="step-card__body" style="margin-top:10px">Xem quy trình CI/CD chi tiết cho GitHub Pages tại <a href="deploy-github-pages.html" style="color:var(--accent-strong);font-weight:600">Build &amp; Deploy Mini App lên GitHub Pages →</a></p>
+          </div>
+        </section>
+
+        <!-- CHAPTER 4: Knowledge -->
+        <div class="chapter-banner" id="sec-4-1" data-toc data-title="4.1 Chunk, URLResolver & ScriptManager">
+          <h2><span class="chapter-banner__num">04.</span>Kiến Thức Cốt Lõi (Re.Pack Runtime)</h2>
+          <span class="chapter-banner__sub">Hiểu bản chất Chunk, URLResolver &amp; Dynamic Loading</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 4.1 · Runtime Architecture (2.5D)</span>
+            <span class="kind kind--concept"><span class="kind__text">Diagram</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Luồng nạp Mini App tại Runtime</h3>
+            <div class="iso-stage">
+              <svg class="stage-svg" id="isoRuntimeSvg" viewBox="0 0 920 360" role="img" aria-label="Sơ đồ 2.5D luồng nạp Mini App qua ScriptManager, URLResolver và Hermes Engine">
+                <defs>
+                  <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" />
+                  </pattern>
+                  <radialGradient id="grid-fade" cx="50%" cy="52%" r="52%">
+                    <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                  </radialGradient>
+                  <mask id="grid-mask"><rect width="920" height="360" fill="url(#grid-fade)" /></mask>
+                  <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
+                </defs>
+                <g mask="url(#grid-mask)"><rect width="920" height="360" fill="url(#iso-grid)" /></g>
+                <g id="rtShadows" filter="url(#iso-blur)"></g>
+                <g id="rtEnclosures"></g>
+                <g id="rtCables"></g>
+                <g id="rtNodes"></g>
+                <g id="rtPackets"></g>
+              </svg>
+              <div class="iso-stage-caption">
+                <span>Khi mở màn hình Mini App (<code>React.lazy()</code> / <code>loadRemote()</code>), <code>ScriptManager</code> tra <code>URLResolver</code>, tải chunk từ Server/CDN và bơm vào <strong>Hermes Engine</strong>.</span>
+              </div>
+            </div>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <h4>1. Chunk</h4>
+                <p>Là một khối mã nguồn JS của mini app được tải về thiết bị.</p>
+                <ul>
+                  <li><strong>Metro:</strong> nén toàn bộ app thành 1 file <code>index.bundle</code> duy nhất.</li>
+                  <li><strong>Re.Pack:</strong> tách thành nhiều file nhỏ hơn — mỗi file là một <strong>Chunk</strong>.</li>
+                </ul>
+              </div>
+              <div class="concept-card">
+                <h4>2. URLResolver</h4>
+                <p>Là function đóng vai trò <strong>bản đồ / danh bạ</strong>: nhận vào <code>scriptId</code> và trả về URL tải chunk.</p>
+                <ul>
+                  <li><strong>DEV:</strong> <code>http://localhost:8082/mini_app_a.chunk.bundle</code></li>
+                  <li><strong>PROD:</strong> <code>https://my-domain.com/v1.0/mini_app_a.bundle</code></li>
+                </ul>
+              </div>
+              <div class="concept-card">
+                <h4>3. ScriptManager</h4>
+                <ul>
+                  <li><strong>Nhận yêu cầu:</strong> lắng nghe khi React cần render Mini App.</li>
+                  <li><strong>Tra cứu bản đồ:</strong> gọi <code>URLResolver</code> để lấy địa chỉ tải.</li>
+                  <li><strong>Hành động:</strong> tải Chunk, lưu cache và nạp vào <strong>Hermes Engine</strong>.</li>
+                </ul>
+              </div>
+              <div class="concept-card">
+                <h4>4. Khi nào <code>addResolver</code> chạy?</h4>
+                <p>Khi người dùng mở một màn hình / chức năng sử dụng Mini App thông qua <code>React.lazy()</code> hoặc <code>import</code>.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card step-card" id="sec-4-2" data-toc data-title="4.2 Ví dụ scriptId vs caller" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 4.2 · Visual Reference</span>
+            <span class="kind kind--concept"><span class="kind__text">Diagram</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Ví dụ <code>scriptId</code> vs <code>caller</code></h3>
+            <figure class="figure-box">
+              <img src="assets/script-id-vs-caller.png" alt="ScriptId vs Caller" loading="lazy" />
+              <figcaption>Minh họa mối quan hệ giữa <code>scriptId</code> và <code>caller</code> khi <code>ScriptManager</code> phân giải URL cho chunk.</figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <section class="card step-card" id="sec-4-3" data-toc data-title="4.3 Load Mini-App (Dynamic vs Static)" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 4.3 · Host Integration</span>
+            <span class="kind kind--example"><span class="kind__text">Best Practice</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Load Mini-App trong Main-App</h3>
+            <div class="tab-bar" data-tab-group="load">
+              <button class="tab-btn is-active" type="button" data-tab="dynamic">Dynamic import (Recommended)</button>
+              <button class="tab-btn" type="button" data-tab="static">Static import</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="load:dynamic">
+              <ul class="step-note-list">
+                <li>Không khai báo <code>remotes</code> trong <code>rspack.config.mjs</code>.</li>
+                <li>Không sử dụng <code>ScriptManager.shared.addResolver(...)</code> trong mini app.</li>
+                <li>Dùng <code>registerRemotes</code> và <code>loadRemote</code>:</li>
+              </ul>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">tsx</span>
+                <button class="blk-code__copy" type="button" data-copy="const FederatedMiniAppA = React.lazy(async () => {
+  const mini_app_a_port = 8082;
+  const mini_app_a_url = __DEV__
+    ? `http://localhost:${mini_app_a_port}/${Platform.OS}/mf-manifest.json`
+    : `https://your-cdn.example.com/mini_app_a/${Platform.OS}/mf-manifest.json`;
+
+  registerRemotes([
+    {
+      name: 'mini_app_a',
+      entry: mini_app_a_url,
+    },
+  ]);
+
+  return loadRemote('mini_app_a/App') as Promise<{ default: React.ComponentType<any> }>;
+});"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">const</span> FederatedMiniAppA = React.<span class="tok-f">lazy</span>(<span class="tok-k">async</span> () =&gt; {
+  <span class="tok-k">const</span> mini_app_a_port = <span class="tok-n">8082</span>;
+  <span class="tok-k">const</span> mini_app_a_url = __DEV__
+    ? <span class="tok-s">`http://localhost:${mini_app_a_port}/${Platform.OS}/mf-manifest.json`</span>
+    : <span class="tok-s">`https://your-cdn.example.com/mini_app_a/${Platform.OS}/mf-manifest.json`</span>;
+
+  <span class="tok-f">registerRemotes</span>([
+    { name: <span class="tok-s">'mini_app_a'</span>, entry: mini_app_a_url },
+  ]);
+
+  <span class="tok-k">return</span> <span class="tok-f">loadRemote</span>(<span class="tok-s">'mini_app_a/App'</span>) <span class="tok-k">as</span> <span class="tok-t">Promise</span>&lt;{ default: React.<span class="tok-t">ComponentType</span>&lt;<span class="tok-t">any</span>&gt; }&gt;;
+});</code></pre>
+              </div>
+              <div class="blk-callout is-warning" style="margin-top:12px">
+                <div><strong>CAUTION · Bỏ qua remote động ở resolver cấp cao:</strong> Trong <code>host-app/index.js</code>, thêm điều kiện bỏ qua <code>mini_app_a</code> để tránh xung đột tự phân giải URL.</div>
+              </div>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">host-app/index.js</span>
+                <button class="blk-code__copy" type="button" data-copy="ScriptManager.shared.addResolver(async (scriptId, caller) => {
+  // Bỏ qua việc tự phân giải cho các remote/mini app động
+  if (scriptId === 'mini_app_a' || caller === 'mini_app_a') {
+    return;
+  }
+
+  if (__DEV__) {
+    return {
+      url: Script.getDevServerURL(scriptId),
+      cache: false,
+    };
+  }
+});"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>ScriptManager.shared.<span class="tok-f">addResolver</span>(<span class="tok-k">async</span> (scriptId, caller) =&gt; {
+  <span class="tok-c">// Bỏ qua việc tự phân giải cho các remote/mini app động</span>
+  <span class="tok-k">if</span> (scriptId === <span class="tok-s">'mini_app_a'</span> || caller === <span class="tok-s">'mini_app_a'</span>) {
+    <span class="tok-k">return</span>;
+  }
+
+  <span class="tok-k">if</span> (__DEV__) {
+    <span class="tok-k">return</span> {
+      url: Script.<span class="tok-f">getDevServerURL</span>(scriptId),
+      cache: <span class="tok-k">false</span>,
+    };
+  }
+});</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="load:static">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">rspack.config.mjs</span>
+                <button class="blk-code__copy" type="button" data-copy="remotes: {
+  mini_app_a: `mini_app_a@http://localhost:${mini_app_a_port}/${env.platform}/mf-manifest.json`,
+  mini_app_b: `mini_app_b@http://localhost:${mini_app_b_port}/${env.platform}/mf-manifest.json`,
+},"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>remotes: {
+  mini_app_a: <span class="tok-s">`mini_app_a@http://localhost:${mini_app_a_port}/${env.platform}/mf-manifest.json`</span>,
+  mini_app_b: <span class="tok-s">`mini_app_b@http://localhost:${mini_app_b_port}/${env.platform}/mf-manifest.json`</span>,
+},</code></pre>
+              </div>
+              <div class="blk blk-code-wrap" style="margin-top:10px">
+                <span class="blk-code__meta">tsx</span>
+                <button class="blk-code__copy" type="button" data-copy="const FederatedMiniAppA = React.lazy(() => import('mini_app_a/App'));"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">const</span> FederatedMiniAppA = React.<span class="tok-f">lazy</span>(() =&gt; <span class="tok-k">import</span>(<span class="tok-s">'mini_app_a/App'</span>));</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <span>Nguồn: <code>docs/superapp/setup-monorepo-repack.md</code></span>
+          <span>Visualized with <strong>doc-to-visual-site</strong></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm nội dung">
+    <div class="search-dialog">
+      <div class="search-dialog__bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm mục, lệnh hoặc khái niệm (vd: turbo, Podfile, ScriptManager)..." />
+        <button class="icon-btn" type="button" id="searchClose" style="height:28px;font-size:12px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* 2.5D Isometric Runtime Diagram (no external CDN needed) */
+      const NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs = {}, parent = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (parent) parent.appendChild(n);
+        return n;
+      }
+      function isoSlab(cx, cy, rx, ry, h) {
+        return {
+          top: `${cx},${cy - ry - h} ${cx + rx},${cy - h} ${cx},${cy + ry - h} ${cx - rx},${cy - h}`,
+          left: `${cx - rx},${cy - h} ${cx},${cy + ry - h} ${cx},${cy + ry} ${cx - rx},${cy}`,
+          right: `${cx},${cy + ry - h} ${cx + rx},${cy - h} ${cx + rx},${cy} ${cx},${cy + ry}`
+        };
+      }
+      let rtAnimId = null;
+      function renderRuntimeIso() {
+        const sh = document.getElementById("rtShadows");
+        const enc = document.getElementById("rtEnclosures");
+        const cab = document.getElementById("rtCables");
+        const nod = document.getElementById("rtNodes");
+        const pkt = document.getElementById("rtPackets");
+        if (!nod) return;
+        const dark = document.documentElement.dataset.theme === "dark";
+        [sh, enc, cab, nod, pkt].forEach((g) => (g.innerHTML = ""));
+
+        const nodes = [
+          { cx: 108, cy: 195, rx: 68, ry: 34, h: 20, tag: "SHELL", title: "Host App", sub: "loadRemote()", colors: ["var(--iso-slab-top)","var(--iso-slab-left)","var(--iso-slab-right)"] },
+          { cx: 325, cy: 195, rx: 72, ry: 35, h: 22, tag: "ORCHESTRATOR", title: "ScriptManager", sub: "fetch & cache", colors: dark ? ["#2d3b52","#243044","#1b2536"] : ["#dde7f7","#c4d4ee","#aabee0"] },
+          { cx: 565, cy: 112, rx: 72, ry: 32, h: 20, tag: "MAP", title: "URLResolver", sub: "scriptId → URL", colors: dark ? ["#4a3c24","#3b2f1c","#2e2415"] : ["#f4e2c2","#e4cd9e","#cfb582"] },
+          { cx: 565, cy: 268, rx: 72, ry: 32, h: 20, tag: "REMOTE", title: "Server / CDN", sub: "*.chunk.bundle", colors: dark ? ["#2d3b52","#243044","#1b2536"] : ["#dde7f7","#c4d4ee","#aabee0"] },
+          { cx: 810, cy: 195, rx: 74, ry: 35, h: 26, tag: "EXECUTE", title: "Hermes Engine", sub: "Render Mini App", colors: ["var(--iso-accent-top)","var(--iso-accent-left)","var(--iso-accent-right)"], accent: true }
+        ];
+
+        const wires = [
+          { d: "M 176 175 L 253 175", label: "request", bg: "#f4cd85", fg: "#2a221d", w: 56 },
+          { d: "M 382 158 Q 438 118 493 96", label: "resolve", bg: "#e9946d", fg: "#2a221d", w: 56 },
+          { d: "M 390 198 Q 440 232 493 248", label: "download", bg: "#3f7f86", fg: "#fff", w: 66 },
+          { d: "M 637 248 Q 690 226 736 184", label: "inject JS", bg: "#4c8a48", fg: "#fff", w: 62 }
+        ];
+
+        const paths = wires.map((w) => {
+          const g = el("g", { class: "link link--wire" }, cab);
+          el("path", { d: w.d, class: "w1" }, g);
+          const m = el("path", { d: w.d, class: "w2" }, g);
+          el("path", { d: w.d, class: "w3" }, g);
+          return { ...w, path: m };
+        });
+
+        nodes.forEach((s) => {
+          el("ellipse", { cx: s.cx, cy: s.cy + s.ry * 0.5 + 8, rx: s.rx * 0.9, ry: s.ry * 0.7, fill: dark ? "#000" : "#7a4a2a", opacity: dark ? 0.42 : 0.14 }, sh);
+          const pts = isoSlab(s.cx, s.cy, s.rx, s.ry, s.h);
+          el("polygon", { points: pts.left, fill: s.colors[1], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)", "stroke-width": 0.6 }, nod);
+          el("polygon", { points: pts.right, fill: s.colors[2], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)", "stroke-width": 0.6 }, nod);
+          el("polygon", { points: pts.top, fill: s.colors[0], stroke: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.68)", "stroke-width": 0.8 }, nod);
+          const topY = s.cy - s.h - 2;
+          const tg = el("text", { x: s.cx, y: topY - 12, "text-anchor": "middle", fill: s.accent ? "rgba(255,255,255,0.88)" : "var(--ink-meta)", style: "font-family:var(--font-sans);font-size:9.5px;font-weight:700;letter-spacing:0.06em" }, nod);
+          tg.textContent = s.tag;
+          const tt = el("text", { x: s.cx, y: topY + 6, "text-anchor": "middle", fill: s.accent ? "#fff" : "var(--ink-strong)", style: "font-family:var(--font-sans);font-size:13.5px;font-weight:700" }, nod);
+          tt.textContent = s.title;
+          const sb = el("text", { x: s.cx, y: s.cy + s.ry + 18, "text-anchor": "middle", fill: "var(--ink-muted)", style: "font-family:var(--font-mono);font-size:10.5px;font-weight:600" }, nod);
+          sb.textContent = s.sub;
+        });
+
+        const pkts = paths.map((cp, idx) => {
+          const g = el("g", { class: "pkt" }, pkt);
+          el("rect", { x: -cp.w / 2, y: -10, width: cp.w, height: 20, rx: 10, fill: cp.bg, stroke: dark ? "#211e1c" : "#ffffff", "stroke-width": 1.6 }, g);
+          const lb = el("text", { x: 0, y: 0.5, fill: cp.fg }, g);
+          lb.textContent = cp.label;
+          return { g, path: cp.path, len: cp.path.getTotalLength(), offset: idx / paths.length };
+        });
+
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (rtAnimId) cancelAnimationFrame(rtAnimId);
+        const place = (p, t) => { const pt = p.path.getPointAtLength(t * p.len); p.g.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`); };
+        if (reduced) { pkts.forEach((p) => place(p, 0.5)); } else {
+          const start = performance.now();
+          const tick = (now) => {
+            const base = ((now - start) % 3600) / 3600;
+            pkts.forEach((p) => place(p, (base + p.offset) % 1));
+            rtAnimId = requestAnimationFrame(tick);
+          };
+          rtAnimId = requestAnimationFrame(tick);
+        }
+      }
+
+      /* Theme */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        localStorage.setItem("setup-repack-theme", theme);
+        iconSun.style.display = theme === "dark" ? "block" : "none";
+        iconMoon.style.display = theme === "dark" ? "none" : "block";
+        renderRuntimeIso();
+      }
+      applyTheme(localStorage.getItem("setup-repack-theme") || "light");
+      themeToggle.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+      /* Sidebar Drawer */
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+      function setDrawer(open) { sidebar.classList.toggle("is-open", open); backdrop.classList.toggle("is-open", open); menuToggle.setAttribute("aria-expanded", String(open)); }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll(".toc-item").forEach((a) => a.addEventListener("click", () => { if (window.innerWidth <= 899.98) setDrawer(false); }));
+
+      /* Scroll-Spy TOC */
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      function setActiveToc(id) {
+        let activeIdx = 0;
+        tocLinks.forEach((a, i) => { const m = a.getAttribute("href") === `#${id}`; a.classList.toggle("is-active", m); if (m) activeIdx = i; });
+        progressText.textContent = `${activeIdx + 1} / ${tocLinks.length}`;
+        progressFill.style.width = `${Math.round(((activeIdx + 1) / tocLinks.length) * 100)}%`;
+      }
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver((entries) => {
+          const v = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (v.length) setActiveToc(v[0].target.id);
+        }, { rootMargin: "-76px 0px -65% 0px", threshold: 0 });
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-1-1");
+
+      /* Quick Copy */
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const text = btn.dataset.copy ?? btn.closest(".blk-code-wrap")?.querySelector("code")?.textContent?.trim() ?? "";
+        try { await navigator.clipboard.writeText(text); } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied");
+        if (label) label.textContent = "Copied";
+        setTimeout(() => { btn.classList.remove("is-copied"); if (label) label.textContent = "Copy"; }, 1600);
+      });
+
+      /* Tab Switchers */
+      document.querySelectorAll("[data-tab-group]").forEach((bar) => {
+        const group = bar.dataset.tabGroup;
+        bar.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            bar.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            document.querySelectorAll(`[data-tab-pane^="${group}:"]`).forEach((p) => p.classList.toggle("is-active", p.dataset.tabPane === `${group}:${tab}`));
+          });
+        });
+      });
+
+      /* Search Modal (Ctrl + K) */
+      const searchModal = document.getElementById("searchModal");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchItems = [...document.querySelectorAll("[data-toc]")].map((el) => ({ id: el.id, title: el.dataset.title || el.textContent.trim().slice(0, 60), text: el.textContent.toLowerCase() }));
+      function renderSearch(q = "") {
+        const query = q.trim().toLowerCase();
+        const filtered = query ? searchItems.filter((it) => it.title.toLowerCase().includes(query) || it.text.includes(query)) : searchItems;
+        searchResults.innerHTML = filtered.length ? filtered.map((it) => `<a class="search-item" href="#${it.id}"><span>${it.title}</span></a>`).join("") : `<div style="padding:14px;color:var(--ink-muted);font-size:13px">Không tìm thấy mục phù hợp.</div>`;
+        searchResults.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => searchModal.classList.remove("is-open")));
+      }
+      function openSearch() { searchModal.classList.add("is-open"); renderSearch(searchInput.value); setTimeout(() => searchInput.focus(), 40); }
+      document.getElementById("searchTrigger").addEventListener("click", openSearch);
+      document.getElementById("searchClose").addEventListener("click", () => searchModal.classList.remove("is-open"));
+      searchModal.addEventListener("click", (e) => { if (e.target === searchModal) searchModal.classList.remove("is-open"); });
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+        if (e.key === "Escape") searchModal.classList.remove("is-open");
+      });
+    })();
+  </script>
+</body>
+</html>

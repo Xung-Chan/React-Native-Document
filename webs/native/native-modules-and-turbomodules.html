@@ -1,0 +1,2312 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Native Modules &amp; TurboModules Guide — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-wash: #fad4be;
+      --goal-done: #c97a55;
+
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+
+      --scroll-thumb: #e8d6ca;
+
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
+
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --header-h: 56px;
+      --sidebar-w: 276px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-wash: #4a2a1d;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       Header
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .brand__text { display: flex; flex-direction: column; min-width: 0; }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+    .icon-btn--square { width: 34px; padding: 0; }
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* ======================================================================
+       Shell & Sidebar TOC
+       ====================================================================== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter { margin-bottom: 10px; }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list { list-style: none; margin: 2px 0 4px; padding: 0; }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-item:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num { color: var(--accent-ink); }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* ======================================================================
+       Main Content Area
+       ====================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink-strong);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 11px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .chapter-banner__sub { font-size: 12.5px; color: var(--ink-meta); white-space: nowrap; }
+
+    /* Cards & Concept Paragraphs */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view { padding: 0 18px 18px; min-width: 0; }
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21.5px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 4px; }
+
+    .step-card__body code,
+    .blk-callout code,
+    .data-table code,
+    .issue-card code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout__label { font-weight: 700; color: var(--ink-strong); margin-right: 4px; }
+
+    /* Command / Code Block */
+    .blk-code-wrap {
+      position: relative;
+      margin: 14px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.55);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 12px 68px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code { padding: 38px 14px 13px 14px; }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.28);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* 2.5D Isometric Stage */
+    .iso-stage-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+    }
+    .iso-stage {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .iso-node.is-dim { opacity: 0.36; }
+    .iso-node:hover { opacity: 1; }
+
+    /* 3-Layer Beveled Cables (OS Visualized pattern) */
+    .link--wire .w1 {
+      fill: none;
+      stroke: #c8693c;
+      stroke-width: 7.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w2 {
+      fill: none;
+      stroke: #ee9a66;
+      stroke-width: 5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w3 {
+      fill: none;
+      stroke: #f7c19b;
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(0, -1.2px);
+    }
+    :root[data-theme="dark"] .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .link--wire .w3 { stroke: #f3b98f; }
+
+    .link--gate .ln-under {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.65;
+    }
+    .link--gate .ln {
+      fill: none;
+      stroke: var(--ink-meta);
+      stroke-width: 1.8px;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+      animation: dash-run 1.3s linear infinite;
+    }
+    @keyframes dash-run { to { stroke-dashoffset: -13px; } }
+
+    /* Traveling Data Packet Pills */
+    .pkt-pill {
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+    }
+    .pkt-text {
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pkt--push .pkt-pill { fill: #f4cd85; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--push .pkt-text { fill: #2a221d; }
+    .pkt--build .pkt-pill { fill: #e9946d; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--build .pkt-text { fill: #2a221d; }
+    .pkt--data .pkt-pill { fill: #3f7f86; }
+    .pkt--data .pkt-text { fill: #ffffff; }
+    .pkt--ok .pkt-pill { fill: #4c8a48; }
+    .pkt--ok .pkt-text { fill: #ffffff; }
+
+    /* Arrival Ping Ring */
+    .ping-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .iso-node.is-pinged .ping-ring {
+      animation: isoPing 0.65s ease-out;
+    }
+    @keyframes isoPing {
+      0% { opacity: 0; transform: scale(0.95); }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    .link-group { transition: opacity 0.22s ease; }
+    .link-group.is-dim { opacity: 0.28; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .link--gate .ln { animation: none; }
+      .iso-node.is-pinged .ping-ring { animation: none; }
+    }
+
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .iso-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .iso-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+    }
+    .iso-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .iso-btn__tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+      text-transform: uppercase;
+    }
+    .iso-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-btn__desc {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+    }
+    .iso-btn.is-active .iso-btn__desc { color: var(--ink-body); }
+    .iso-caption {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Mermaid Block */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 18px 16px 14px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid { display: flex; justify-content: center; min-width: 0; }
+    .blk-mermaid svg { max-width: 100%; height: auto; }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Step-by-Step Solver */
+    .solver {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .learn-card { padding: 14px 16px; }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: var(--callout-border);
+    }
+    .goal__badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+
+    .solver-pane { display: none; }
+    .solver-pane.is-active { display: block; }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-sunken);
+    }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stepper__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper__pill.is-done { color: var(--ink-body); border-color: var(--accent); }
+    .stepper__pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav { display: flex; gap: 8px; }
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-sunken); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+    }
+
+    /* Filter Chips & Troubleshooting Cards */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .issue-card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .issue-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .issue-card__title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .issue-card__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    .issue-card__tag {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .issue-card p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .issue-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+
+    /* Endpoint Copy List */
+    .url-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-sunken);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+    .url-row__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .url-row__label { font-weight: 650; color: var(--ink-strong); }
+    .url-row__link {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--accent-ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .url-row__link:hover { text-decoration: underline; }
+
+    /* Search Modal */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+    .search-dialog__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: var(--r-sm);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+    .search-result:hover { background: var(--surface-sunken); }
+    .search-result__path { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .search-result__title { font-size: 13.5px; font-weight: 650; color: var(--ink-strong); }
+    .search-result__snippet { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+    .search-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--ink-meta); }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: minmax(0, 1fr); }
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px 64px; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+    .data-table th, .data-table td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.5; }
+    .data-table th { background: var(--surface-sunken); color: var(--ink-strong); font-weight: 650; font-size: 12.5px; }
+    .table-wrap { overflow-x: auto; }
+    .tab-bar { display: inline-flex; gap: 6px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 4px; margin: 10px 0 12px; flex-wrap: wrap; }
+    .tab-btn { border: 0; background: transparent; color: var(--ink-muted); font-family: inherit; font-size: 12.5px; font-weight: 550; padding: 6px 12px; border-radius: 6px; cursor: pointer; transition: all 0.15s ease; }
+    .tab-btn.is-active { background: var(--surface); color: var(--accent-ink); box-shadow: 0 1px 2px rgba(0,0,0,0.06); font-weight: 650; }
+    .tab-pane { display: none; }
+    .tab-pane.is-active { display: block; }
+    .flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .flow-step { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-md); padding: 14px 16px; box-shadow: var(--card-shadow); min-width: 0; }
+    .flow-step__badge { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: var(--r-pill); background: var(--accent-wash); color: var(--accent-ink); font-size: 11px; font-weight: 700; margin-bottom: 6px; }
+    .flow-step h4 { margin: 0 0 5px; font-size: 14px; color: var(--ink-strong); line-height: 1.35; }
+    .flow-step p { margin: 0; font-size: 13px; color: var(--ink-body); line-height: 1.55; }
+    .seq-strip { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-top: 12px; }
+    .seq-node { flex: 1 1 140px; background: var(--surface-sunken); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 10px 12px; font-size: 12.5px; color: var(--ink-body); }
+    .seq-node strong { display: block; font-size: 12.5px; color: var(--ink-strong); margin-bottom: 3px; }
+    .seq-arrow { display: flex; align-items: center; color: var(--accent); font-weight: 700; font-size: 16px; }
+    .layer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .layer-card { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-md); padding: 14px 16px; }
+    .layer-card h4 { margin: 0 0 5px; font-size: 14px; color: var(--ink-strong); }
+    .layer-card p { margin: 0; font-size: 13px; color: var(--ink-body); line-height: 1.55; }
+    .faq-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .faq-card { background: var(--surface); border: 1px solid var(--card-line); border-radius: var(--r-md); padding: 14px 16px; }
+    .faq-card h4 { margin: 0 0 6px; font-size: 14px; color: var(--ink-strong); line-height: 1.4; }
+    .faq-card p { margin: 0; font-size: 13px; color: var(--ink-body); line-height: 1.55; }
+    /* 2.5D Isometric Stage */
+    .iso-stage { position: relative; margin: 14px 0 0; border-radius: var(--r-md); border: 1px solid var(--card-line); background: var(--bg); overflow: hidden; }
+    .iso-stage .stage-svg { display: block; width: 100%; height: auto; }
+    .iso-stage-caption { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 14px; border-top: 1px solid var(--line-soft); background: var(--surface); font-size: 12px; color: var(--ink-meta); }
+    .stage-svg .link--wire .w1 { stroke: #316936; stroke-width: 7px; stroke-linecap: round; fill: none; }
+    .stage-svg .link--wire .w2 { stroke: #5a9e5f; stroke-width: 4.5px; stroke-linecap: round; fill: none; }
+    .stage-svg .link--wire .w3 { stroke: #a8dca9; stroke-width: 1.3px; stroke-linecap: round; fill: none; transform: translate(0, -1.2px); }
+    .stage-svg .link--bridge .ln { stroke: #a13522; stroke-width: 2.2px; stroke-dasharray: 6 5; fill: none; animation: br-dash 5s linear infinite; }
+    :root[data-theme="dark"] .stage-svg .link--bridge .ln { stroke: #f4a498; }
+    @keyframes br-dash { to { stroke-dashoffset: -11px; } }
+    @media (prefers-reduced-motion: reduce) { .stage-svg .link--bridge .ln { animation: none; } }
+    .stage-svg .pkt text { font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; text-anchor: middle; dominant-baseline: central; }
+    .sidebar-rel { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+    .sidebar-rel__label { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-meta); padding: 0 10px 6px; }
+    @media (max-width: 820px) { .layer-grid, .faq-grid { grid-template-columns: 1fr; } .seq-arrow { display: none; } }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">Native Modules &amp; TurboModules</span>
+          <span class="brand__sub">New Arch (JSI / Codegen) · Visual Guide</span>
+        </div>
+      </a>
+    </div>
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head"><span class="toc-num">1.</span><span class="toc-label">Tổng quan Kiến trúc</span><svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item is-active" href="#sec-arch"><span class="toc-num">1.1</span><span>Bridge vs JSI (2.5D)</span></a></li>
+              <li><a class="toc-item" href="#sec-compile"><span class="toc-num">1.2</span><span>Compile Flow (5 bước)</span></a></li>
+              <li><a class="toc-item" href="#sec-runtime"><span class="toc-num">1.3</span><span>Runtime Flow (4 bước)</span></a></li>
+              <li><a class="toc-item" href="#sec-module-arch"><span class="toc-num">1.4</span><span>Clean Architecture &amp; Flows</span></a></li>
+            </ul>
+          </details>
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head"><span class="toc-num">2.</span><span class="toc-label">Xây dựng &amp; Tích hợp</span><svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-turbo"><span class="toc-num">2.1</span><span>TurboModule (7 bước)</span></a></li>
+              <li><a class="toc-item" href="#sec-legacy"><span class="toc-num">2.2</span><span>Legacy Module (Bridge)</span></a></li>
+              <li><a class="toc-item" href="#sec-aar"><span class="toc-num">2.3</span><span>Tích hợp SDK .aar / .jar</span></a></li>
+              <li><a class="toc-item" href="#sec-superapp"><span class="toc-num">2.4</span><span>Native Package SuperApp</span></a></li>
+            </ul>
+          </details>
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head"><span class="toc-num">3.</span><span class="toc-label">Best Practices &amp; So sánh</span><svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-qa"><span class="toc-num">3.1</span><span>Q&amp;A, Naming &amp; Type Map</span></a></li>
+              <li><a class="toc-item" href="#sec-safety"><span class="toc-num">3.2</span><span>100% Type-Safety (Kotlin DTO)</span></a></li>
+              <li><a class="toc-item" href="#sec-compare"><span class="toc-num">3.3</span><span>Legacy vs TurboModule</span></a></li>
+            </ul>
+          </details>
+        </nav>
+        <div class="sidebar-rel">
+          <div class="sidebar-rel__label">Liên quan</div>
+          <a class="toc-item" href="../tooling/troubleshooting.html"><span>Troubleshooting (Codegen, .aar) →</span></a>
+        </div>
+      </div>
+      <div class="sidebar__foot">
+        <div class="progress-meta"><span>Tiến độ đọc</span><span id="progressText">1 / 11</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn: docs/native/native-modules-and-turbomodules.md · ~18 phút đọc</div>
+          <h1>React Native — Native Modules &amp; TurboModules Guide</h1>
+          <p>Cẩm nang đầy đủ từ <strong>Compile / Runtime Flow</strong>, xây dựng <strong>Turbo Native Module (JSI &amp; Codegen)</strong>, <strong>Legacy Bridge Module</strong>, tích hợp <strong>Native SDK <code>.aar/.jar</code></strong>, tạo Native Package trong <strong>SuperApp</strong> đến best practice <strong>100% Type-Safety</strong>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>2.5D</strong> Bridge vs JSI</span>
+            <span class="stat-pill"><strong>7 Bước</strong> TurboModule</span>
+            <span class="stat-pill"><strong>DTO</strong> Kotlin Type-Safety</span>
+          </div>
+        </section>
+
+        <!-- 1.1 Architecture 2.5D -->
+        <div class="chapter-banner" id="sec-arch" data-toc data-title="1.1 Bridge vs JSI (2.5D)">
+          <h2><span class="chapter-banner__num">01.</span>Tổng quan Kiến trúc (Legacy vs New Architecture)</h2>
+          <span class="chapter-banner__sub">JSON Async Bridge đối chiếu Direct C++ JSI Binding</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section I · Bridge vs TurboModules (2.5D)</span>
+            <span class="kind kind--concept"><span class="kind__text">Diagram</span></span>
+          </header>
+          <div class="step-card__view">
+            <div class="iso-stage">
+              <svg class="stage-svg" id="isoBridgeSvg" viewBox="0 0 880 340" role="img" aria-label="Sơ đồ 2.5D so sánh Legacy Bridge và TurboModule JSI">
+                <defs>
+                  <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse"><path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" /></pattern>
+                  <radialGradient id="grid-fade" cx="50%" cy="50%" r="52%"><stop offset="0%" stop-color="#fff" stop-opacity="1" /><stop offset="100%" stop-color="#fff" stop-opacity="0" /></radialGradient>
+                  <mask id="grid-mask"><rect width="880" height="340" fill="url(#grid-fade)" /></mask>
+                  <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
+                </defs>
+                <g mask="url(#grid-mask)"><rect width="880" height="340" fill="url(#iso-grid)" /></g>
+                <g id="brShadows" filter="url(#iso-blur)"></g>
+                <g id="brEnclosures"></g>
+                <g id="brCables"></g>
+                <g id="brNodes"></g>
+                <g id="brPackets"></g>
+              </svg>
+              <div class="iso-stage-caption">
+                <span><strong>Hàng trên (Legacy):</strong> JSON Async Serialization qua Bridge Queue — chậm hơn, không type-safe.</span>
+                <span><strong>Hàng dưới (New Arch):</strong> <strong>JSI</strong> gọi thẳng C++ / Kotlin với kiểu dữ liệu tĩnh từ Codegen.</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 1.2 Compile Flow -->
+        <div class="chapter-banner" id="sec-compile" data-toc data-title="1.2 Compile Flow (5 bước)">
+          <h2><span class="chapter-banner__num">1.2</span>Compile Flow (Từ TypeScript → APK)</h2>
+          <span class="chapter-banner__sub">5 bước tự động khi build</span>
+        </div>
+
+        <div class="flow-steps">
+          <div class="flow-step"><span class="flow-step__badge">Bước 1 · Codegen</span><h4><code>:generateCodegenArtifactsFromSchema</code></h4><p>Đọc <code>NativeEkycCore.ts</code> → sinh <code>NativeEkycCoreSpec.java</code>, <code>EkycCoreSpec-generated.cpp</code> (JNI <code>methodMap_</code>), <code>TurboEkycCore.h/.cpp</code>.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 2 · Kotlin</span><h4><code>kotlinc</code> biên dịch</h4><p>Kiểm tra <code>EkycCoreModule.kt</code> implement đủ hàm từ <code>NativeEkycCoreSpec</code> → <code>.class</code> → <code>.dex</code>.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 3 · NDK/C++</span><h4>CMake / <code>clang++</code></h4><p>Biên dịch Glue Code tạo con trỏ <code>jmethodID</code> (JNI) → đóng gói vào file <code>.so</code> trong APK.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 4 · Autolink</span><h4>Tạo <code>PackageList.java</code></h4><p>Gradle Plugin tự thêm <code>new EkycCorePackage()</code> — không cần viết tay trong <code>MainApplication.kt</code>.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 5 · Metro</span><h4>Đóng gói JS Bundle</h4><p><code>NativeEkycCore.ts</code> được đóng gói vào <code>index.android.bundle</code> / Hermes <code>.hbc</code>.</p></div>
+        </div>
+
+        <!-- 1.3 Runtime Flow -->
+        <div class="chapter-banner" id="sec-runtime" data-toc data-title="1.3 Runtime Flow (4 bước)">
+          <h2><span class="chapter-banner__num">1.3</span>Runtime Flow (Lazy Loading)</h2>
+          <span class="chapter-banner__sub">Điều gì xảy ra khi JS gọi <code>getEnforcing('EkycCore')</code>?</span>
+        </div>
+
+        <div class="flow-steps">
+          <div class="flow-step"><span class="flow-step__badge">Bước 1 · Bootstrap</span><h4>App Startup</h4><p><code>MainApplication.kt</code> gọi <code>PackageList(this).packages</code> và đăng ký vào <strong><code>TurboModuleManager</code></strong>.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 2 · JSI Call</span><h4><code>__turboModuleProxy</code></h4><p>C++ kiểm tra cache. Nếu chưa tạo → dùng <strong>JNI</strong> gọi <code>getJavaModule("EkycCore")</code>.</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 3 · Lookup</span><h4>Tìm trong Package</h4><p><code>EkycCorePackage.getModule("EkycCore", ctx)</code> khởi tạo <strong><code>new EkycCoreModule(ctx)</code></strong> (Lazy Loading).</p></div>
+          <div class="flow-step"><span class="flow-step__badge">Bước 4 · Wrap</span><h4>JSI HostObject</h4><p>C++ bọc Java object thành <strong>JSI HostObject</strong> và trả thẳng về TypeScript.</p></div>
+        </div>
+
+        <div class="blk-callout is-insight" style="margin-top:12px">
+          <div><strong>2 điểm cốt lõi:</strong> (1) <strong>Lazy Loading</strong> — module chỉ được <code>new</code> đúng lần đầu gọi <code>getEnforcing()</code>. (2) <code>PackageList</code> là kho đăng ký tĩnh lúc build/startup, còn <code>TurboModuleManager</code> (C++/Java) là bộ điều phối tìm và nạp lúc runtime.</div>
+        </div>
+
+        <!-- 1.4 Clean Architecture inside a Module -->
+        <div class="chapter-banner" id="sec-module-arch" data-toc data-title="1.4 Clean Architecture & Flows">
+          <h2><span class="chapter-banner__num">1.4</span>Kiến trúc phân lớp trong một Module</h2>
+          <span class="chapter-banner__sub">Spec Layer · Core Layer · Data Layer</span>
+        </div>
+
+        <div class="layer-grid">
+          <div class="layer-card"><h4>Lớp Cầu nối (<code>module.kt</code>)</h4><p>Tiếp nhận request từ JS/TS, validate kiểu dữ liệu / null-safety đầu vào rồi chuyển tiếp sang Core Manager.</p></div>
+          <div class="layer-card"><h4>Lớp Core (<code>manager.kt</code>)</h4><p>Pure Kotlin độc lập khỏi RN runtime (không thao tác trực tiếp <code>ReadableMap</code>/<code>Promise</code>). Chứa nghiệp vụ &amp; gọi SDK bên thứ 3.</p></div>
+          <div class="layer-card"><h4>Lớp Dữ liệu (Data / DTO)</h4><p>Ánh xạ 2 chiều giữa <code>ReadableMap</code>/<code>ReadableArray</code> ↔ Kotlin Data Class / POJO.</p></div>
+        </div>
+
+        <section class="card step-card" style="margin-top:14px">
+          <div class="step-card__view" style="padding-top:14px">
+            <h3 class="step-card__title" style="margin-top:0">Hai luồng hoạt động chuẩn (Best Practice Flows)</h3>
+            <div class="tab-bar" data-tab-group="modflow">
+              <button class="tab-btn is-active" type="button" data-tab="stream">A. Tác vụ nặng / Streaming (Event Emitter)</button>
+              <button class="tab-btn" type="button" data-tab="sync">B. Tác vụ nhẹ / Tức thì (Promise)</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="modflow:stream">
+              <p class="step-card__body">Áp dụng cho camera stream, quét tài liệu, xử lý AI (eKYC):</p>
+              <div class="seq-strip">
+                <div class="seq-node"><strong>1. UI (TS)</strong>Export component linh hoạt &amp; gọi Spec.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>2. <code>module.kt</code></strong>Validate input đầu vào.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>3. <code>manager.kt</code></strong>Xử lý nặng / SDK / Camera.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>4. Emit Event</strong>Phát qua <code>RCTDeviceEventEmitter</code>.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>5. Listener</strong>UI nghe event &amp; cập nhật State.</div>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="modflow:sync">
+              <p class="step-card__body">Áp dụng cho lấy cấu hình, kiểm tra phần cứng, đọc đường dẫn lưu trữ:</p>
+              <div class="seq-strip">
+                <div class="seq-node"><strong>1. UI (TS)</strong>Gọi hàm qua Spec.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>2. <code>module.kt</code></strong>Chuyển tiếp xuống Core.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>3. <code>manager.kt</code></strong>Xử lý &amp; return kết quả.</div>
+                <div class="seq-arrow">→</div>
+                <div class="seq-node"><strong>4. Promise</strong>Resolve / Reject trả về UI.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.1 TurboModule 7-step Solver -->
+        <div class="chapter-banner" id="sec-turbo" data-toc data-title="2.1 TurboModule (7 bước)">
+          <h2><span class="chapter-banner__num">02.</span>Cách 1: Turbo Native Module (Recommended)</h2>
+          <span class="chapter-banner__sub">New Architecture — JSI &amp; Codegen (7 bước)</span>
+        </div>
+
+        <div class="solver">
+          <div class="solver-goals">
+            <span class="solver-goals__title">Steps</span>
+            <div class="goals-list">
+              <div class="goal is-active is-done"><span class="goal__badge">✓</span><span>Spec TS</span></div>
+              <div class="goal"><span class="goal__badge">2</span><span>package.json</span></div>
+              <div class="goal"><span class="goal__badge">3</span><span>Codegen</span></div>
+              <div class="goal"><span class="goal__badge">4</span><span>Module KT</span></div>
+              <div class="goal"><span class="goal__badge">5</span><span>Package</span></div>
+              <div class="goal"><span class="goal__badge">6</span><span>MainApp</span></div>
+              <div class="goal"><span class="goal__badge">7</span><span>Use TS</span></div>
+            </div>
+            <span class="solver-goals__count" data-solver-count>1/7</span>
+          </div>
+
+          <section class="card step-card" style="margin-bottom:0">
+            <header class="step-card__head">
+              <span class="step-card__count" data-solver-step-text>Step 1 of 7 · TurboModule Setup</span>
+              <span class="kind kind--example"><span class="kind__text">Recommended</span></span>
+            </header>
+
+            <div class="step-card__view solver-pane is-active" data-short="Spec TS">
+              <h3 class="step-card__title">1. Định nghĩa Spec trong TypeScript (Contract Layer)</h3>
+              <p class="step-card__body">Quy tắc bắt buộc: <code>Native&lt;ModuleName&gt;.ts</code>.</p>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">specs/NativeEkycRegister.ts</span>
+                <button class="blk-code__copy" type="button" data-copy="import type { TurboModule } from 'react-native';
+import { TurboModuleRegistry } from 'react-native';
+
+export interface Spec extends TurboModule {
+  startEkyc(): Promise<string>;
+  getResult(): Promise<string>;
+}
+
+export default TurboModuleRegistry.getEnforcing<Spec>('EkycRegister');"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">import type</span> { TurboModule } <span class="tok-k">from</span> <span class="tok-s">'react-native'</span>;
+<span class="tok-k">import</span> { TurboModuleRegistry } <span class="tok-k">from</span> <span class="tok-s">'react-native'</span>;
+
+<span class="tok-k">export interface</span> <span class="tok-t">Spec</span> <span class="tok-k">extends</span> <span class="tok-t">TurboModule</span> {
+  <span class="tok-f">startEkyc</span>(): <span class="tok-t">Promise</span>&lt;<span class="tok-t">string</span>&gt;;
+  <span class="tok-f">getResult</span>(): <span class="tok-t">Promise</span>&lt;<span class="tok-t">string</span>&gt;;
+}
+
+<span class="tok-k">export default</span> TurboModuleRegistry.<span class="tok-f">getEnforcing</span>&lt;<span class="tok-t">Spec</span>&gt;(<span class="tok-s">'EkycRegister'</span>);</code></pre>
+              </div>
+              <div class="blk-callout is-tip" style="margin-top:10px">
+                <div><code>getEnforcing&lt;Spec&gt;('ModuleName')</code> sẽ ném lỗi ngay khi runtime nếu module native chưa cài đặt đúng, giúp debug dễ hơn <code>NativeModules</code>.</div>
+              </div>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="package.json">
+              <h3 class="step-card__title">2. Cấu hình Codegen trong <code>package.json</code></h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">package.json</span>
+                <button class="blk-code__copy" type="button" data-copy='{
+  "name": "your-app",
+  "version": "1.0.0",
+  "codegenConfig": {
+    "name": "EkycRegisterSpec",
+    "type": "modules",
+    "jsSrcsDir": "specs"
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>{
+  <span class="tok-k">"name"</span>: <span class="tok-s">"your-app"</span>,
+  <span class="tok-k">"version"</span>: <span class="tok-s">"1.0.0"</span>,
+  <span class="tok-k">"codegenConfig"</span>: {
+    <span class="tok-k">"name"</span>: <span class="tok-s">"EkycRegisterSpec"</span>,
+    <span class="tok-k">"type"</span>: <span class="tok-s">"modules"</span>,
+    <span class="tok-k">"jsSrcsDir"</span>: <span class="tok-s">"specs"</span>
+  }
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="Codegen">
+              <h3 class="step-card__title">3. Chạy lệnh sinh Codegen Schema</h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">bash</span>
+                <button class="blk-code__copy" type="button" data-copy="cd android
+./gradlew generateCodegenArtifactsFromSchema"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>cd android
+./gradlew generateCodegenArtifactsFromSchema</code></pre>
+              </div>
+              <p class="step-card__body" style="margin-top:10px">Output được sinh tự động trong <code>android/app/build/generated/source/codegen/</code>.</p>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="Module KT">
+              <h3 class="step-card__title">4. Viết Native Module Class (Kotlin)</h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">EkycRegisterModule.kt</span>
+                <button class="blk-code__copy" type="button" data-copy='package com.yourapp
+
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.yourapp.codegen.NativeEkycRegisterSpec
+
+class EkycRegisterModule(reactContext: ReactApplicationContext) : NativeEkycRegisterSpec(reactContext) {
+    override fun getName(): String = NAME
+
+    override fun startEkyc(promise: Promise) {
+        try {
+            promise.resolve("EKYC_STARTED_SUCCESS")
+        } catch (e: Exception) {
+            promise.reject("EKYC_ERROR", e.message, e)
+        }
+    }
+
+    override fun getResult(promise: Promise) {
+        promise.resolve("{\"status\": \"VERIFIED\", \"score\": 0.98}")
+    }
+
+    companion object {
+        const val NAME = "EkycRegister"
+    }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">class</span> <span class="tok-t">EkycRegisterModule</span>(reactContext: <span class="tok-t">ReactApplicationContext</span>) : <span class="tok-t">NativeEkycRegisterSpec</span>(reactContext) {
+  <span class="tok-k">override fun</span> <span class="tok-f">getName</span>(): <span class="tok-t">String</span> = NAME
+
+  <span class="tok-k">override fun</span> <span class="tok-f">startEkyc</span>(promise: <span class="tok-t">Promise</span>) {
+    <span class="tok-k">try</span> {
+      promise.<span class="tok-f">resolve</span>(<span class="tok-s">"EKYC_STARTED_SUCCESS"</span>)
+    } <span class="tok-k">catch</span> (e: <span class="tok-t">Exception</span>) {
+      promise.<span class="tok-f">reject</span>(<span class="tok-s">"EKYC_ERROR"</span>, e.message, e)
+    }
+  }
+
+  <span class="tok-k">override fun</span> <span class="tok-f">getResult</span>(promise: <span class="tok-t">Promise</span>) {
+    promise.<span class="tok-f">resolve</span>(<span class="tok-s">"{\"status\": \"VERIFIED\", \"score\": 0.98}"</span>)
+  }
+
+  <span class="tok-k">companion object</span> { <span class="tok-k">const val</span> NAME = <span class="tok-s">"EkycRegister"</span> }
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="Package">
+              <h3 class="step-card__title">5. Tạo Turbo Package (<code>BaseReactPackage</code>)</h3>
+              <p class="step-card__body">Dùng <code>BaseReactPackage</code> với <code>needsEagerInit = false</code> và <code>isTurboModule = true</code> để bật <strong>Lazy Loading</strong>.</p>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">EkycRegisterPackage.kt</span>
+                <button class="blk-code__copy" type="button" data-copy="class EkycRegisterPackage : BaseReactPackage() {
+    override fun getModule(name: String, reactContext: ReactApplicationContext): NativeModule? {
+        return if (name == EkycRegisterModule.NAME) EkycRegisterModule(reactContext) else null
+    }
+
+    override fun getReactModuleInfoProvider() = ReactModuleInfoProvider {
+        mapOf(
+            EkycRegisterModule.NAME to ReactModuleInfo(
+                name = EkycRegisterModule.NAME,
+                className = EkycRegisterModule::class.java.name,
+                canOverrideExistingModule = false,
+                needsEagerInit = false,
+                isCxxModule = false,
+                isTurboModule = true
+            )
+        )
+    }
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">class</span> <span class="tok-t">EkycRegisterPackage</span> : <span class="tok-t">BaseReactPackage</span>() {
+  <span class="tok-k">override fun</span> <span class="tok-f">getModule</span>(name: <span class="tok-t">String</span>, reactContext: <span class="tok-t">ReactApplicationContext</span>): <span class="tok-t">NativeModule</span>? =
+    <span class="tok-k">if</span> (name == EkycRegisterModule.NAME) <span class="tok-t">EkycRegisterModule</span>(reactContext) <span class="tok-k">else null</span>
+
+  <span class="tok-k">override fun</span> <span class="tok-f">getReactModuleInfoProvider</span>() = <span class="tok-f">ReactModuleInfoProvider</span> {
+    <span class="tok-f">mapOf</span>(
+      EkycRegisterModule.NAME <span class="tok-k">to</span> <span class="tok-t">ReactModuleInfo</span>(
+        name = EkycRegisterModule.NAME,
+        className = EkycRegisterModule::<span class="tok-k">class</span>.java.name,
+        canOverrideExistingModule = <span class="tok-k">false</span>,
+        needsEagerInit = <span class="tok-k">false</span>,
+        isCxxModule = <span class="tok-k">false</span>,
+        isTurboModule = <span class="tok-k">true</span>
+      )
+    )
+  }
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="MainApp">
+              <h3 class="step-card__title">6. Đăng ký Turbo Package vào <code>MainApplication.kt</code></h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">MainApplication.kt</span>
+                <button class="blk-code__copy" type="button" data-copy="override val reactHost: ReactHost by lazy {
+    getDefaultReactHost(
+        context = applicationContext,
+        packageList = PackageList(this).packages.apply {
+            add(EkycRegisterPackage())
+        },
+    )
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">override val</span> reactHost: <span class="tok-t">ReactHost</span> <span class="tok-k">by lazy</span> {
+  <span class="tok-f">getDefaultReactHost</span>(
+    context = applicationContext,
+    packageList = <span class="tok-t">PackageList</span>(<span class="tok-k">this</span>).packages.<span class="tok-f">apply</span> {
+      <span class="tok-f">add</span>(<span class="tok-t">EkycRegisterPackage</span>())
+    },
+  )
+}</code></pre>
+              </div>
+            </div>
+
+            <div class="step-card__view solver-pane" data-short="Use TS">
+              <h3 class="step-card__title">7. Sử dụng TurboModule trong TypeScript</h3>
+              <div class="blk blk-code-wrap" style="margin-top:8px">
+                <span class="blk-code__meta">src/features/ekyc/useEkyc.ts</span>
+                <button class="blk-code__copy" type="button" data-copy="import EkycRegisterModule from '../../specs/NativeEkycRegister';
+
+export const startEkycFlow = async () => {
+  const status = await EkycRegisterModule.startEkyc();
+  const result = await EkycRegisterModule.getResult();
+  return JSON.parse(result);
+};"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">import</span> EkycRegisterModule <span class="tok-k">from</span> <span class="tok-s">'../../specs/NativeEkycRegister'</span>;
+
+<span class="tok-k">export const</span> <span class="tok-f">startEkycFlow</span> = <span class="tok-k">async</span> () =&gt; {
+  <span class="tok-k">const</span> status = <span class="tok-k">await</span> EkycRegisterModule.<span class="tok-f">startEkyc</span>();
+  console.<span class="tok-f">log</span>(<span class="tok-s">'eKYC Status:'</span>, status);
+  <span class="tok-k">const</span> result = <span class="tok-k">await</span> EkycRegisterModule.<span class="tok-f">getResult</span>();
+  <span class="tok-k">return</span> JSON.<span class="tok-f">parse</span>(result);
+};</code></pre>
+              </div>
+            </div>
+
+            <footer class="solver-bar">
+              <div class="stepper" data-stepper></div>
+              <div class="solver-nav">
+                <button class="btn" type="button" data-prev>Previous</button>
+                <button class="btn btn--primary" type="button" data-next>Next</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+
+        <!-- 2.2 Legacy Module -->
+        <div class="chapter-banner" id="sec-legacy" data-toc data-title="2.2 Legacy Module (Bridge)">
+          <h2><span class="chapter-banner__num">2.2</span>Cách 2: Legacy Native Module (Bridge)</h2>
+          <span class="chapter-banner__sub">Cho dự án cũ không dùng Codegen</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:14px">
+            <div class="tab-bar" data-tab-group="legacy">
+              <button class="tab-btn is-active" type="button" data-tab="mod">1. CalendarModule.kt</button>
+              <button class="tab-btn" type="button" data-tab="pkg">2. MyAppPackage.kt</button>
+              <button class="tab-btn" type="button" data-tab="main">3. MainApplication.kt</button>
+              <button class="tab-btn" type="button" data-tab="ts">4. Gọi trong TS/TSX</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="legacy:mod">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">CalendarModule.kt</span>
+                <button class="blk-code__copy" type="button" data-copy='class CalendarModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
+    override fun getName(): String = "CalendarModule"
+
+    @ReactMethod
+    fun createCalendarEvent(name: String, location: String) {
+        Log.d("CalendarModule", "Create event called with name: $name and location: $location")
+    }
+
+    @ReactMethod
+    fun getDeviceModel(promise: Promise) {
+        try {
+            promise.resolve(android.os.Build.MODEL)
+        } catch (e: Exception) {
+            promise.reject("ERR_DEVICE", e.message, e)
+        }
+    }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">class</span> <span class="tok-t">CalendarModule</span>(ctx: <span class="tok-t">ReactApplicationContext</span>) : <span class="tok-t">ReactContextBaseJavaModule</span>(ctx) {
+  <span class="tok-k">override fun</span> <span class="tok-f">getName</span>(): <span class="tok-t">String</span> = <span class="tok-s">"CalendarModule"</span>
+
+  <span class="tok-k">@ReactMethod</span>
+  <span class="tok-k">fun</span> <span class="tok-f">createCalendarEvent</span>(name: <span class="tok-t">String</span>, location: <span class="tok-t">String</span>) {
+    Log.<span class="tok-f">d</span>(<span class="tok-s">"CalendarModule"</span>, <span class="tok-s">"Create event: $name at $location"</span>)
+  }
+
+  <span class="tok-k">@ReactMethod</span>
+  <span class="tok-k">fun</span> <span class="tok-f">getDeviceModel</span>(promise: <span class="tok-t">Promise</span>) {
+    <span class="tok-k">try</span> { promise.<span class="tok-f">resolve</span>(android.os.Build.MODEL) }
+    <span class="tok-k">catch</span> (e: <span class="tok-t">Exception</span>) { promise.<span class="tok-f">reject</span>(<span class="tok-s">"ERR_DEVICE"</span>, e.message, e) }
+  }
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="legacy:pkg">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">MyAppPackage.kt</span>
+                <button class="blk-code__copy" type="button" data-copy="class MyAppPackage : ReactPackage {
+    override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> = emptyList()
+    override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> = listOf(CalendarModule(reactContext))
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">class</span> <span class="tok-t">MyAppPackage</span> : <span class="tok-t">ReactPackage</span> {
+  <span class="tok-k">override fun</span> <span class="tok-f">createViewManagers</span>(ctx: <span class="tok-t">ReactApplicationContext</span>): <span class="tok-t">List</span>&lt;<span class="tok-t">ViewManager</span>&lt;*, *&gt;&gt; = <span class="tok-f">emptyList</span>()
+  <span class="tok-k">override fun</span> <span class="tok-f">createNativeModules</span>(ctx: <span class="tok-t">ReactApplicationContext</span>): <span class="tok-t">List</span>&lt;<span class="tok-t">NativeModule</span>&gt; = <span class="tok-f">listOf</span>(<span class="tok-t">CalendarModule</span>(ctx))
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="legacy:main">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">MainApplication.kt</span>
+                <button class="blk-code__copy" type="button" data-copy="packageList = PackageList(this).packages.apply {
+    add(MyAppPackage())
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code>packageList = <span class="tok-t">PackageList</span>(<span class="tok-k">this</span>).packages.<span class="tok-f">apply</span> {
+  <span class="tok-f">add</span>(<span class="tok-t">MyAppPackage</span>())
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="legacy:ts">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">src/native/CalendarModule.ts</span>
+                <button class="blk-code__copy" type="button" data-copy="import { NativeModules } from 'react-native';
+
+interface CalendarModuleInterface {
+  createCalendarEvent(name: string, location: string): void;
+  getDeviceModel(): Promise<string>;
+}
+
+const { CalendarModule } = NativeModules;
+export default CalendarModule as CalendarModuleInterface;"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">import</span> { NativeModules } <span class="tok-k">from</span> <span class="tok-s">'react-native'</span>;
+
+<span class="tok-k">interface</span> <span class="tok-t">CalendarModuleInterface</span> {
+  <span class="tok-f">createCalendarEvent</span>(name: <span class="tok-t">string</span>, location: <span class="tok-t">string</span>): <span class="tok-t">void</span>;
+  <span class="tok-f">getDeviceModel</span>(): <span class="tok-t">Promise</span>&lt;<span class="tok-t">string</span>&gt;;
+}
+
+<span class="tok-k">const</span> { CalendarModule } = NativeModules;
+<span class="tok-k">export default</span> CalendarModule <span class="tok-k">as</span> <span class="tok-t">CalendarModuleInterface</span>;</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.3 .aar SDK Integration -->
+        <div class="chapter-banner" id="sec-aar" data-toc data-title="2.3 Tích hợp SDK .aar / .jar">
+          <h2><span class="chapter-banner__num">2.3</span>Tích hợp Native SDK bên thứ ba (<code>.aar</code> / <code>.jar</code>)</h2>
+          <span class="chapter-banner__sub">3 bước nhúng SDK nhị phân Android</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:14px">
+            <p class="step-card__body"><strong>Bước 1:</strong> Đặt file <code>.aar</code> vào <code>android/app/libs/</code> (vd: <code>ekyc_sdk-release-v3.6.6.aar</code>, <code>scanqr_ic_sdk-release-v1.0.6.aar</code>).</p>
+            <p class="step-card__body" style="margin-top:10px"><strong>Bước 2:</strong> Khai báo trong <code>android/app/build.gradle.kts</code>:</p>
+            <div class="blk blk-code-wrap" style="margin-top:6px">
+              <span class="blk-code__meta">build.gradle.kts</span>
+              <button class="blk-code__copy" type="button" data-copy='dependencies {
+    implementation(files("libs/ekyc_sdk-release-v3.6.6.aar"))
+    implementation(files("libs/scanqr_ic_sdk-release-v1.0.6.aar"))
+    implementation("androidx.camera:camera-core:1.3.1")
+    implementation("androidx.camera:camera-camera2:1.3.1")
+    implementation("androidx.camera:camera-lifecycle:1.3.1")
+    implementation("androidx.camera:camera-view:1.3.1")
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>dependencies {
+  implementation(<span class="tok-f">files</span>(<span class="tok-s">"libs/ekyc_sdk-release-v3.6.6.aar"</span>))
+  implementation(<span class="tok-f">files</span>(<span class="tok-s">"libs/scanqr_ic_sdk-release-v1.0.6.aar"</span>))
+  implementation(<span class="tok-s">"androidx.camera:camera-core:1.3.1"</span>)
+  implementation(<span class="tok-s">"androidx.camera:camera-camera2:1.3.1"</span>)
+  implementation(<span class="tok-s">"androidx.camera:camera-lifecycle:1.3.1"</span>)
+  implementation(<span class="tok-s">"androidx.camera:camera-view:1.3.1"</span>)
+}</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:10px"><strong>Bước 3:</strong> Cấu hình <code>noCompress</code> cho file AI model (<code>.bic</code>, <code>.tflite</code>, <code>.onnx</code>, <code>.bin</code>):</p>
+            <div class="blk blk-code-wrap" style="margin-top:6px">
+              <span class="blk-code__meta">build.gradle.kts</span>
+              <button class="blk-code__copy" type="button" data-copy='android {
+    androidResources {
+        noCompress += ["bic", "tflite", "onnx", "bin"]
+    }
+}'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code>android {
+  androidResources {
+    noCompress += [<span class="tok-s">"bic"</span>, <span class="tok-s">"tflite"</span>, <span class="tok-s">"onnx"</span>, <span class="tok-s">"bin"</span>]
+  }
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2.4 Native Package in SuperApp -->
+        <div class="chapter-banner" id="sec-superapp" data-toc data-title="2.4 Native Package SuperApp">
+          <h2><span class="chapter-banner__num">2.4</span>Native Package trong SuperApp</h2>
+          <span class="chapter-banner__sub">Tạo package độc lập với <code>create-react-native-library</code></span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:14px">
+            <div class="blk blk-code-wrap" style="margin-top:0">
+              <span class="blk-code__meta">cmd (root monorepo)</span>
+              <button class="blk-code__copy" type="button" data-copy="npx create-react-native-library@latest packages/ekyc-core"><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-f">npx</span> create-react-native-library@latest packages/ekyc-core</code></pre>
+            </div>
+            <p class="step-card__body" style="margin-top:10px">Export hàm trong <code>src/index.tsx</code> và gắn vào Host App:</p>
+            <div class="blk blk-code-wrap" style="margin-top:6px">
+              <span class="blk-code__meta">apps/host-app/package.json</span>
+              <button class="blk-code__copy" type="button" data-copy='"@superapp/ekyc-core": "workspace:*"'><span class="blk-code__copy-label">Copy</span></button>
+              <pre class="blk-code"><code><span class="tok-k">"dependencies"</span>: { <span class="tok-k">"@superapp/ekyc-core"</span>: <span class="tok-s">"workspace:*"</span> }</code></pre>
+            </div>
+            <div class="blk-callout is-tip" style="margin-top:12px">
+              <div><strong>Dev Native trên Android Studio:</strong> Mở thư mục <code>apps/host-app/android</code> (thay vì mở riêng thư mục package) để có đầy đủ autocomplete, nhận diện <code>NativeEkycCoreSpec</code>, SDK <code>.aar</code> và debug trực tiếp.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.1 Q&A, Naming & Type Mapping -->
+        <div class="chapter-banner" id="sec-qa" data-toc data-title="3.1 Q&A, Naming & Type Map">
+          <h2><span class="chapter-banner__num">03.</span>Q&amp;A, Quy tắc đặt tên &amp; Type Mapping</h2>
+          <span class="chapter-banner__sub">Những quy chuẩn bắt buộc khi làm việc với Codegen</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:16px">
+            <h3 class="step-card__title" style="margin-top:0">Quy tắc đặt tên (Spec, Codegen, Module)</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Thành phần</th><th>Quy tắc</th><th>Ví dụ</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Spec File (TS)</strong></td><td><code>Native&lt;Name&gt;.ts</code></td><td><code>NativeEkycModule.ts</code></td></tr>
+                  <tr><td><strong>Spec Interface</strong></td><td><code>export interface Spec extends TurboModule</code></td><td><code>Spec</code></td></tr>
+                  <tr><td><strong>Registry (TS)</strong></td><td><code>TurboModuleRegistry.getEnforcing&lt;Spec&gt;('&lt;Name&gt;')</code></td><td><code>'EkycModule'</code></td></tr>
+                  <tr><td><strong>Codegen Name</strong></td><td>Trong <code>package.json</code></td><td><code>"EkycModuleSpec"</code></td></tr>
+                  <tr><td><strong>Kotlin Spec Class</strong></td><td>Tự sinh <code>Native&lt;Name&gt;Spec</code></td><td><code>class EkycModule : NativeEkycModuleSpec</code></td></tr>
+                  <tr><td><strong><code>getName()</code></strong></td><td>Trùng khớp 100% <code>getEnforcing</code></td><td><code>override fun getName() = "EkycModule"</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="step-card__title" style="margin-top:18px">Bảng ánh xạ kiểu dữ liệu Codegen</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>TypeScript</th><th>Kotlin / Java</th><th>C++</th></tr></thead>
+                <tbody>
+                  <tr><td><code>boolean</code></td><td><code>Boolean</code></td><td><code>bool</code></td></tr>
+                  <tr><td><code>number</code> (Int)</td><td><code>Double</code> / <code>Int</code> (<code>Int32</code>)</td><td><code>double</code> / <code>int32_t</code></td></tr>
+                  <tr><td><code>string</code></td><td><code>String</code></td><td><code>std::string</code></td></tr>
+                  <tr><td><code>Object</code> / <code>Readonly&lt;{...}&gt;</code></td><td><code>ReadableMap</code></td><td><code>folly::dynamic</code></td></tr>
+                  <tr><td><code>Array&lt;T&gt;</code> / <code>ReadonlyArray&lt;T&gt;</code></td><td><code>ReadableArray</code></td><td><code>std::vector&lt;T&gt;</code></td></tr>
+                  <tr><td><code>(res: string) =&gt; void</code></td><td><code>Callback</code></td><td><code>std::function</code></td></tr>
+                  <tr><td><code>Promise&lt;T&gt;</code></td><td><code>Promise</code></td><td><code>Promise&lt;T&gt;</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="faq-grid" style="margin-top:16px">
+              <div class="faq-card"><h4><code>BaseReactPackage</code> tối ưu hiệu năng ra sao?</h4><p>Legacy <code>ReactPackage</code> khởi tạo <strong>Eager</strong> toàn bộ module lúc startup. <code>BaseReactPackage</code> dùng <strong>Lazy Init</strong> (<code>needsEagerInit = false</code>) giúp giảm TBT và tăng tốc Cold Start.</p></div>
+              <div class="faq-card"><h4>Package Native có cần <code>android/app/</code> không?</h4><p><strong>Không.</strong> Native module được tổ chức dạng <strong>library</strong>, không phải app.</p></div>
+              <div class="faq-card"><h4>Package Native dùng file <code>.aar</code> ngoài được không?</h4><p><strong>Có</strong>, nhúng bình thường qua <code>libs/</code> và <code>implementation(files(...))</code>.</p></div>
+              <div class="faq-card"><h4>Cơ chế chọn file của Metro Bundler?</h4><p>Tùy nền tảng chạy, Metro tự quyết định nạp <code>.native.ts</code> hay <code>.ts</code>.</p></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.2 100% Type-Safety -->
+        <div class="chapter-banner" id="sec-safety" data-toc data-title="3.2 100% Type-Safety (Kotlin DTO)">
+          <h2><span class="chapter-banner__num">3.2</span>Đảm bảo 100% Type-Safety &amp; Validate Parameter</h2>
+          <span class="chapter-banner__sub">Fail-Fast Validation, bỏ Magic String &amp; tránh crash NPE</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:14px">
+            <div class="blk-callout is-warning" style="margin-top:0">
+              <div><strong>Fix <code>UnsupportedGenericParserError</code>:</strong> Do giới hạn static parser của Codegen, hãy đặt trực tiếp các <code>interface</code> trong file spec (<code>Native&lt;Name&gt;.ts</code>) thay vì import từ file khác.</div>
+            </div>
+            <div class="tab-bar" data-tab-group="dto" style="margin-top:14px">
+              <button class="tab-btn is-active" type="button" data-tab="in">1. VerifyCccdInput.kt</button>
+              <button class="tab-btn" type="button" data-tab="ext">2. ReadableMapExt.kt</button>
+              <button class="tab-btn" type="button" data-tab="out">3. VerifyCccdResult.kt</button>
+              <button class="tab-btn" type="button" data-tab="use">4. EkycCoreModule.kt</button>
+            </div>
+            <div class="tab-pane is-active" data-tab-pane="dto:in">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">VerifyCccdInput.kt</span>
+                <button class="blk-code__copy" type="button" data-copy='data class VerifyCccdInput(val cccd: String) {
+    companion object {
+        private const val FIELD_CCCD = "cccd"
+        fun fromReadableMap(map: ReadableMap): VerifyCccdInput {
+            val cccd = if (map.hasKey(FIELD_CCCD) && !map.isNull(FIELD_CCCD)) map.getString(FIELD_CCCD) else null
+            require(!cccd.isNullOrBlank()) { "Missing or invalid required field &apos;$FIELD_CCCD&apos; in VerifyCccdInput" }
+            return VerifyCccdInput(cccd = cccd)
+        }
+    }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">data class</span> <span class="tok-t">VerifyCccdInput</span>(<span class="tok-k">val</span> cccd: <span class="tok-t">String</span>) {
+  <span class="tok-k">companion object</span> {
+    <span class="tok-k">private const val</span> FIELD_CCCD = <span class="tok-s">"cccd"</span>
+
+    <span class="tok-k">fun</span> <span class="tok-f">fromReadableMap</span>(map: <span class="tok-t">ReadableMap</span>): <span class="tok-t">VerifyCccdInput</span> {
+      <span class="tok-k">val</span> cccd = <span class="tok-k">if</span> (map.<span class="tok-f">hasKey</span>(FIELD_CCCD) &amp;&amp; !map.<span class="tok-f">isNull</span>(FIELD_CCCD)) map.<span class="tok-f">getString</span>(FIELD_CCCD) <span class="tok-k">else null</span>
+      <span class="tok-f">require</span>(!cccd.<span class="tok-f">isNullOrBlank</span>()) { <span class="tok-s">"Missing or invalid required field '$FIELD_CCCD'"</span> }
+      <span class="tok-k">return</span> <span class="tok-t">VerifyCccdInput</span>(cccd = cccd)
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="dto:ext">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">ReadableMapExt.kt</span>
+                <button class="blk-code__copy" type="button" data-copy="fun ReadableMap.getRequiredString(key: String): String {
+    if (!hasKey(key) || isNull(key)) throw IllegalArgumentException(&quot;Field '$key' is required&quot;)
+    return getString(key) ?: throw IllegalArgumentException(&quot;Field '$key' cannot be null&quot;)
+}
+
+fun ReadableMap.getOptionalString(key: String, default: String? = null): String? {
+    return if (hasKey(key) && !isNull(key)) getString(key) else default
+}"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">fun</span> <span class="tok-t">ReadableMap</span>.<span class="tok-f">getRequiredString</span>(key: <span class="tok-t">String</span>): <span class="tok-t">String</span> {
+  <span class="tok-k">if</span> (!<span class="tok-f">hasKey</span>(key) || <span class="tok-f">isNull</span>(key)) <span class="tok-k">throw</span> <span class="tok-t">IllegalArgumentException</span>(<span class="tok-s">"Field '$key' is required"</span>)
+  <span class="tok-k">return</span> <span class="tok-f">getString</span>(key) ?: <span class="tok-k">throw</span> <span class="tok-t">IllegalArgumentException</span>(<span class="tok-s">"Field '$key' cannot be null"</span>)
+}
+
+<span class="tok-k">fun</span> <span class="tok-t">ReadableMap</span>.<span class="tok-f">getOptionalString</span>(key: <span class="tok-t">String</span>, default: <span class="tok-t">String</span>? = <span class="tok-k">null</span>): <span class="tok-t">String</span>? =
+  <span class="tok-k">if</span> (<span class="tok-f">hasKey</span>(key) &amp;&amp; !<span class="tok-f">isNull</span>(key)) <span class="tok-f">getString</span>(key) <span class="tok-k">else</span> default</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="dto:out">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">VerifyCccdResult.kt</span>
+                <button class="blk-code__copy" type="button" data-copy='data class VerifyCccdResult(val message: String) {
+    companion object { private const val FIELD_MESSAGE = "message" }
+    fun toWritableMap(): WritableMap = Arguments.createMap().apply { putString(FIELD_MESSAGE, message) }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">data class</span> <span class="tok-t">VerifyCccdResult</span>(<span class="tok-k">val</span> message: <span class="tok-t">String</span>) {
+  <span class="tok-k">companion object</span> { <span class="tok-k">private const val</span> FIELD_MESSAGE = <span class="tok-s">"message"</span> }
+  <span class="tok-k">fun</span> <span class="tok-f">toWritableMap</span>(): <span class="tok-t">WritableMap</span> = Arguments.<span class="tok-f">createMap</span>().<span class="tok-f">apply</span> { <span class="tok-f">putString</span>(FIELD_MESSAGE, message) }
+}</code></pre>
+              </div>
+            </div>
+            <div class="tab-pane" data-tab-pane="dto:use">
+              <div class="blk blk-code-wrap">
+                <span class="blk-code__meta">EkycCoreModule.kt</span>
+                <button class="blk-code__copy" type="button" data-copy='override fun startEkyc(inputMap: ReadableMap, promise: Promise) {
+  try {
+    val input = VerifyCccdInput.fromReadableMap(inputMap)
+    val successResult = VerifyCccdResult(message = "Xác thực thành công cho CCCD: ${input.cccd}")
+    promise.resolve(successResult.toWritableMap())
+  } catch (e: IllegalArgumentException) {
+    promise.reject("INVALID_INPUT", e.message, e)
+  } catch (e: Exception) {
+    promise.reject("EKYC_ERROR", e.localizedMessage, e)
+  }
+}'><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-k">override fun</span> <span class="tok-f">startEkyc</span>(inputMap: <span class="tok-t">ReadableMap</span>, promise: <span class="tok-t">Promise</span>) {
+  <span class="tok-k">try</span> {
+    <span class="tok-k">val</span> input = VerifyCccdInput.<span class="tok-f">fromReadableMap</span>(inputMap)
+    <span class="tok-k">val</span> res = <span class="tok-t">VerifyCccdResult</span>(message = <span class="tok-s">"Xác thực thành công cho CCCD: ${input.cccd}"</span>)
+    promise.<span class="tok-f">resolve</span>(res.<span class="tok-f">toWritableMap</span>())
+  } <span class="tok-k">catch</span> (e: <span class="tok-t">IllegalArgumentException</span>) {
+    promise.<span class="tok-f">reject</span>(<span class="tok-s">"INVALID_INPUT"</span>, e.message, e)
+  } <span class="tok-k">catch</span> (e: <span class="tok-t">Exception</span>) {
+    promise.<span class="tok-f">reject</span>(<span class="tok-s">"EKYC_ERROR"</span>, e.localizedMessage, e)
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.3 Comparison Table -->
+        <div class="chapter-banner" id="sec-compare" data-toc data-title="3.3 Legacy vs TurboModule">
+          <h2><span class="chapter-banner__num">3.3</span>Bảng So Sánh Legacy Module vs TurboModule</h2>
+          <span class="chapter-banner__sub">Tổng kết nhanh sự khác biệt</span>
+        </div>
+
+        <section class="card step-card">
+          <div class="step-card__view" style="padding-top:16px">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Tiêu chí</th><th>Legacy Native Module</th><th>Turbo Native Module</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Kiến trúc</strong></td><td>Old Architecture (Bridge)</td><td>New Architecture (JSI)</td></tr>
+                  <tr><td><strong>Giao tiếp JS ↔ Native</strong></td><td>JSON Async qua Bridge Queue</td><td>Direct Binding (JSI, không qua Bridge)</td></tr>
+                  <tr><td><strong>Khởi tạo</strong></td><td>Eager (tạo ngay khi mở app)</td><td><strong>Lazy</strong> (khi JS gọi lần đầu)</td></tr>
+                  <tr><td><strong>Kiểm tra kiểu</strong></td><td>Không contract, dễ runtime error</td><td><strong>Type-Safe</strong> với Codegen &amp; Spec</td></tr>
+                  <tr><td><strong>Gọi đồng bộ (Sync)</strong></td><td>Hạn chế, dễ nghẽn UI Thread</td><td>Hỗ trợ tốt (Direct JSI Call)</td></tr>
+                  <tr><td><strong>Độ phức tạp cài đặt</strong></td><td>Thấp</td><td>Trung bình (Spec &amp; Codegen)</td></tr>
+                  <tr><td><strong>Khuyến nghị</strong></td><td>Dành cho dự án cũ</td><td><strong>Khuyên dùng (RN &gt;= 0.74+)</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <span>Nguồn: <code>docs/native/native-modules-and-turbomodules.md</code></span>
+          <span>Visualized with <strong>doc-to-visual-site</strong></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm">
+    <div class="search-dialog">
+      <div class="search-dialog__bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm mục (vd: Codegen, BaseReactPackage, aar, ReadableMap)..." />
+        <button class="icon-btn" type="button" id="searchClose" style="height:28px;font-size:12px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* 2.5D Isometric Legacy Bridge vs TurboModule (JSI) */
+      const NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs = {}, parent = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (parent) parent.appendChild(n);
+        return n;
+      }
+      function isoSlab(cx, cy, rx, ry, h) {
+        return {
+          top: `${cx},${cy - ry - h} ${cx + rx},${cy - h} ${cx},${cy + ry - h} ${cx - rx},${cy - h}`,
+          left: `${cx - rx},${cy - h} ${cx},${cy + ry - h} ${cx},${cy + ry} ${cx - rx},${cy}`,
+          right: `${cx},${cy + ry - h} ${cx + rx},${cy - h} ${cx + rx},${cy} ${cx},${cy + ry}`
+        };
+      }
+      let brAnimId = null;
+      function renderBridgeIso() {
+        const sh = document.getElementById("brShadows");
+        const enc = document.getElementById("brEnclosures");
+        const cab = document.getElementById("brCables");
+        const nod = document.getElementById("brNodes");
+        const pkt = document.getElementById("brPackets");
+        if (!nod) return;
+        const dark = document.documentElement.dataset.theme === "dark";
+        [sh, enc, cab, nod, pkt].forEach((g) => (g.innerHTML = ""));
+
+        // Legacy vs New enclosures
+        el("rect", { x: 34, y: 24, width: 812, height: 132, rx: 16, fill: "var(--iso-group-a)", stroke: "var(--iso-group-stroke)", "stroke-width": 1.2, "stroke-dasharray": "6 4" }, enc);
+        const lg = el("text", { x: 56, y: 46, fill: "var(--iso-group-stroke)", style: "font-family:var(--font-sans);font-size:10.5px;font-weight:700;letter-spacing:0.06em" }, enc);
+        lg.textContent = "LEGACY ARCHITECTURE (BRIDGE · ASYNC JSON)";
+
+        el("rect", { x: 34, y: 178, width: 812, height: 140, rx: 16, fill: "var(--iso-group-b)", stroke: "#b5843c", "stroke-width": 1.2, "stroke-dasharray": "6 4" }, enc);
+        const ng = el("text", { x: 56, y: 200, fill: dark ? "#e5c17d" : "#8a5a18", style: "font-family:var(--font-sans);font-size:10.5px;font-weight:700;letter-spacing:0.06em" }, enc);
+        ng.textContent = "NEW ARCHITECTURE (TURBOMODULES · JSI & CODEGEN)";
+
+        const nodes = [
+          // Legacy row
+          { cx: 155, cy: 100, rx: 72, ry: 24, h: 16, tag: "JS", title: "JS Thread", colors: ["var(--iso-slab-top)","var(--iso-slab-left)","var(--iso-slab-right)"] },
+          { cx: 440, cy: 100, rx: 78, ry: 24, h: 16, tag: "QUEUE", title: "RN Bridge", colors: dark ? ["#4a2520","#3a1d19","#2c1512"] : ["#fae1dc","#efc9c2","#e2b1a8"] },
+          { cx: 725, cy: 100, rx: 76, ry: 24, h: 16, tag: "NATIVE", title: "Java / Kotlin", colors: ["var(--iso-slab-top)","var(--iso-slab-left)","var(--iso-slab-right)"] },
+          // New Arch row
+          { cx: 155, cy: 258, rx: 74, ry: 26, h: 18, tag: "HERMES", title: "JS / TS Engine", colors: dark ? ["#2d3b52","#243044","#1b2536"] : ["#dde7f7","#c4d4ee","#aabee0"] },
+          { cx: 725, cy: 258, rx: 84, ry: 26, h: 20, tag: "LAZY · TYPED", title: "TurboModule", colors: ["var(--iso-accent-top)","var(--iso-accent-left)","var(--iso-accent-right)"], accent: true }
+        ];
+
+        // Legacy dashed lines
+        const brG = el("g", { class: "link link--bridge" }, cab);
+        el("path", { d: "M 227 86 L 362 86", class: "ln" }, brG);
+        el("path", { d: "M 518 86 L 649 86", class: "ln" }, brG);
+
+        // Static JSON labels WITH class="pkt" & explicit attrs
+        const jp1 = el("g", { class: "pkt", transform: "translate(294,86)" }, pkt);
+        el("rect", { x: -42, y: -11, width: 84, height: 22, rx: 11, fill: dark ? "#3b221d" : "#fae1dc", stroke: dark ? "#f4a498" : "#a13522", "stroke-width": 1.1 }, jp1);
+        const jt1 = el("text", { x: 0, y: 0.5, fill: dark ? "#f8c0b8" : "#a13522", "text-anchor": "middle", "dominant-baseline": "central" }, jp1);
+        jt1.textContent = "JSON Async";
+
+        const jp2 = el("g", { class: "pkt", transform: "translate(583,86)" }, pkt);
+        el("rect", { x: -42, y: -11, width: 84, height: 22, rx: 11, fill: dark ? "#3b221d" : "#fae1dc", stroke: dark ? "#f4a498" : "#a13522", "stroke-width": 1.1 }, jp2);
+        const jt2 = el("text", { x: 0, y: 0.5, fill: dark ? "#f8c0b8" : "#a13522", "text-anchor": "middle", "dominant-baseline": "central" }, jp2);
+        jt2.textContent = "Deserialize";
+
+        // Fast JSI 3-layer wire
+        const jsiG = el("g", { class: "link link--wire" }, cab);
+        const jsiD = "M 229 242 L 641 242";
+        el("path", { d: jsiD, class: "w1" }, jsiG);
+        const jsiMain = el("path", { d: jsiD, class: "w2" }, jsiG);
+        el("path", { d: jsiD, class: "w3" }, jsiG);
+
+        nodes.forEach((s) => {
+          el("ellipse", { cx: s.cx, cy: s.cy + s.ry * 0.5 + 8, rx: s.rx * 0.88, ry: s.ry * 0.65, fill: dark ? "#000" : "#7a4a2a", opacity: dark ? 0.42 : 0.14 }, sh);
+          const pts = isoSlab(s.cx, s.cy, s.rx, s.ry, s.h);
+          el("polygon", { points: pts.left, fill: s.colors[1], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)", "stroke-width": 0.6 }, nod);
+          el("polygon", { points: pts.right, fill: s.colors[2], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)", "stroke-width": 0.6 }, nod);
+          el("polygon", { points: pts.top, fill: s.colors[0], stroke: dark ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.68)", "stroke-width": 0.8 }, nod);
+          const topY = s.cy - s.h - 2;
+          const tg = el("text", { x: s.cx, y: topY - 10, "text-anchor": "middle", fill: s.accent ? "rgba(255,255,255,0.88)" : "var(--ink-meta)", style: "font-family:var(--font-sans);font-size:9px;font-weight:700;letter-spacing:0.06em" }, nod);
+          tg.textContent = s.tag;
+          const tt = el("text", { x: s.cx, y: topY + 6, "text-anchor": "middle", fill: s.accent ? "#fff" : "var(--ink-strong)", style: "font-family:var(--font-sans);font-size:13px;font-weight:700" }, nod);
+          tt.textContent = s.title;
+        });
+
+        // Animated JSI pill
+        const fp = el("g", { class: "pkt" }, pkt);
+        el("rect", { x: -78, y: -11, width: 156, height: 22, rx: 11, fill: "#4c8a48", stroke: dark ? "#211e1c" : "#ffffff", "stroke-width": 1.6 }, fp);
+        const ft = el("text", { x: 0, y: 0.5, fill: "#fff", "text-anchor": "middle", "dominant-baseline": "central" }, fp);
+        ft.textContent = "JSI · Direct C++ Binding";
+
+        const len = jsiMain.getTotalLength();
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const place = (t) => { const pt = jsiMain.getPointAtLength(t * len); fp.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`); };
+        if (brAnimId) cancelAnimationFrame(brAnimId);
+        if (reduced) { place(0.5); } else {
+          const start = performance.now();
+          const tick = (now) => {
+            const u = ((now - start) % 8000) / 8000;
+            const lin = u < 0.5 ? u * 2 : 2 - u * 2;
+            const eased = 0.5 - 0.5 * Math.cos(Math.PI * lin);
+            place(eased);
+            brAnimId = requestAnimationFrame(tick);
+          };
+          brAnimId = requestAnimationFrame(tick);
+        }
+      }
+
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+      function applyTheme(t) { root.dataset.theme = t; localStorage.setItem("native-docs-theme", t); iconSun.style.display = t === "dark" ? "block" : "none"; iconMoon.style.display = t === "dark" ? "none" : "block"; renderBridgeIso(); }
+      applyTheme(localStorage.getItem("native-docs-theme") || "light");
+      themeToggle.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+      function setDrawer(open) { sidebar.classList.toggle("is-open", open); backdrop.classList.toggle("is-open", open); menuToggle.setAttribute("aria-expanded", String(open)); }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll(".toc-item").forEach((a) => a.addEventListener("click", () => { if (window.innerWidth <= 899.98) setDrawer(false); }));
+
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      function setActiveToc(id) {
+        let idx = 0;
+        tocLinks.forEach((a, i) => { const m = a.getAttribute("href") === `#${id}`; a.classList.toggle("is-active", m); if (m) idx = i; });
+        progressText.textContent = `${idx + 1} / ${tocLinks.length}`;
+        progressFill.style.width = `${Math.round(((idx + 1) / tocLinks.length) * 100)}%`;
+      }
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver((entries) => {
+          const v = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (v.length) setActiveToc(v[0].target.id);
+        }, { rootMargin: "-76px 0px -65% 0px", threshold: 0 });
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-arch");
+
+      document.querySelectorAll(".solver").forEach((solver) => {
+        const panes = [...solver.querySelectorAll(".solver-pane")];
+        const goals = [...solver.querySelectorAll(".goal")];
+        const countEl = solver.querySelector("[data-solver-count]");
+        const stepTextEl = solver.querySelector("[data-solver-step-text]");
+        const stepperEl = solver.querySelector("[data-stepper]");
+        const prevBtn = solver.querySelector("[data-prev]");
+        const nextBtn = solver.querySelector("[data-next]");
+        const visited = new Set([0]);
+        let current = 0;
+        const pills = panes.map((pane, idx) => {
+          const b = document.createElement("button");
+          b.type = "button"; b.className = "stepper__pill";
+          b.innerHTML = `<span>${idx + 1}</span><span class="stepper__label">${pane.dataset.short || ""}</span>`;
+          b.addEventListener("click", () => go(idx));
+          stepperEl.appendChild(b);
+          return b;
+        });
+        goals.forEach((g, idx) => { g.style.cursor = "pointer"; g.addEventListener("click", () => go(idx)); });
+        function render() {
+          panes.forEach((p, i) => p.classList.toggle("is-active", i === current));
+          goals.forEach((g, i) => { g.classList.toggle("is-active", i === current); const d = visited.has(i); g.classList.toggle("is-done", d); g.querySelector(".goal__badge").textContent = d ? "✓" : String(i + 1); });
+          pills.forEach((p, i) => { p.classList.toggle("is-active", i === current); p.classList.toggle("is-done", visited.has(i) && i !== current); });
+          if (countEl) countEl.textContent = `${visited.size}/${panes.length}`;
+          if (stepTextEl) stepTextEl.textContent = `Step ${current + 1} of ${panes.length} · TurboModule Setup`;
+          prevBtn.disabled = current === 0; nextBtn.disabled = current === panes.length - 1;
+        }
+        function go(idx) { current = Math.max(0, Math.min(panes.length - 1, idx)); visited.add(current); render(); }
+        prevBtn.addEventListener("click", () => go(current - 1));
+        nextBtn.addEventListener("click", () => go(current + 1));
+        render();
+      });
+
+      document.querySelectorAll("[data-tab-group]").forEach((bar) => {
+        const group = bar.dataset.tabGroup;
+        bar.querySelectorAll("[data-tab]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            bar.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("is-active", b === btn));
+            document.querySelectorAll(`[data-tab-pane^="${group}:"]`).forEach((p) => p.classList.toggle("is-active", p.dataset.tabPane === `${group}:${tab}`));
+          });
+        });
+      });
+
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const text = btn.dataset.copy ?? btn.closest(".blk-code-wrap")?.querySelector("code")?.textContent?.trim() ?? "";
+        try { await navigator.clipboard.writeText(text); } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied"); if (label) label.textContent = "Copied";
+        setTimeout(() => { btn.classList.remove("is-copied"); if (label) label.textContent = "Copy"; }, 1600);
+      });
+
+      const searchModal = document.getElementById("searchModal");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchItems = [...document.querySelectorAll("[data-toc]")].map((el) => ({ id: el.id, title: el.dataset.title || el.textContent.trim().slice(0, 60), text: el.textContent.toLowerCase() }));
+      function renderSearch(q = "") {
+        const query = q.trim().toLowerCase();
+        const filtered = query ? searchItems.filter((it) => it.title.toLowerCase().includes(query) || it.text.includes(query)) : searchItems;
+        searchResults.innerHTML = filtered.length ? filtered.map((it) => `<a class="search-item" href="#${it.id}"><span>${it.title}</span></a>`).join("") : `<div style="padding:14px;color:var(--ink-muted);font-size:13px">Không tìm thấy mục phù hợp.</div>`;
+        searchResults.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => searchModal.classList.remove("is-open")));
+      }
+      function openSearch() { searchModal.classList.add("is-open"); renderSearch(searchInput.value); setTimeout(() => searchInput.focus(), 40); }
+      document.getElementById("searchTrigger").addEventListener("click", openSearch);
+      document.getElementById("searchClose").addEventListener("click", () => searchModal.classList.remove("is-open"));
+      searchModal.addEventListener("click", (e) => { if (e.target === searchModal) searchModal.classList.remove("is-open"); });
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+        if (e.key === "Escape") searchModal.classList.remove("is-open");
+      });
+    })();
+  </script>
+</body>
+</html>

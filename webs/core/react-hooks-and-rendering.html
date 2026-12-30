@@ -1965,9 +1965,9 @@ export const useTodos = () => {
         const slowG = el("g", { class: "link link--slow" }, cab);
         const slowD = "M 294 196 Q 430 278 566 196";
         el("path", { d: slowD, class: "ln" }, slowG);
-        const slowPill = el("g", { transform: "translate(430,240)" }, pkt);
-        el("rect", { x: -86, y: -11, width: 172, height: 22, rx: 11, fill: dark ? "#3b221d" : "#fae1dc", stroke: dark ? "#f4a498" : "#a13522", "stroke-width": 1.2 }, slowPill);
-        const sLbl = el("text", { x: 0, y: 0.5, fill: dark ? "#f8c0b8" : "#a13522" }, slowPill);
+        const slowPill = el("g", { class: "pkt", transform: "translate(430,242)" }, pkt);
+        el("rect", { x: -90, y: -12, width: 180, height: 24, rx: 12, fill: dark ? "#3b221d" : "#fae1dc", stroke: dark ? "#f4a498" : "#a13522", "stroke-width": 1.2 }, slowPill);
+        const sLbl = el("text", { x: 0, y: 0.5, fill: dark ? "#f8c0b8" : "#a13522", "text-anchor": "middle", "dominant-baseline": "central", style: "font-family:var(--font-sans);font-size:11px;font-weight:700" }, slowPill);
         sLbl.textContent = "setState 60/s → nghẽn JS";
 
         // Draw slabs (clean text, NO overlapping cubes)
