@@ -937,6 +937,4 @@ Phụ thuộc vào nền tảng sử dụng Metro Bundler  quyết định  sẽ
 | **Hỗ trợ gọi Đồng bộ (Sync)** | Hạn chế & dễ gây nghẽn UI Thread | Hỗ trợ tốt các hàm đồng bộ (Direct JSI Call) |
 | **Độ phức tạp cài đặt** | Thấp | Trung bình (cần định nghĩa Spec & Codegen) |
 | **Khuyến nghị sử dụng** | ⚠️ Dành cho dự án cũ | 🌟 Khuyên dùng cho React Native hiện đại (>= 0.74+) |
-
-
-
+---

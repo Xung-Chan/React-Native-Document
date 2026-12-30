@@ -1452,7 +1452,7 @@ export default Repack.defineRspackConfig(env => {
       uniqueName: 'mini_app_a',
       clean: true,
       path: path.resolve(__dirname, `dist/${env.platform}`),
-      publicPath,
+      publicPath, // Đảm bảo các chunk con được tải đúng từ CDN
     },
     plugins: [
       new Repack.plugins.ModuleFederationPluginV2({
@@ -1894,7 +1894,7 @@ adb reverse tcp:8082 tcp:8082"><span class="blk-code__copy-label">Copy</span></b
 
         <!-- SECTION 5: Troubleshooting -->
         <div class="chapter-banner" id="sec-5" data-toc data-title="5. Lưu Ý & Khắc Phục Lỗi Thường Gặp">
-          <h2><span class="chapter-banner__num">04.</span>Những Điểm Cần Lưu Ý &amp; Khắc Phục Lỗi Thường Gặp</h2>
+          <h2><span class="chapter-banner__num">05.</span>Những Điểm Cần Lưu Ý &amp; Khắc Phục Lỗi Thường Gặp</h2>
           <span class="chapter-banner__sub">10 vấn đề thực tế khi triển khai</span>
         </div>
 
@@ -2074,7 +2074,7 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
             <p><code>rspack.config.mjs</code> dùng chung cho cả <code>npm start</code> (dev server local) và <code>yarn build:android/ios</code> (đóng gói deploy):</p>
             <ul>
               <li>Khi <code>env.dev === true</code> (Dev server): <code>publicPath</code> trỏ về <code>http://localhost:&lt;port&gt;/&lt;platform&gt;/</code> để điện thoại kết nối với máy tính và thực hiện hot-reload.</li>
-              <li>Khi <code>env.dev === false</code> (Production build): Rspack <strong>ghi cứng (hardcode)</strong> chuỗi URL này vào bundle và <code>mf-manifest.json</code> vì GitHub Pages chỉ là hosting tĩnh.</li>
+              <li>Khi <code>env.dev === false</code> (Production build): Rspack <strong>ghi cứng (hardcode)</strong> chuỗi URL này vào bundle và <code>mf-manifest.json</code> vì GitHub Pages chỉ là hosting tĩnh. Nhờ có <code>publicPath</code> này, container bundle trên máy người dùng mới biết đường dẫn trên mạng để tải tiếp các chunk con (<code>*.chunk.bundle</code>).</li>
               <li>Nếu chỉ để <code>localhost</code> → build lên GitHub Pages bị lỗi mạng. Nếu chỉ để <code>GitHub Pages</code> → lúc dev local app luôn tải code cũ từ CDN.</li>
             </ul>
           </article>

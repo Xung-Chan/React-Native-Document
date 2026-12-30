@@ -193,7 +193,7 @@ Sự khác nhau giữa **Cách 1 (`npm publish`)** và **Cách 2 (`yarn release`
 ---
 
 #### 2. Cách 2: `yarn release` (Khuyên dùng cho thư viện mã nguồn mở)
-- **Cách hoạt động**: `release-it` (được cấu hình trong [package.json](file:///d:/SourceCode/SuperAppShowcase/packages/ekyc-sdk/package.json#L152-L170)) thực hiện chuỗi hành động chuẩn của một thư viện chuyên nghiệp:
+- **Cách hoạt động**: `release-it` (được cấu hình trong `package.json`) thực hiện chuỗi hành động chuẩn của một thư viện chuyên nghiệp:
   1. Hỏi bạn muốn bump version nào (vd: `0.1.0` ➔ `0.1.1` hoặc `0.2.0`).
   2. Tự động chạy `bob build` (`prepare`).
   3. Cập nhật `version` vào `package.json`.

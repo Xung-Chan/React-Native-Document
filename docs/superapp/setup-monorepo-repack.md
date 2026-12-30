@@ -318,8 +318,8 @@ Nó làm 3 việc chính:
 
 ### 4. ScriptManager.shared.addResolver chạy khi nào
 Khi người dùng mở một màn hình/ chức năng sử dụng Mini app (React.lazy() hoặc import)
-### 5. Ví dụ SciptId vs caller
-![alt text](image.png)
+### 5. Ví dụ ScriptId vs caller
+![ScriptId vs Caller](assets/script-id-vs-caller.png)
 
 
 ### 6. Load Mini-App trong Main-App
