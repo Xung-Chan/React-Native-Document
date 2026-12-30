@@ -34,7 +34,7 @@
 - **Overview:**
   - Là giai đoạn các **Tech Lead** tạo merge request deploy ra output: APK( android), IPA( ios) cho tester tiến hành test trong môi trường UAT. Quá trình deploy sẽ được tự động CI bằng Jenkin/ Git Action
   - Là giai đoạn các **Tester/QC/QC** kiểm tra ứng dụng bằng file APK được build cho Tester và tài khoản test được cấp trong môi trường UAT
-- **Nhánh:** Merge Request từ **`integration/<version>`** -> **`build/ida`**
+- **Nhánh:** Merge Request từ **`integration/<version>`** -> **`build/uat`**
 - **Ứng dụng chạy bằng:**
   - Mode: `uatRelease`
   - Host-app: APK/IPA
@@ -49,7 +49,8 @@
   - Là giai đoạn các **Tester/QC/QC** kiểm tra ứng dụng bằng file APK và tài khoản test được cấp trong môi trường RC một cách có kiểm soát và tuân thủ nghiêm ngặt do sử dụng DB thật.
 - **Nhánh:**
   - Tạo nhánh `release/<version>` : đóng băng feature, không nhận thêm feature mới
-  - Tạo MR từ `release/<version>` -> **`build/rc`** : CI ra APK for UAT test
+  - Tạo MR từ `release/<version>` -> **`build/rc`** : CI ra APK for RC test
+  - Nếu phát hiện bug ở giai đoạn RC: fix trực tiếp trên `release/<version>` (build lại `build/rc`), và sau khi release lên `main` cần **merge / cherry-pick ngược về `integration`** để tránh mất bugfix ở phiên bản sau.
 - **Ứng dụng chạy bằng:**
   - Mode: `rcRelease`
   - Host-app: APK/IPA/Google Store nội bộ
@@ -64,9 +65,29 @@
   - Khi bản RC đã được duyệt (RC Approved), tạo Release MR từ `release/<version>` -> **`main`**
 - **Ứng dụng chạy bằng:**
   - Mode: `productionRelease`
-  - Host-app: Google Store
+  - Host-app: Google Play / App Store
   - Mini-app: tương tự với giai đoạn trước
 - **Dữ liệu:** api data được lấy từ DB thật
+
+---
+
+## Lưu ý thực tế Git Flow: Xử lý bug ở giai đoạn Release / RC
+
+Khi phát hiện lỗi trong quá trình kiểm thử **RC** (đã đóng băng feature trên `release/<version>`):
+
+1. **Sửa lỗi trực tiếp trên `release/<version>`** *(hoặc tách nhánh `fix/*` từ `release/<version>` rồi merge ngược lại vào `release/<version>`)* — **không** nhận thêm feature mới từ `integration`.
+2. **Build lại `build/rc`**: tạo MR từ `release/<version>` -> **`build/rc`** để QC kiểm thử lại trên môi trường RC (DB thật).
+3. **Phát hành lên `main`**: chỉ tạo Release MR `release/<version>` -> **`main`** sau khi bản RC mới nhất đã **RC Approved**.
+4. **Back-merge / Cherry-pick ngược về `integration` (hoặc `develop`)**: bắt buộc đồng bộ các commit fix từ `release/<version>` / `main` quay ngược về nhánh tích hợp để **tránh mất bugfix ở phiên bản sau (regression)**.
+
+```bash
+# Ví dụ sau khi fix bug trên release/v1.2.0 và phát hành lên main
+git checkout integration/v1.2.0
+git merge release/v1.2.0
+# Hoặc chỉ lấy đúng commit bugfix:
+# git cherry-pick <commit-hash>
+git push origin integration/v1.2.0
+```
 
 
 ---

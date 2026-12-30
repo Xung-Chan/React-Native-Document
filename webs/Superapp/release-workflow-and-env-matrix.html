@@ -1,0 +1,2583 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quy Trình Phát Triển &amp; Ma Trận Môi Trường — Visual Guide</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;450;500;550;600;650;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ======================================================================
+       Doc to Visual Site — OS Visualized Design Tokens
+       ====================================================================== */
+    :root,
+    :root[data-theme="light"] {
+      color-scheme: light;
+
+      --bg: #fef4ec;
+      --surface: #fef6f0;
+      --surface-sunken: #f8e9dd;
+
+      --line: #e9ded5;
+      --line-soft: #f1e5dc;
+      --card-line: #ecdcd2;
+      --card-shadow: 0 1px 2px #78482808;
+
+      --ink: #1d1c1b;
+      --ink-strong: #0f0e0d;
+      --ink-body: #2b2826;
+      --ink-body-strong: #1a1715;
+      --ink-muted: #66625f;
+      --ink-meta: #8a7d74;
+
+      --accent: #cf7b57;
+      --accent-strong: #c46c48;
+      --accent-ink: #6d2615;
+      --accent-wash: #fad4be;
+      --goal-done: #c97a55;
+
+      --kind-concept-fg: #8a5a33;
+      --kind-concept-bg: #f7e6d3;
+      --kind-example-fg: #3c7440;
+      --kind-example-bg: #e4f0e2;
+      --kind-solution-fg: #6d2615;
+      --kind-solution-bg: #fad4be;
+
+      --inline-code-bg: #f6e9df;
+      --code-bg: #2d2522;
+      --code-fg: #f3e9e1;
+      --code-shadow: none;
+      --code-scroll: #6f5f57;
+
+      --callout-bg: #fdf0e6;
+      --callout-border: #f1d8c6;
+
+      --mermaid-bg: #fef6f0;
+      --mermaid-border: #ecdcd2;
+
+      --scroll-thumb: #e8d6ca;
+
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
+      --iso-accent-top: #e89167;
+      --iso-accent-left: #cf7b57;
+      --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
+
+      --r-sm: 9px;
+      --r-code: 11px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-pill: 999px;
+
+      --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+      --header-h: 56px;
+      --sidebar-w: 276px;
+      --backdrop: rgba(29, 28, 27, 0.38);
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+
+      --bg: #1a1817;
+      --surface: #211e1c;
+      --surface-sunken: #282422;
+
+      --line: #2f2b28;
+      --line-soft: #292522;
+      --card-line: #37312e;
+      --card-shadow: none;
+
+      --ink: #ebe4de;
+      --ink-strong: #f6f1ec;
+      --ink-body: #d6cec8;
+      --ink-body-strong: #f6f1ec;
+      --ink-muted: #a69d96;
+      --ink-meta: #9c938d;
+
+      --accent: #d6744a;
+      --accent-strong: #e8865a;
+      --accent-ink: #ffd4bf;
+      --accent-wash: #4a2a1d;
+      --goal-done: #d6744a;
+
+      --kind-concept-fg: #edb488;
+      --kind-concept-bg: #f0aa6e21;
+      --kind-example-fg: #a3d59e;
+      --kind-example-bg: #78be7826;
+      --kind-solution-fg: #ffd4bf;
+      --kind-solution-bg: #4a2a1d;
+
+      --inline-code-bg: #2e2926;
+      --code-bg: #141211;
+      --code-fg: #f3e9e1;
+      --code-shadow: inset 0 0 0 1px #2f2a27;
+      --code-scroll: #3a3330;
+
+      --callout-bg: #29211d;
+      --callout-border: #4a382c;
+
+      --mermaid-bg: #211e1c;
+      --mermaid-border: #37312e;
+
+      --scroll-thumb: #3a3330;
+
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
+      --iso-accent-top: #d6744a;
+      --iso-accent-left: #b45a35;
+      --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
+
+      --backdrop: rgba(0, 0, 0, 0.56);
+    }
+
+    /* Syntax Token Colors */
+    .tok-c { color: #a39389; font-style: italic; }
+    .tok-s { color: #f3b98f; }
+    .tok-n { color: #ecc77f; }
+    .tok-k { color: #ee9468; }
+    .tok-f { color: #9fcbdc; }
+    .tok-t { color: #c9b8f5; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--header-h) + 22px);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ======================================================================
+       Header
+       ====================================================================== */
+    .header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 40;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 0 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(8px);
+    }
+
+    .header__left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      min-width: 0;
+    }
+
+    .brand__cube { width: 28px; height: 28px; flex-shrink: 0; }
+
+    .brand__text { display: flex; flex-direction: column; min-width: 0; }
+
+    .brand__title {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-strong);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand__sub {
+      font-size: 11.5px;
+      color: var(--ink-meta);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header__right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 34px;
+      padding: 0 11px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .icon-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+      color: var(--ink-strong);
+    }
+    .icon-btn--square { width: 34px; padding: 0; }
+    .menu-toggle { display: none; }
+
+    .search-btn__hint {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    /* ======================================================================
+       Shell & Sidebar TOC
+       ====================================================================== */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+      padding-top: var(--header-h);
+    }
+
+    .sidebar {
+      position: fixed;
+      top: var(--header-h);
+      left: 0;
+      bottom: 0;
+      width: var(--sidebar-w);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      border-right: 1px solid var(--line);
+      z-index: 30;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sidebar__scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 12px 18px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+
+    .sidebar__eyebrow {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-meta);
+      padding: 0 10px 8px;
+    }
+
+    .toc-chapter { margin-bottom: 10px; }
+
+    .toc-chapter__head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      cursor: pointer;
+      list-style: none;
+      border-radius: var(--r-sm);
+      transition: background 0.15s ease;
+    }
+    .toc-chapter__head::-webkit-details-marker { display: none; }
+    .toc-chapter__head:hover { background: var(--surface-sunken); }
+
+    .toc-chapter__caret {
+      margin-left: auto;
+      width: 14px;
+      height: 14px;
+      color: var(--ink-meta);
+      transition: transform 0.18s ease;
+      flex-shrink: 0;
+    }
+    .toc-chapter:not([open]) .toc-chapter__caret { transform: rotate(-90deg); }
+
+    .toc-list { list-style: none; margin: 2px 0 4px; padding: 0; }
+    .toc-list--l2 {
+      margin-left: 14px;
+      padding-left: 10px;
+      border-left: 1px solid var(--line);
+    }
+
+    .toc-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 5px 9px;
+      border-radius: var(--r-sm);
+      font-size: 12.8px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .toc-item:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .toc-item.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+    }
+
+    .toc-num {
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      color: var(--ink-meta);
+      flex-shrink: 0;
+    }
+    .toc-item.is-active .toc-num { color: var(--accent-ink); }
+
+    .sidebar__foot {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg);
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-meta);
+      margin-bottom: 7px;
+    }
+    .progress-track {
+      height: 6px;
+      border-radius: var(--r-pill);
+      background: var(--surface-sunken);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      border-radius: var(--r-pill);
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      background: var(--backdrop);
+    }
+    .sidebar-backdrop.is-open { display: block; }
+
+    /* ======================================================================
+       Main Content Area
+       ====================================================================== */
+    .main {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 34px 80px;
+    }
+
+    .container { max-width: 980px; margin: 0 auto; }
+
+    /* Hero */
+    .hero {
+      padding: 22px 24px 20px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      margin-bottom: 28px;
+    }
+    .hero__eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-ink);
+      background: var(--accent-wash);
+      padding: 3px 10px;
+      border-radius: var(--r-pill);
+      margin-bottom: 12px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+      color: var(--ink-strong);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+    .hero__stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 550;
+      color: var(--ink-body);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 4px 11px;
+    }
+    .stat-pill strong { color: var(--ink-strong); }
+
+    /* Chapter Banner */
+    .chapter-banner {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--line);
+    }
+    .chapter-banner h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--ink-strong);
+    }
+    .chapter-banner__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 6px;
+    }
+    .chapter-banner__sub { font-size: 12.5px; color: var(--ink-meta); white-space: nowrap; }
+
+    /* Cards & Concept Paragraphs */
+    .card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--surface);
+      box-shadow: var(--card-shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-card {
+      display: flex;
+      flex-direction: column;
+      padding: 15px 0 0;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .step-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .step-card__count {
+      font-size: 12.5px;
+      font-weight: 550;
+      letter-spacing: 0.01em;
+      color: var(--ink-meta);
+      font-family: var(--font-mono);
+    }
+    .kind {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 24px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      font-size: 12px;
+      font-weight: 650;
+      flex-shrink: 0;
+    }
+    .kind::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .kind--concept  { color: var(--kind-concept-fg);  background: var(--kind-concept-bg); }
+    .kind--example  { color: var(--kind-example-fg);  background: var(--kind-example-bg); }
+    .kind--solution { color: var(--kind-solution-fg); background: var(--kind-solution-bg); }
+
+    .step-card__view { padding: 0 18px 18px; min-width: 0; }
+    .step-card__title {
+      color: var(--ink-strong);
+      font-size: 18.5px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      margin: 12px 0 8px;
+    }
+    .step-card__body p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 21.5px;
+      color: var(--ink-body);
+    }
+    .step-card__body p + p { margin-top: 8px; }
+    .step-card__body strong { font-weight: 650; color: var(--ink-body-strong); }
+    .step-card__body ul, .step-card__body ol {
+      margin: 8px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+      line-height: 22px;
+      color: var(--ink-body);
+    }
+    .step-card__body li + li { margin-top: 4px; }
+
+    .step-card__body code,
+    .blk-callout code,
+    .data-table code,
+    .issue-card code {
+      background: var(--inline-code-bg);
+      border-radius: 5px;
+      padding: 1px 5px;
+      font-family: var(--font-mono);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    /* Callouts */
+    .blk { margin-top: 14px; }
+    .blk-callout {
+      display: flex;
+      gap: 10px;
+      border-radius: var(--r-md);
+      padding: 11px 13px 11px 12px;
+      border: 1px solid var(--callout-border);
+      background: var(--callout-bg);
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .blk-callout.is-insight { border-left: 3px solid var(--accent); }
+    .blk-callout.is-tip     { border-left: 3px solid var(--kind-example-fg); }
+    .blk-callout.is-warning { border-left: 3px solid #c9563c; }
+    .blk-callout__label { font-weight: 700; color: var(--ink-strong); margin-right: 4px; }
+
+    /* Command / Code Block */
+    .blk-code-wrap {
+      position: relative;
+      margin: 14px 0 0;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--code-bg);
+      border-radius: var(--r-code);
+      box-shadow: var(--code-shadow);
+      overflow: hidden;
+    }
+    .blk-code__meta {
+      position: absolute;
+      top: 7px;
+      left: 14px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(243, 233, 225, 0.55);
+      line-height: 22px;
+      pointer-events: none;
+    }
+    .blk-code {
+      margin: 0;
+      width: 100%;
+      min-width: 0;
+      background: transparent;
+      color: var(--code-fg);
+      border: 0;
+      padding: 12px 68px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12.3px;
+      line-height: 1.65;
+      overflow-x: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--code-scroll) transparent;
+    }
+    .blk-code-wrap:has(.blk-code__meta) .blk-code { padding: 38px 14px 13px 14px; }
+    .blk-code-wrap:has(.blk-code__meta)::before {
+      content: "";
+      position: absolute;
+      top: 32px; left: 0; right: 0;
+      height: 1px;
+      background: rgba(243, 233, 225, 0.08);
+      pointer-events: none;
+    }
+    .blk-code code {
+      display: block;
+      width: max-content;
+      min-width: 100%;
+      font-size: inherit;
+      background: transparent;
+      padding: 0;
+      border-radius: 0;
+      color: inherit;
+      overflow-wrap: normal;
+    }
+    .blk-code__copy {
+      position: absolute;
+      top: 5px;
+      right: 7px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 22px;
+      padding: 0 9px;
+      border: 1px solid rgba(243, 233, 225, 0.16);
+      border-radius: 6px;
+      background: rgba(243, 233, 225, 0.08);
+      color: #f3e9e1;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .blk-code__copy:hover {
+      background: rgba(243, 233, 225, 0.16);
+      border-color: rgba(243, 233, 225, 0.28);
+    }
+    .blk-code__copy.is-copied {
+      color: #a3d59e;
+      border-color: rgba(163, 213, 158, 0.45);
+      background: rgba(120, 190, 120, 0.16);
+    }
+
+    /* 2.5D Isometric Stage */
+    .iso-stage-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+    }
+    .iso-stage {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease;
+    }
+    .iso-node.is-dim { opacity: 0.36; }
+    .iso-node:hover { opacity: 1; }
+
+    /* 3-Layer Beveled Cables (OS Visualized pattern) */
+    .link--wire .w1 {
+      fill: none;
+      stroke: #c8693c;
+      stroke-width: 7.5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w2 {
+      fill: none;
+      stroke: #ee9a66;
+      stroke-width: 5px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .link--wire .w3 {
+      fill: none;
+      stroke: #f7c19b;
+      stroke-width: 1.4px;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transform: translate(0, -1.2px);
+    }
+    :root[data-theme="dark"] .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .link--wire .w3 { stroke: #f3b98f; }
+
+    .link--gate .ln-under {
+      fill: none;
+      stroke: var(--line);
+      stroke-width: 6px;
+      stroke-linecap: round;
+      opacity: 0.65;
+    }
+    .link--gate .ln {
+      fill: none;
+      stroke: var(--ink-meta);
+      stroke-width: 1.8px;
+      stroke-dasharray: 7 6;
+      stroke-linecap: round;
+      animation: dash-run 1.3s linear infinite;
+    }
+    @keyframes dash-run { to { stroke-dashoffset: -13px; } }
+
+    /* Traveling Data Packet Pills */
+    .pkt-pill {
+      stroke: #ffffff;
+      stroke-width: 1.5px;
+    }
+    .pkt-text {
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .pkt--push .pkt-pill { fill: #f4cd85; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--push .pkt-text { fill: #2a221d; }
+    .pkt--build .pkt-pill { fill: #e9946d; stroke: #463830; stroke-width: 1.1px; }
+    .pkt--build .pkt-text { fill: #2a221d; }
+    .pkt--data .pkt-pill { fill: #3f7f86; }
+    .pkt--data .pkt-text { fill: #ffffff; }
+    .pkt--ok .pkt-pill { fill: #4c8a48; }
+    .pkt--ok .pkt-text { fill: #ffffff; }
+
+    /* Arrival Ping Ring */
+    .ping-ring {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 2.5px;
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      pointer-events: none;
+    }
+    .iso-node.is-pinged .ping-ring {
+      animation: isoPing 0.65s ease-out;
+    }
+    @keyframes isoPing {
+      0% { opacity: 0; transform: scale(0.95); }
+      18% { opacity: 0.92; }
+      100% { opacity: 0; transform: scale(1.26); }
+    }
+
+    .link-group { transition: opacity 0.22s ease; }
+    .link-group.is-dim { opacity: 0.28; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .link--gate .ln { animation: none; }
+      .iso-node.is-pinged .ping-ring { animation: none; }
+    }
+
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .iso-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .iso-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+    }
+    .iso-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .iso-btn__tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+      text-transform: uppercase;
+    }
+    .iso-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-btn__desc {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+    }
+    .iso-btn.is-active .iso-btn__desc { color: var(--ink-body); }
+    .iso-caption {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Mermaid Block */
+    .blk-mermaid {
+      margin: 14px 0 0;
+      padding: 18px 16px 14px;
+      border: 1.5px solid var(--mermaid-border);
+      border-radius: var(--r-lg);
+      background: var(--mermaid-bg);
+      overflow-x: auto;
+    }
+    .blk-mermaid .mermaid { display: flex; justify-content: center; min-width: 0; }
+    .blk-mermaid svg { max-width: 100%; height: auto; }
+    .blk-mermaid__caption {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
+    /* Step-by-Step Solver */
+    .solver {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+      margin-top: 6px;
+    }
+    .learn-card { padding: 14px 16px; }
+    .learn-card__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+    }
+    .learn-card__count {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--ink-meta);
+    }
+    .goals { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+    .goal {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 10px;
+      border-radius: var(--r-sm);
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .goal:hover { background: var(--surface-sunken); color: var(--ink-strong); }
+    .goal.is-active {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-weight: 600;
+      border-color: var(--callout-border);
+    }
+    .goal__badge {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface-sunken);
+      color: var(--ink-meta);
+      border: 1px solid var(--line);
+    }
+    .goal.is-done .goal__badge {
+      background: var(--goal-done);
+      border-color: var(--goal-done);
+      color: #fff;
+    }
+
+    .solver-pane { display: none; }
+    .solver-pane.is-active { display: block; }
+
+    .solver-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--line);
+      background: var(--surface-sunken);
+    }
+    .stepper { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stepper__pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .stepper__pill.is-done { color: var(--ink-body); border-color: var(--accent); }
+    .stepper__pill.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .stepper__label { display: none; }
+    .stepper__pill.is-active .stepper__label { display: inline; }
+
+    .solver-nav { display: flex; gap: 8px; }
+    .btn {
+      height: 32px;
+      padding: 0 14px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) { background: var(--surface-sunken); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn--primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn--primary:hover:not(:disabled) { background: var(--accent-strong); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; margin-top: 12px; }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .data-table th, .data-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      vertical-align: top;
+    }
+    .data-table th {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+    }
+
+    /* Filter Chips & Troubleshooting Cards */
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 4px 0 14px; }
+    .chip {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--r-pill);
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink-strong); background: var(--surface-sunken); }
+    .chip.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .issue-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .issue-card {
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      min-width: 0;
+    }
+    .issue-card__head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .issue-card__title {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+      line-height: 1.35;
+    }
+    .issue-card__num {
+      font-family: var(--font-mono);
+      color: var(--accent);
+      margin-right: 5px;
+    }
+    .issue-card__tag {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--ink-meta);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--r-pill);
+      padding: 2px 8px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .issue-card p {
+      margin: 5px 0 0;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+    .issue-card ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 20.5px;
+      color: var(--ink-body);
+    }
+
+    /* Endpoint Copy List */
+    .url-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .url-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--surface-sunken);
+      font-size: 12.5px;
+      min-width: 0;
+    }
+    .url-row__info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .url-row__label { font-weight: 650; color: var(--ink-strong); }
+    .url-row__link {
+      font-family: var(--font-mono);
+      font-size: 11.8px;
+      color: var(--accent-ink);
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    .url-row__link:hover { text-decoration: underline; }
+
+    /* Search Modal */
+    .search-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: var(--backdrop);
+      align-items: flex-start;
+      justify-content: center;
+      padding: 72px 16px 24px;
+    }
+    .search-modal.is-open { display: flex; }
+    .search-dialog {
+      width: 100%;
+      max-width: 560px;
+      border-radius: var(--r-lg);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.24);
+    }
+    .search-dialog__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .search-dialog__input {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--ink-strong);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+    }
+    .search-results {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .search-result {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      width: 100%;
+      text-align: left;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: var(--r-sm);
+      background: transparent;
+      cursor: pointer;
+      color: inherit;
+    }
+    .search-result:hover { background: var(--surface-sunken); }
+    .search-result__path { font-size: 11px; font-weight: 600; color: var(--accent); }
+    .search-result__title { font-size: 13.5px; font-weight: 650; color: var(--ink-strong); }
+    .search-result__snippet { font-size: 12px; color: var(--ink-muted); line-height: 1.4; }
+    .search-empty { padding: 20px; text-align: center; font-size: 13px; color: var(--ink-meta); }
+
+    .site-footer {
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-meta);
+    }
+
+    @media (max-width: 1080px) {
+      .solver { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: minmax(0, 1fr); }
+      .menu-toggle { display: inline-flex; }
+      .search-btn__text, .search-btn__hint { display: none; }
+      .sidebar {
+        transform: translateX(-100%);
+        box-shadow: 12px 0 36px rgba(0, 0, 0, 0.16);
+      }
+      .sidebar.is-open { transform: translateX(0); }
+      .main { margin-left: 0; padding: 20px 16px 64px; }
+      .hero h1 { font-size: 22px; }
+      .chapter-banner__sub { display: none; }
+    }
+    /* Page-specific additions (warm editorial palette) */
+    /* 2.5D Isometric Stage (OS Visualized pattern) */
+    .iso-stage {
+      position: relative;
+      margin: 14px 0 0;
+      border-radius: var(--r-md);
+      border: 1px solid var(--card-line);
+      background: var(--bg);
+      overflow: hidden;
+    }
+    .iso-stage .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .iso-stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 8px 14px;
+      border-top: 1px solid var(--line-soft);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+    .iso-legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .iso-legend__item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+    .iso-legend__dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .stage-svg .link--wire .w1 { stroke: #c8693c; stroke-width: 7.5px; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .stage-svg .link--wire .w2 { stroke: #ee9a66; stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .stage-svg .link--wire .w3 { stroke: #f7c19b; stroke-width: 1.4px; stroke-linecap: round; stroke-linejoin: round; fill: none; transform: translate(0, -1.2px); }
+    :root[data-theme="dark"] .stage-svg .link--wire .w1 { stroke: #7e3f24; }
+    :root[data-theme="dark"] .stage-svg .link--wire .w2 { stroke: #d6744a; }
+    :root[data-theme="dark"] .stage-svg .link--wire .w3 { stroke: #f3b98f; }
+    .stage-svg .link--gate .ln-under { stroke: #ecd9ca; stroke-width: 5.5px; stroke-linecap: round; fill: none; opacity: 0.78; }
+    .stage-svg .link--gate .ln { stroke: #4c8a48; stroke-width: 2px; stroke-dasharray: 6 5; stroke-linecap: round; fill: none; animation: dash-run 1.4s linear infinite; }
+    .stage-svg .link--back .ln-under { stroke: #ecd9ca; stroke-width: 5.5px; stroke-linecap: round; fill: none; opacity: 0.72; }
+    .stage-svg .link--back .ln { stroke: #9a7b69; stroke-width: 1.9px; stroke-dasharray: 6 5; stroke-linecap: round; fill: none; animation: dash-run 1.8s linear infinite; }
+    :root[data-theme="dark"] .stage-svg .link--gate .ln-under,
+    :root[data-theme="dark"] .stage-svg .link--back .ln-under { stroke: #3a302b; }
+    :root[data-theme="dark"] .stage-svg .link--gate .ln { stroke: #8fd18b; }
+    :root[data-theme="dark"] .stage-svg .link--back .ln { stroke: #c4a48f; }
+    @keyframes dash-run { to { stroke-dashoffset: -11px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .stage-svg .link--gate .ln,
+      .stage-svg .link--back .ln { animation: none; }
+    }
+    .stage-svg .iso-node { cursor: pointer; transition: transform 0.18s ease; }
+    .stage-svg .iso-node:hover { filter: brightness(1.03); }
+    .stage-svg .ping-ring { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
+    .stage-svg .iso-node.is-pinged .ping-ring { animation: iso-ping 0.6s ease-out; }
+    @keyframes iso-ping {
+      0% { opacity: 0; transform: scale(0.92); }
+      20% { opacity: 0.9; }
+      100% { opacity: 0; transform: scale(1.24); }
+    }
+    .stage-svg .pkt text {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 700;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage-svg .iso-node.is-pinged .ping-ring { animation: none; }
+    }
+    .principle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .principle-card {
+      background: var(--surface);
+      border: 1px solid var(--card-line);
+      border-radius: var(--r-md);
+      padding: 16px 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .principle-card__num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .principle-card h3 {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--ink-strong);
+      margin: 0 0 6px;
+      line-height: 1.4;
+    }
+    .principle-card p {
+      font-size: 13.5px;
+      color: var(--ink-body);
+      margin: 0;
+      line-height: 1.6;
+    }
+    /* Interactive Matrix Simulator */
+    .sim-panel {
+      background: var(--surface);
+      border: 1px solid var(--card-line);
+      border-radius: var(--r-lg);
+      padding: 20px;
+      margin: 14px 0 18px;
+      box-shadow: var(--card-shadow);
+    }
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .sim-group__label {
+      font-size: 12px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      margin-bottom: 8px;
+    }
+    .sim-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .sim-btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 10px 12px;
+      border-radius: var(--r-sm);
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink-body);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .sim-btn:hover {
+      border-color: var(--accent);
+    }
+    .sim-btn.is-active {
+      background: var(--accent-wash);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 650;
+    }
+    .sim-btn small {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 450;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .sim-result {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--callout-bg);
+      border: 1px solid var(--callout-border);
+      border-radius: var(--r-md);
+      padding: 14px 16px;
+    }
+    .sim-expr {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--ink-body);
+    }
+    .sim-expr strong {
+      color: var(--accent-ink);
+    }
+    .sim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--r-pill);
+      font-size: 12.5px;
+      font-weight: 650;
+    }
+    .sim-badge--local {
+      background: var(--kind-example-bg);
+      color: var(--kind-example-fg);
+    }
+    .sim-badge--cdn {
+      background: var(--accent-wash);
+      color: var(--accent-ink);
+    }
+    .sim-context {
+      width: 100%;
+      font-size: 13px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+    .matrix-table td.is-highlighted {
+      background: var(--accent-wash) !important;
+      color: var(--accent-ink) !important;
+      box-shadow: inset 0 0 0 2px var(--accent);
+      font-weight: 600;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 10px;
+    }
+    .data-table th,
+    .data-table td {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.5;
+    }
+    .data-table th {
+      background: var(--surface-sunken);
+      color: var(--ink-strong);
+      font-weight: 650;
+      font-size: 12.5px;
+    }
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    .stage-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      margin: 14px 0 4px;
+    }
+    .stage-meta__item {
+      background: var(--surface-sunken);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+    }
+    .stage-meta__label {
+      font-size: 11px;
+      font-weight: 650;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-meta);
+      margin-bottom: 4px;
+    }
+    .stage-meta__val {
+      font-size: 13px;
+      color: var(--ink-strong);
+      font-weight: 550;
+    }
+    @media (max-width: 720px) {
+      .principle-grid,
+      .sim-controls {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="header">
+    <div class="header__left">
+      <button class="icon-btn menu-toggle" type="button" id="menuToggle" aria-label="Mở mục lục" aria-expanded="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Contents</span>
+      </button>
+      <a class="brand" href="#top">
+        <svg class="brand__cube" viewBox="0 0 32 32" aria-hidden="true">
+          <polygon points="16,3 28,10 16,17 4,10" fill="var(--iso-accent-top)"/>
+          <polygon points="4,10 16,17 16,29 4,22" fill="var(--iso-accent-left)"/>
+          <polygon points="28,10 16,17 16,29 28,22" fill="var(--iso-accent-right)"/>
+        </svg>
+        <div class="brand__text">
+          <span class="brand__title">Release Workflow &amp; Env Matrix</span>
+          <span class="brand__sub">Visual Guide · SIT · UAT · RC · Production</span>
+        </div>
+      </a>
+    </div>
+    <div class="header__right">
+      <button class="icon-btn" type="button" id="searchTrigger" aria-label="Tìm kiếm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <span class="search-btn__text">Tìm kiếm…</span>
+        <span class="search-btn__hint">Ctrl K</span>
+      </button>
+      <button class="icon-btn icon-btn--square" type="button" id="themeToggle" aria-label="Chuyển giao diện Sáng / Tối" title="Sáng / Tối">
+        <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- Shell -->
+  <div class="shell" id="top">
+    <aside class="sidebar" id="sidebar" aria-label="Mục lục tài liệu">
+      <div class="sidebar__scroll">
+        <div class="sidebar__eyebrow">Mục lục</div>
+        <nav class="toc" aria-label="Document table of contents">
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">1.</span>
+              <span class="toc-label">Quy trình phát triển</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item is-active" href="#sec-1-flow"><span class="toc-num">1.1</span><span>Sơ đồ nhánh &amp; môi trường</span></a></li>
+              <li><a class="toc-item" href="#sec-1-stages"><span class="toc-num">1.2</span><span>Chi tiết 6 giai đoạn</span></a></li>
+              <li><a class="toc-item" href="#sec-1-summary"><span class="toc-num">1.3</span><span>Bảng tổng hợp nhanh</span></a></li>
+              <li><a class="toc-item" href="#sec-1-backmerge"><span class="toc-num">1.4</span><span>Xử lý bug ở Release / RC</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">2.</span>
+              <span class="toc-label">Nguyên tắc .env &amp; Build</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-2"><span class="toc-num">2.1</span><span>4 nguyên tắc cốt lõi</span></a></li>
+            </ul>
+          </details>
+
+          <details class="toc-chapter" open>
+            <summary class="toc-chapter__head">
+              <span class="toc-num">3.</span>
+              <span class="toc-label">Ma trận kết nối Mini-app</span>
+              <svg class="toc-chapter__caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <ul class="toc-list toc-list--l2">
+              <li><a class="toc-item" href="#sec-3-sim"><span class="toc-num">3.1</span><span>Bộ mô phỏng công thức</span></a></li>
+              <li><a class="toc-item" href="#sec-3-matrix"><span class="toc-num">3.2</span><span>Bảng ma trận 2 chiều</span></a></li>
+              <li><a class="toc-item" href="#sec-3-detail"><span class="toc-num">3.3</span><span>Chi tiết từng trường hợp</span></a></li>
+            </ul>
+          </details>
+        </nav>
+      </div>
+
+      <div class="sidebar__foot">
+        <div class="progress-meta">
+          <span>Tiến độ đọc</span>
+          <span id="progressText">1 / 8</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main">
+      <div class="container">
+        <section class="hero">
+          <div class="hero__eyebrow">Nguồn: docs/superapp/release-workflow-and-env-matrix.md · ~5 phút đọc</div>
+          <h1>Quy Trình Phát Triển &amp; Ma Trận Môi Trường Superapp</h1>
+          <p>Chuẩn hóa vòng đời nhánh Git từ <strong>SIT</strong> → <strong>UAT</strong> → <strong>RC</strong> → <strong>Production</strong>, cùng nguyên tắc tách biệt giữa biến môi trường <code>.env</code> (Database / API) và chế độ build <code>__DEV__</code> (Local Dev Server vs Remote CDN) khi kết nối <strong>Host-app</strong> và <strong>Mini-app</strong>.</p>
+          <div class="hero__stats">
+            <span class="stat-pill"><strong>4</strong> Môi trường chính</span>
+            <span class="stat-pill"><strong>6</strong> Bước phát hành</span>
+            <span class="stat-pill"><strong>2×2</strong> Ma trận tương tác</span>
+          </div>
+        </section>
+
+        <!-- SECTION 1 -->
+        <div class="chapter-banner" id="sec-1-flow" data-toc data-title="1.1 Sơ đồ nhánh & môi trường">
+          <h2><span class="chapter-banner__num">01.</span>Quy Trình Phát Triển (Git Flow &amp; Environments)</h2>
+          <span class="chapter-banner__sub">Từ code local đến Google Play / Store</span>
+        </div>
+
+        <section class="card step-card">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.1 · Branch Promotion Flow</span>
+            <span class="kind kind--concept"><span class="kind__text">Diagram</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Luồng hợp nhất nhánh &amp; kích hoạt CI/CD</h3>
+            <p class="step-card__body">Các nhánh phát triển cá nhân được Tech Lead gom vào <code>integration/&lt;version&gt;</code> để tạo MR build <strong>SIT</strong> (<code>build/sit</code>), <strong>UAT</strong> (<code>build/uat</code>) và tách nhánh đóng băng tính năng <code>release/&lt;version&gt;</code>. Từ <code>release/&lt;version&gt;</code> tạo MR sang <strong>RC</strong> (<code>build/rc</code>); chỉ sau khi <strong>RC Approved</strong> mới merge lên <strong>Production</strong> (<code>main</code>). Nếu phát hiện bug ở RC, fix trên <code>release/&lt;version&gt;</code> rồi back-merge / cherry-pick ngược về <code>integration</code>.</p>
+            <div class="iso-stage">
+              <svg class="stage-svg" id="isoReleaseSvg" viewBox="0 0 960 530" role="img" aria-label="Sơ đồ 2.5D luồng phát triển: Dev, Integration, SIT, UAT, Release, RC và Production">
+                <defs>
+                  <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" />
+                  </pattern>
+                  <radialGradient id="grid-fade" cx="50%" cy="50%" r="50%">
+                    <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+                    <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                  </radialGradient>
+                  <mask id="grid-mask">
+                    <rect width="960" height="530" fill="url(#grid-fade)" />
+                  </mask>
+                  <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%">
+                    <feGaussianBlur stdDeviation="7" />
+                  </filter>
+                  <marker id="arrow-gate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 1 1 L 8 5 L 1 9 z" fill="#4c8a48" />
+                  </marker>
+                  <marker id="arrow-back" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                    <path d="M 1 1 L 8 5 L 1 9 z" fill="#9a7b69" />
+                  </marker>
+                </defs>
+                <g class="layer-floor" mask="url(#grid-mask)">
+                  <rect width="960" height="530" fill="url(#iso-grid)" />
+                </g>
+                <g id="isoShadows" filter="url(#iso-blur)"></g>
+                <g id="isoEnclosures"></g>
+                <g id="isoCables"></g>
+                <g id="isoNodes"></g>
+                <g id="isoPackets"></g>
+              </svg>
+              <div class="iso-stage-caption">
+                <span>Bấm vào bất kỳ khối giai đoạn nào để nhảy tới hướng dẫn chi tiết bên dưới.</span>
+                <div class="iso-legend">
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:var(--iso-slab-top);border:1px solid var(--iso-slab-right)"></span>Dev / Integration / Release</span>
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:var(--iso-group-a);border:1px solid var(--iso-group-stroke)"></span>CI Test (SIT/UAT)</span>
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:var(--iso-group-b);border:1px solid #b5843c"></span>RC (DB thật)</span>
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:var(--iso-accent-left)"></span>Production</span>
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:transparent;border:1.5px dashed #4c8a48"></span>Gate (RC Approved)</span>
+                  <span class="iso-legend__item"><span class="iso-legend__dot" style="background:transparent;border:1.5px dashed #9a7b69"></span>Back-merge fix</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Interactive 6-Stage Stepper -->
+        <div class="solver" id="sec-1-stages" data-toc data-title="1.2 Chi tiết 6 giai đoạn" style="margin-top:20px">
+          <div class="solver-goals">
+            <span class="solver-goals__title">Pipeline</span>
+            <div class="goals-list">
+              <div class="goal is-active is-done"><span class="goal__badge">✓</span><span>1.1 Dev</span></div>
+              <div class="goal"><span class="goal__badge">2</span><span>1.2 Integration</span></div>
+              <div class="goal"><span class="goal__badge">3</span><span>1.3 SIT Release</span></div>
+              <div class="goal"><span class="goal__badge">4</span><span>2. UAT</span></div>
+              <div class="goal"><span class="goal__badge">5</span><span>3. RC</span></div>
+              <div class="goal"><span class="goal__badge">6</span><span>4. Production</span></div>
+            </div>
+            <span class="solver-goals__count" data-solver-count>1/6</span>
+          </div>
+
+          <section class="card step-card" style="margin-bottom:0">
+            <header class="step-card__head">
+              <span class="step-card__count" data-solver-step-text>Step 1 of 6 · Release Pipeline</span>
+              <span class="kind kind--example"><span class="kind__text">Stage Guide</span></span>
+            </header>
+
+            <!-- Pane 1: 1.1 Dev -->
+            <div class="step-card__view solver-pane is-active" data-short="Dev">
+              <h3 class="step-card__title">Giai đoạn 1.1: Dev (SIT DEBUG)</h3>
+              <div class="step-card__body">
+                <p>Là giai đoạn <strong>các dev</strong> thực hiện code trên máy local bằng data mock hoặc data từ API for dev.</p>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mode</div><div class="stage-meta__val"><code>sitDebug</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Chạy bằng</div><div class="stage-meta__val">Dev server (Metro)</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mini-app</div><div class="stage-meta__val">Local server dev hoặc Remote CDN (theo biến <code>mode</code>)</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Dữ liệu</div><div class="stage-meta__val">Mock / API for Dev</div></div>
+                </div>
+                <p style="margin-top:12px"><strong>Nhánh làm việc:</strong> cá nhân của các thành viên hoặc nhánh theo feature, fix bug, chore:</p>
+                <ul>
+                  <li><code>dev_&lt;username&gt;/develop</code></li>
+                  <li><code>feat/&lt;version&gt;/&lt;name&gt;</code></li>
+                  <li><code>fix/&lt;name&gt;</code></li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Pane 2: 1.2 Integration -->
+            <div class="step-card__view solver-pane" data-short="Integration">
+              <h3 class="step-card__title">Giai đoạn 1.2: Tích hợp phiên bản</h3>
+              <div class="step-card__body">
+                <p>Là giai đoạn <strong>Tech Lead</strong> merge các nhánh <code>feat</code>, <code>fix bug</code> hay cập nhật từ các nhánh dev ở giai đoạn trước vào một nhánh duy nhất tổng hợp thành một phiên bản. Giai đoạn sau sẽ build dựa vào nhánh này. Dữ liệu và cách chạy ứng dụng giống hệt giai đoạn trước.</p>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Nhánh tổng hợp</div><div class="stage-meta__val"><code>integration/&lt;version&gt;</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Thao tác chính</div><div class="stage-meta__val">Merge <code>feat</code>, <code>fix</code>, <code>chore</code>...</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Dữ liệu &amp; Chạy app</div><div class="stage-meta__val">Giống Giai đoạn 1.1 (Dev)</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 3: 1.3 SIT Release -->
+            <div class="step-card__view solver-pane" data-short="SIT Release">
+              <h3 class="step-card__title">Giai đoạn 1.3: Kiểm thử tích hợp hệ thống (SIT RELEASE)</h3>
+              <div class="step-card__body">
+                <ul>
+                  <li><strong>Tech Lead</strong> tạo Merge Request deploy ra output <strong>APK (Android)</strong>, <strong>IPA (iOS)</strong> cho tester tiến hành test. Quá trình deploy được tự động CI bằng <strong>Jenkins / GitHub Actions</strong>.</li>
+                  <li><strong>Tester / QC</strong> kiểm tra ứng dụng bằng file APK được build và tài khoản test trong môi trường SIT.</li>
+                </ul>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Merge Request</div><div class="stage-meta__val"><code>integration/&lt;version&gt;</code> → <code>build/sit</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mode</div><div class="stage-meta__val"><code>sitRelease</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Host-app</div><div class="stage-meta__val">APK / IPA</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mini-app</div><div class="stage-meta__val">Bundle deploy trên server (CDN)</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 4: 2. UAT -->
+            <div class="step-card__view solver-pane" data-short="UAT">
+              <h3 class="step-card__title">Giai đoạn 2: UAT</h3>
+              <div class="step-card__body">
+                <ul>
+                  <li><strong>Tech Lead</strong> tạo Merge Request deploy ra output <strong>APK (Android)</strong>, <strong>IPA (iOS)</strong> cho tester tiến hành test trong môi trường UAT. Quá trình deploy được tự động CI bằng <strong>Jenkins / GitHub Actions</strong>.</li>
+                  <li><strong>Tester / QC</strong> kiểm tra ứng dụng bằng file APK và tài khoản test được cấp trong môi trường UAT.</li>
+                </ul>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Merge Request</div><div class="stage-meta__val"><code>integration/&lt;version&gt;</code> → <code>build/uat</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mode</div><div class="stage-meta__val"><code>uatRelease</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Host-app / Mini-app</div><div class="stage-meta__val">APK / IPA · Remote CDN</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Dữ liệu</div><div class="stage-meta__val">DB for test (ổn định hơn SIT, sát dữ liệu thật)</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 5: 3. RC -->
+            <div class="step-card__view solver-pane" data-short="RC">
+              <h3 class="step-card__title">Giai đoạn 3: RC — Kiểm thử tiền phát hành</h3>
+              <div class="step-card__body">
+                <ul>
+                  <li><strong>Tech Lead</strong> tạo nhánh <code>release/&lt;version&gt;</code> để <strong>đóng băng feature</strong> (không nhận thêm tính năng mới), sau đó tạo MR deploy ra APK/IPA.</li>
+                  <li><strong>Tester / QC</strong> kiểm tra ứng dụng một cách có kiểm soát và tuân thủ nghiêm ngặt do <strong>sử dụng DB thật</strong>.</li>
+                </ul>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Nhánh đóng băng</div><div class="stage-meta__val"><code>release/&lt;version&gt;</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Merge Request</div><div class="stage-meta__val"><code>release/&lt;version&gt;</code> → <code>build/rc</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mode &amp; Output</div><div class="stage-meta__val"><code>rcRelease</code> · APK / IPA / Google Store nội bộ</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Dữ liệu</div><div class="stage-meta__val">DB thật (Production)</div></div>
+                </div>
+                <div class="blk-callout is-warning" style="margin-top:12px">
+                  <div class="blk-callout__title">Lưu ý quan trọng &amp; xử lý bug ở RC</div>
+                  <p>Môi trường RC sử dụng dữ liệu <strong>DB thật</strong>; mọi thao tác kiểm thử phải có kiểm soát nghiêm ngặt. Nếu phát hiện bug ở RC, <strong>fix trực tiếp trên <code>release/&lt;version&gt;</code></strong> (rồi build lại <code>build/rc</code>) và sau khi phát hành lên <code>main</code> cần <strong>merge / cherry-pick ngược về <code>integration</code></strong> để tránh mất bugfix ở phiên bản sau.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pane 6: 4. Production -->
+            <div class="step-card__view solver-pane" data-short="Production">
+              <h3 class="step-card__title">Giai đoạn 4: Production</h3>
+              <div class="step-card__body">
+                <p>Khi bản <strong>RC đã được duyệt (RC Approved)</strong>, tiến hành tạo Release Merge Request từ <code>release/&lt;version&gt;</code> → <code>main</code> để phát hành chính thức.</p>
+                <div class="stage-meta">
+                  <div class="stage-meta__item"><div class="stage-meta__label">Merge Request</div><div class="stage-meta__val"><code>release/&lt;version&gt;</code> → <code>main</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Mode</div><div class="stage-meta__val"><code>productionRelease</code></div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Phân phối</div><div class="stage-meta__val">Google Play / App Store (Mini-app qua Remote CDN)</div></div>
+                  <div class="stage-meta__item"><div class="stage-meta__label">Dữ liệu</div><div class="stage-meta__val">DB thật (Production)</div></div>
+                </div>
+              </div>
+            </div>
+
+            <footer class="solver-bar">
+              <div class="stepper" data-stepper></div>
+              <div class="solver-nav">
+                <button class="btn" type="button" data-prev>Previous</button>
+                <button class="btn btn--primary" type="button" data-next>Next</button>
+              </div>
+            </footer>
+          </section>
+        </div>
+
+        <!-- Summary table -->
+        <section class="card step-card" id="sec-1-summary" data-toc data-title="1.3 Bảng tổng hợp nhanh" style="margin-top:20px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.3 · Quick Comparison</span>
+            <span class="kind kind--concept"><span class="kind__text">Reference</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Bảng tổng hợp các giai đoạn phát hành</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Giai đoạn</th>
+                    <th>Nhánh / MR</th>
+                    <th>Mode</th>
+                    <th>Host-app</th>
+                    <th>Mini-app</th>
+                    <th>Database</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1.1 Dev</strong></td>
+                    <td><code>dev_&lt;user&gt;/develop</code>, <code>feat/*</code>, <code>fix/*</code></td>
+                    <td><code>sitDebug</code></td>
+                    <td>Metro Dev Server</td>
+                    <td>Local hoặc CDN</td>
+                    <td>Mock / API Dev</td>
+                  </tr>
+                  <tr>
+                    <td><strong>1.2 Integration</strong></td>
+                    <td><code>integration/&lt;version&gt;</code></td>
+                    <td><code>sitDebug</code></td>
+                    <td>Metro Dev Server</td>
+                    <td>Local hoặc CDN</td>
+                    <td>Mock / API Dev</td>
+                  </tr>
+                  <tr>
+                    <td><strong>1.3 SIT Release</strong></td>
+                    <td><code>integration/*</code> → <code>build/sit</code></td>
+                    <td><code>sitRelease</code></td>
+                    <td>APK / IPA (CI)</td>
+                    <td>Remote CDN</td>
+                    <td>SIT DB</td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. UAT</strong></td>
+                    <td><code>integration/*</code> → <code>build/uat</code></td>
+                    <td><code>uatRelease</code></td>
+                    <td>APK / IPA (CI)</td>
+                    <td>Remote CDN</td>
+                    <td>UAT DB (sát thật)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. RC</strong></td>
+                    <td><code>release/*</code> → <code>build/rc</code></td>
+                    <td><code>rcRelease</code></td>
+                    <td>APK / IPA / Store nội bộ</td>
+                    <td>Remote CDN</td>
+                    <td>DB thật</td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Production</strong></td>
+                    <td><code>release/*</code> → <code>main</code></td>
+                    <td><code>productionRelease</code></td>
+                    <td>Google Play / App Store</td>
+                    <td>Remote CDN</td>
+                    <td>DB thật</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 1.4: Release / RC Bugfix & Back-merge -->
+        <section class="card step-card" id="sec-1-backmerge" data-toc data-title="1.4 Xử lý bug ở Release / RC" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 1.4 · Git Flow Best Practice</span>
+            <span class="kind kind--solution"><span class="kind__text">Hotfix / Back-merge</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Nhánh sửa lỗi khi đang ở Release / RC</h3>
+            <div class="step-card__body">
+              <p>Khi phát hiện bug ở giai đoạn kiểm thử <strong>RC</strong> (đã đóng băng feature trên <code>release/&lt;version&gt;</code>), thực hiện theo đúng 4 bước để không làm lọt feature mới và <strong>không mất bugfix ở phiên bản sau</strong>:</p>
+              <ol>
+                <li><strong>Fix trực tiếp trên <code>release/&lt;version&gt;</code></strong> (hoặc tách nhánh <code>fix/*</code> từ <code>release/&lt;version&gt;</code> rồi merge lại vào <code>release/&lt;version&gt;</code>) — tuyệt đối không kéo thêm feature mới từ <code>integration</code>.</li>
+                <li><strong>Build lại <code>build/rc</code></strong>: tạo MR <code>release/&lt;version&gt;</code> → <code>build/rc</code> để QC kiểm thử lại trên môi trường RC (DB thật).</li>
+                <li><strong>Phát hành lên <code>main</code></strong>: chỉ tạo Release MR <code>release/&lt;version&gt;</code> → <code>main</code> sau khi bản RC mới nhất đã <strong>RC Approved</strong>.</li>
+                <li><strong>Back-merge / Cherry-pick ngược về <code>integration</code> (hoặc <code>develop</code>)</strong>: đồng bộ toàn bộ commit fix quay lại nhánh tích hợp để tránh regression ở các bản phát hành tiếp theo.</li>
+              </ol>
+              <div class="blk blk-code-wrap" style="margin-top:12px">
+                <span class="blk-code__meta">bash</span>
+                <button class="blk-code__copy" type="button" aria-label="Copy command" data-copy="git checkout integration/v1.2.0
+git merge release/v1.2.0
+# Hoặc chỉ lấy đúng commit bugfix:
+# git cherry-pick <commit-hash>
+git push origin integration/v1.2.0"><span class="blk-code__copy-label">Copy</span></button>
+                <pre class="blk-code"><code><span class="tok-c"># Sau khi fix bug trên release/v1.2.0 và phát hành lên main</span>
+<span class="tok-f">git</span> checkout integration/v1.2.0
+<span class="tok-f">git</span> merge release/v1.2.0
+<span class="tok-c"># Hoặc chỉ lấy đúng commit bugfix:</span>
+<span class="tok-c"># git cherry-pick &lt;commit-hash&gt;</span>
+<span class="tok-f">git</span> push origin integration/v1.2.0</code></pre>
+              </div>
+              <div class="blk-callout is-tip" style="margin-top:12px">
+                <div class="blk-callout__title">Vì sao bắt buộc phải back-merge?</div>
+                <p>Nếu quên bước 4, các commit sửa lỗi sẽ chỉ nằm trên <code>release/&lt;version&gt;</code> và <code>main</code>. Khi team tạo bản build mới từ <code>integration</code> (hoặc <code>develop</code>), đúng lỗi cũ sẽ quay trở lại trên Production.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2 -->
+        <div class="chapter-banner" id="sec-2" data-toc data-title="2. Nguyên tắc .env & Build">
+          <h2><span class="chapter-banner__num">02.</span>Nguyên Tắc Môi Trường (<code>.env</code>) &amp; Chế Độ Build</h2>
+          <span class="chapter-banner__sub">Tách biệt hoàn toàn dữ liệu và cách nạp bundle</span>
+        </div>
+
+        <div class="principle-grid">
+          <article class="principle-card">
+            <div class="principle-card__num">1</div>
+            <h3>File <code>.env</code> quyết định loại Database</h3>
+            <p>Thông qua các biến cấu hình URL trong <code>.env</code> (<code>sit</code>, <code>uat</code>, <code>rc</code>, <code>production</code>), ứng dụng quyết định kết nối tới <strong>Database / API Server</strong> nào cũng như địa chỉ <strong>Remote CDN</strong> tương ứng.</p>
+          </article>
+          <article class="principle-card">
+            <div class="principle-card__num">2</div>
+            <h3><code>Debug / Release</code> (<code>__DEV__</code>) quyết định cách chạy</h3>
+            <p><strong>Debug</strong> (<code>__DEV__ === true</code>) cho phép dùng Local Dev Server hoặc kết hợp điều kiện <code>mode</code>. <strong>Release</strong> (<code>__DEV__ === false</code>) chạy độc lập bằng APK / IPA và tải mini-app từ Remote CDN.</p>
+          </article>
+          <article class="principle-card">
+            <div class="principle-card__num">3</div>
+            <h3>Dev Server không ảnh hưởng DB UAT / Prod</h3>
+            <p>Local Dev Server chỉ biên dịch và cung cấp JS bundle để Hot Reload / Debug. Ví dụ chạy <code>uatDebug</code> bằng Dev Server thì ứng dụng <strong>vẫn gọi thẳng DB UAT</strong> theo URL trong <code>.env</code>.</p>
+          </article>
+          <article class="principle-card">
+            <div class="principle-card__num">4</div>
+            <h3>Chế độ <code>Release</code> luôn dùng Remote CDN</h3>
+            <p>Khi Host-app được đóng gói Release (<code>sitRelease</code>, <code>uatRelease</code>, <code>rcRelease</code>, <code>productionRelease</code> → <code>__DEV__ === false</code>), bất kể <code>mode</code> là gì, app <strong>luôn gọi mini-app qua Remote CDN</strong>.</p>
+          </article>
+        </div>
+
+        <!-- SECTION 3 -->
+        <div class="chapter-banner" id="sec-3-sim" data-toc data-title="3.1 Bộ mô phỏng công thức">
+          <h2><span class="chapter-banner__num">03.</span>Bảng Tương Quan Lựa Chọn Kết Nối Mini-App</h2>
+          <span class="chapter-banner__sub">Công thức: <code>if (__DEV__ &amp;&amp; mode === 'develop')</code></span>
+        </div>
+
+        <section class="sim-panel">
+          <div class="sim-controls">
+            <div>
+              <div class="sim-group__label">1. Chế độ Build Host-App</div>
+              <div class="sim-btns">
+                <button class="sim-btn is-active" type="button" data-sim-build="debug">Debug<small>__DEV__ = true</small></button>
+                <button class="sim-btn" type="button" data-sim-build="release">Release<small>__DEV__ = false</small></button>
+              </div>
+            </div>
+            <div>
+              <div class="sim-group__label">2. Cấu hình <code>mode</code> Mini-App</div>
+              <div class="sim-btns">
+                <button class="sim-btn is-active" type="button" data-sim-mode="develop">develop<small>mode === 'develop'</small></button>
+                <button class="sim-btn" type="button" data-sim-mode="production">production / release<small>mode !== 'develop'</small></button>
+              </div>
+            </div>
+          </div>
+          <div class="sim-result" id="simResult">
+            <div class="sim-expr"><code>(__DEV__ &amp;&amp; mode === 'develop')</code> → <strong>true &amp;&amp; true === true</strong></div>
+            <span class="sim-badge sim-badge--local" id="simBadge">Local Dev Server</span>
+            <div class="sim-context" id="simContext">Dev đang trực tiếp viết code và sửa nóng (Hot Reload) cho chính Mini-app đó trên máy local (vd: <code>http://localhost:9005</code>).</div>
+          </div>
+        </section>
+
+        <!-- 3.2 Quick 2D Matrix -->
+        <section class="card step-card" id="sec-3-matrix" data-toc data-title="3.2 Bảng ma trận 2 chiều">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.1.A · Quick 2D Matrix</span>
+            <span class="kind kind--concept"><span class="kind__text">Matrix</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Bảng ma trận nhanh (2 chiều)</h3>
+            <div class="table-wrap">
+              <table class="data-table matrix-table">
+                <thead>
+                  <tr>
+                    <th>Cấu hình <code>mode</code> Mini-App \ Build Host-App</th>
+                    <th><code>Debug</code> (<code>__DEV__ = true</code>)<br/><small style="font-weight:400;color:var(--ink-muted)">Chạy bằng Metro Dev Server</small></th>
+                    <th><code>Release</code> (<code>__DEV__ = false</code>)<br/><small style="font-weight:400;color:var(--ink-muted)">Đóng gói thành APK / IPA</small></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><code>mode = develop</code></strong><br/><small style="color:var(--ink-muted)">Đang phát triển</small></td>
+                    <td id="cell-debug-develop" class="is-highlighted"><strong>Local Dev Server</strong><br/><small>VD: <code>http://localhost:9005</code></small></td>
+                    <td id="cell-release-develop"><strong>Remote CDN</strong><br/><small>Tải bundle từ Server CDN</small></td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>mode = production / release</code></strong><br/><small style="color:var(--ink-muted)">Đã đóng gói</small></td>
+                    <td id="cell-debug-production"><strong>Remote CDN</strong><br/><small>Tải bundle từ Server CDN</small></td>
+                    <td id="cell-release-production"><strong>Remote CDN</strong><br/><small>Tải bundle từ Server CDN</small></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3.3 Detailed Table -->
+        <section class="card step-card" id="sec-3-detail" data-toc data-title="3.3 Chi tiết từng trường hợp" style="margin-top:16px">
+          <header class="step-card__head">
+            <span class="step-card__count">Section 2.1.B · Detailed Cases</span>
+            <span class="kind kind--example"><span class="kind__text">Scenarios</span></span>
+          </header>
+          <div class="step-card__view">
+            <h3 class="step-card__title">Bảng chi tiết từng trường hợp sử dụng thực tế</h3>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Chế độ Build Host-App</th>
+                    <th><code>__DEV__</code></th>
+                    <th><code>mode</code> Mini-app</th>
+                    <th>Kết quả biểu thức</th>
+                    <th>Cách kết nối</th>
+                    <th>Ngữ cảnh thực tế</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong><code>Debug</code></strong> (vd: <code>sitDebug</code>)</td>
+                    <td><code>true</code></td>
+                    <td><code>develop</code></td>
+                    <td><code>true</code></td>
+                    <td><strong>Local Dev Server</strong><br/>(<code>localhost:9005...</code>)</td>
+                    <td>Dev đang trực tiếp viết code và sửa nóng (Hot Reload) cho chính Mini-app đó trên máy local.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>Debug</code></strong> (vd: <code>sitDebug</code>)</td>
+                    <td><code>true</code></td>
+                    <td><code>production</code> / <code>release</code></td>
+                    <td><code>false</code></td>
+                    <td><strong>Remote CDN</strong></td>
+                    <td>Chạy Host-app Debug, nhưng Mini-app này không cần sửa code nên lấy thẳng từ CDN để đỡ bật thêm terminal.</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>Release</code></strong> (vd: <code>sitRelease</code>, <code>uatRelease</code>)</td>
+                    <td><code>false</code></td>
+                    <td><code>develop</code></td>
+                    <td><code>false</code></td>
+                    <td><strong>Remote CDN</strong></td>
+                    <td>Bản APK/IPA xuất cho Tester kiểm thử (dù <code>mode</code> đang để <code>develop</code>, vì đã đóng gói APK nên bắt buộc lấy từ CDN).</td>
+                  </tr>
+                  <tr>
+                    <td><strong><code>Release</code></strong> (vd: <code>rcRelease</code>, <code>productionRelease</code>)</td>
+                    <td><code>false</code></td>
+                    <td><code>production</code> / <code>release</code></td>
+                    <td><code>false</code></td>
+                    <td><strong>Remote CDN</strong></td>
+                    <td>Bản APK/IPA phát hành cho UAT/RC/Production trên Store, 100% tải từ Remote CDN.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <footer class="site-footer">
+          <span>Nguồn: <code>docs/superapp/release-workflow-and-env-matrix.md</code></span>
+          <span>Visualized with <strong>doc-to-visual-site</strong></span>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- Search Modal -->
+  <div class="search-modal" id="searchModal" role="dialog" aria-modal="true" aria-label="Tìm kiếm nội dung">
+    <div class="search-dialog">
+      <div class="search-dialog__bar">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="search-dialog__input" id="searchInput" type="search" placeholder="Tìm giai đoạn, nhánh hoặc biến (vd: sitRelease, uat, __DEV__)..." />
+        <button class="icon-btn" type="button" id="searchClose" style="height:28px;font-size:12px">Esc</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* 2.5D Isometric Release Pipeline Engine (OS Visualized pattern) */
+      const NS = "http://www.w3.org/2000/svg";
+      function el(tag, attrs = {}, parent = null) {
+        const n = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+        if (parent) parent.appendChild(n);
+        return n;
+      }
+
+      const isoShadows = document.getElementById("isoShadows");
+      const isoEnclosures = document.getElementById("isoEnclosures");
+      const isoCables = document.getElementById("isoCables");
+      const isoNodes = document.getElementById("isoNodes");
+      const isoPackets = document.getElementById("isoPackets");
+
+      // Isometric slab helper centered at (cx, cy)
+      function isoSlab(cx, cy, rx, ry, h) {
+        const top = `${cx},${cy - ry - h} ${cx + rx},${cy - h} ${cx},${cy + ry - h} ${cx - rx},${cy - h}`;
+        const left = `${cx - rx},${cy - h} ${cx},${cy + ry - h} ${cx},${cy + ry} ${cx - rx},${cy}`;
+        const right = `${cx},${cy + ry - h} ${cx + rx},${cy - h} ${cx + rx},${cy} ${cx},${cy + ry}`;
+        return { top, left, right };
+      }
+
+      const STAGES = [
+        {
+          id: "dev", stepIdx: 0, cx: 98, cy: 265, rx: 64, ry: 32, h: 20,
+          tag: "1.1 · LOCAL", title: "Dev", sub: "sitDebug · feat/fix",
+          colors: ["var(--iso-slab-top)", "var(--iso-slab-left)", "var(--iso-slab-right)"],
+          // chip: true
+        },
+        {
+          id: "int", stepIdx: 1, cx: 288, cy: 265, rx: 66, ry: 33, h: 22,
+          tag: "1.2 · MERGE", title: "Integration", sub: "integration/<ver>",
+          colors: ["var(--iso-slab-top)", "var(--iso-slab-left)", "var(--iso-slab-right)"],
+          // chip: true
+        },
+        {
+          id: "sit", stepIdx: 2, cx: 500, cy: 145, rx: 64, ry: 30, h: 22,
+          tag: "1.3 · CI", title: "SIT Release", sub: "build/sit · sitRelease",
+          colors: ["#dde7f7", "#c4d4ee", "#aabee0"],
+          darkColors: ["#2d3b52", "#243044", "#1b2536"],
+          chip: false
+        },
+        {
+          id: "uat", stepIdx: 3, cx: 500, cy: 275, rx: 64, ry: 30, h: 22,
+          tag: "2 · CI", title: "UAT", sub: "build/uat · uatRelease",
+          colors: ["#dde7f7", "#c4d4ee", "#aabee0"],
+          darkColors: ["#2d3b52", "#243044", "#1b2536"],
+          chip: false
+        },
+        {
+          id: "rel", stepIdx: 4, cx: 550, cy: 418, rx: 66, ry: 32, h: 22,
+          tag: "FREEZE", title: "Release", sub: "release/<version>",
+          colors: ["var(--iso-slab-top)", "var(--iso-slab-left)", "var(--iso-slab-right)"],
+          chip: false
+        },
+        {
+          id: "rc", stepIdx: 4, cx: 815, cy: 398, rx: 66, ry: 32, h: 24,
+          tag: "3 · DB THẬT", title: "RC", sub: "build/rc · rcRelease",
+          colors: ["#f4e2c2", "#e4cd9e", "#cfb582"],
+          darkColors: ["#4a3c24", "#3b2f1c", "#2e2415"],
+          chip: false
+        },
+        {
+          id: "prod", stepIdx: 5, cx: 815, cy: 195, rx: 68, ry: 34, h: 28,
+          tag: "4 · LIVE", title: "Production", sub: "main · Play / App Store",
+          colors: ["var(--iso-accent-top)", "var(--iso-accent-left)", "var(--iso-accent-right)"],
+          accentText: true,
+          chip: false
+        }
+      ];
+
+      const CABLES = [
+        { from: "dev", to: "int", d: "M 162 246 L 222 246", label: "merge", bg: "#f4cd85", fg: "#2a221d", w: 52 },
+        { from: "int", to: "sit", d: "M 322 232 Q 374 172 444 134", label: "MR sit", bg: "#e9946d", fg: "#2a221d", w: 52 },
+        { from: "int", to: "uat", d: "M 354 252 L 436 258", label: "MR uat", bg: "#e9946d", fg: "#2a221d", w: 54 },
+        { from: "int", to: "rel", d: "M 334 294 Q 385 370 484 404", label: "branch", bg: "#3f7f86", fg: "#ffffff", w: 54 },
+        { from: "rel", to: "rc", d: "M 616 400 L 749 384", label: "MR rc", bg: "#e9946d", fg: "#2a221d", w: 50 },
+        { from: "rel", to: "prod", d: "M 600 384 Q 686 310 755 210", label: "MR main", bg: "#4c8a48", fg: "#ffffff", w: 62 }
+      ];
+
+      let pktAnimId = null;
+      const nodeEls = new Map();
+
+      function renderIsoPipeline() {
+        if (!isoNodes) return;
+        const dark = document.documentElement.dataset.theme === "dark";
+        [isoShadows, isoEnclosures, isoCables, isoNodes, isoPackets].forEach((g) => (g.innerHTML = ""));
+        nodeEls.clear();
+
+        // Translucent enclosure behind SIT + UAT
+        el("rect", {
+          x: 416, y: 54, width: 168, height: 282, rx: 18,
+          fill: "var(--iso-group-a)", stroke: "var(--iso-group-stroke)",
+          "stroke-width": 1.3, "stroke-dasharray": "6 4"
+        }, isoEnclosures);
+        const grpLbl = el("text", {
+          x: 500, y: 74, "text-anchor": "middle",
+          fill: "var(--iso-group-stroke)",
+          style: "font-family:var(--font-sans);font-size:11px;font-weight:700;letter-spacing:0.06em"
+        }, isoEnclosures);
+        grpLbl.textContent = "CI / CD TEST";
+
+        // 3-layer beveled cables
+        const cablePaths = [];
+        CABLES.forEach((c) => {
+          const g = el("g", { class: "link link--wire" }, isoCables);
+          el("path", { d: c.d, class: "w1" }, g);
+          const main = el("path", { d: c.d, class: "w2" }, g);
+          el("path", { d: c.d, class: "w3" }, g);
+          cablePaths.push({ ...c, path: main });
+        });
+
+        // Dashed Gate Line: RC Approved -> Production (condition before MR main)
+        const gateG = el("g", { class: "link link--gate" }, isoCables);
+        const gateD = "M 815 338 L 815 246";
+        el("path", { d: gateD, class: "ln-under" }, gateG);
+        el("path", { d: gateD, class: "ln", "marker-end": "url(#arrow-gate)" }, gateG);
+        const gatePill = el("g", { transform: "translate(815,294)" }, isoPackets);
+        el("rect", {
+          x: -44, y: -11, width: 88, height: 22, rx: 11,
+          fill: dark ? "#243424" : "#e4f0e2", stroke: dark ? "#8fd18b" : "#4c8a48", "stroke-width": 1.3
+        }, gatePill);
+        const gateTxt = el("text", {
+          x: 0, y: 0.5, "text-anchor": "middle", "dominant-baseline": "central",
+          fill: dark ? "#a3d59e" : "#2f5f32",
+          style: "font-family:var(--font-sans);font-size:10.5px;font-weight:700"
+        }, gatePill);
+        gateTxt.textContent = "RC Approved";
+
+        // Dashed Back-merge Line: release/<version> bugfix -> integration/<version>
+        const backG = el("g", { class: "link link--back" }, isoCables);
+        const backD = "M 500 444 Q 332 505 288 326";
+        el("path", { d: backD, class: "ln-under" }, backG);
+        el("path", { d: backD, class: "ln", "marker-end": "url(#arrow-back)" }, backG);
+        const backPill = el("g", { transform: "translate(362,462)" }, isoPackets);
+        el("rect", {
+          x: -74, y: -11, width: 148, height: 22, rx: 11,
+          fill: dark ? "#2d2522" : "#f8e9dd", stroke: dark ? "#c4a48f" : "#9a7b69", "stroke-width": 1.2
+        }, backPill);
+        const backTxt = el("text", {
+          x: 0, y: 0.5, "text-anchor": "middle", "dominant-baseline": "central",
+          fill: dark ? "#e5d5c8" : "#5e4638",
+          style: "font-family:var(--font-sans);font-size:10.5px;font-weight:700"
+        }, backPill);
+        backTxt.textContent = "back-merge fix (cherry-pick)";
+
+        // Draw stage slabs
+        STAGES.forEach((s) => {
+          // Soft floor shadow
+          el("ellipse", {
+            cx: s.cx, cy: s.cy + s.ry * 0.5 + 8,
+            rx: s.rx * 0.92, ry: s.ry * 0.72,
+            fill: dark ? "#000000" : "#7a4a2a",
+            opacity: dark ? 0.42 : 0.14
+          }, isoShadows);
+
+          const g = el("g", { class: "iso-node", role: "button", tabindex: "0", "aria-label": s.title }, isoNodes);
+          const pts = isoSlab(s.cx, s.cy, s.rx, s.ry, s.h);
+          const pal = (dark && s.darkColors) ? s.darkColors : s.colors;
+
+          // Arrival ping ring
+          el("ellipse", {
+            class: "ping-ring",
+            cx: s.cx, cy: s.cy - s.h,
+            rx: s.rx + 12, ry: s.ry + 8
+          }, g);
+
+          // 3 faces of isometric slab
+          el("polygon", { points: pts.left, fill: pal[1], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)", "stroke-width": 0.6 }, g);
+          el("polygon", { points: pts.right, fill: pal[2], stroke: dark ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.08)", "stroke-width": 0.6 }, g);
+          el("polygon", { points: pts.top, fill: pal[0], stroke: dark ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.65)", "stroke-width": 0.8 }, g);
+
+          // Tiny hardware/terminal accent bar on local nodes
+          // (removed: overlapped with "Dev" / "Integration" titles)
+
+          // Top title text
+          const topY = s.cy - s.h - 4;
+          const titleFill = s.accentText ? "#ffffff" : "var(--ink-strong)";
+          const tagFill = s.accentText ? "rgba(255,255,255,0.88)" : "var(--ink-meta)";
+
+          const tag = el("text", {
+            x: s.cx, y: topY - 12, "text-anchor": "middle",
+            fill: tagFill,
+            style: "font-family:var(--font-sans);font-size:10px;font-weight:700;letter-spacing:0.06em"
+          }, g);
+          tag.textContent = s.tag;
+
+          const t = el("text", {
+            x: s.cx, y: topY + 6, "text-anchor": "middle",
+            fill: titleFill,
+            style: "font-family:var(--font-sans);font-size:14.5px;font-weight:700"
+          }, g);
+          t.textContent = s.title;
+
+          // Sub-label beneath slab
+          const sub = el("text", {
+            x: s.cx, y: s.cy + s.ry + 16, "text-anchor": "middle",
+            fill: "var(--ink-muted)",
+            style: "font-family:var(--font-mono);font-size:10.5px;font-weight:600"
+          }, g);
+          sub.textContent = s.sub;
+
+          const jumpToStage = () => {
+            const stageSolver = document.getElementById("sec-1-stages");
+            const pill = stageSolver?.querySelectorAll(".stepper__pill")[s.stepIdx];
+            if (pill) pill.click();
+            stageSolver?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          };
+          g.addEventListener("click", jumpToStage);
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); jumpToStage(); }
+          });
+          nodeEls.set(s.id, g);
+        });
+
+        // Traveling packet pills
+        const pkts = cablePaths.map((cp, idx) => {
+          const g = el("g", { class: "pkt" }, isoPackets);
+          el("rect", {
+            x: -cp.w / 2, y: -10, width: cp.w, height: 20, rx: 10,
+            fill: cp.bg, stroke: dark ? "#211e1c" : "#ffffff", "stroke-width": 1.6
+          }, g);
+          const lbl = el("text", { x: 0, y: 0.5, fill: cp.fg }, g);
+          lbl.textContent = cp.label;
+          return { g, path: cp.path, to: cp.to, len: cp.path.getTotalLength(), offset: idx / cablePaths.length, lastPing: 0 };
+        });
+
+        const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (pktAnimId) cancelAnimationFrame(pktAnimId);
+
+        function positionPacket(p, t) {
+          const pt = p.path.getPointAtLength(t * p.len);
+          p.g.setAttribute("transform", `translate(${pt.x.toFixed(1)},${pt.y.toFixed(1)})`);
+        }
+
+        if (reduced) {
+          pkts.forEach((p) => positionPacket(p, 0.5));
+        } else {
+          const start = performance.now();
+          const duration = 3600;
+          function tick(now) {
+            const base = ((now - start) % duration) / duration;
+            pkts.forEach((p) => {
+              const t = (base + p.offset) % 1;
+              positionPacket(p, t);
+              if (t > 0.94 && now - p.lastPing > 1800) {
+                p.lastPing = now;
+                const dest = nodeEls.get(p.to);
+                if (dest) {
+                  dest.classList.remove("is-pinged");
+                  void dest.offsetWidth;
+                  dest.classList.add("is-pinged");
+                }
+              }
+            });
+            pktAnimId = requestAnimationFrame(tick);
+          }
+          pktAnimId = requestAnimationFrame(tick);
+        }
+      }
+
+      /* 1. Theme Switcher */
+      const root = document.documentElement;
+      const themeToggle = document.getElementById("themeToggle");
+      const iconSun = document.getElementById("themeIconSun");
+      const iconMoon = document.getElementById("themeIconMoon");
+
+      function applyTheme(theme) {
+        root.dataset.theme = theme;
+        localStorage.setItem("release-workflow-theme", theme);
+        const isDark = theme === "dark";
+        iconSun.style.display = isDark ? "block" : "none";
+        iconMoon.style.display = isDark ? "none" : "block";
+        renderIsoPipeline();
+      }
+      const savedTheme = localStorage.getItem("release-workflow-theme") || "light";
+      root.dataset.theme = savedTheme;
+      iconSun.style.display = savedTheme === "dark" ? "block" : "none";
+      iconMoon.style.display = savedTheme === "dark" ? "none" : "block";
+      themeToggle.addEventListener("click", () => applyTheme(root.dataset.theme === "dark" ? "light" : "dark"));
+      renderIsoPipeline();
+
+      /* 2. Sidebar Drawer */
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebarBackdrop");
+      const menuToggle = document.getElementById("menuToggle");
+      function setDrawer(open) {
+        sidebar.classList.toggle("is-open", open);
+        backdrop.classList.toggle("is-open", open);
+        menuToggle.setAttribute("aria-expanded", String(open));
+      }
+      menuToggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("is-open")));
+      backdrop.addEventListener("click", () => setDrawer(false));
+      document.querySelectorAll(".toc-item").forEach((a) => {
+        a.addEventListener("click", () => { if (window.innerWidth <= 899.98) setDrawer(false); });
+      });
+
+      /* 3. Scroll-Spy TOC & Progress */
+      const tocLinks = [...document.querySelectorAll(".toc-item[href^='#']")];
+      const progressText = document.getElementById("progressText");
+      const progressFill = document.getElementById("progressFill");
+      const targets = tocLinks.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+      function setActiveToc(id) {
+        let activeIdx = 0;
+        tocLinks.forEach((a, i) => {
+          const match = a.getAttribute("href") === `#${id}`;
+          a.classList.toggle("is-active", match);
+          if (match) activeIdx = i;
+        });
+        progressText.textContent = `${activeIdx + 1} / ${tocLinks.length}`;
+        progressFill.style.width = `${Math.round(((activeIdx + 1) / tocLinks.length) * 100)}%`;
+      }
+      if ("IntersectionObserver" in window && targets.length) {
+        const io = new IntersectionObserver((entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length) setActiveToc(visible[0].target.id);
+        }, { rootMargin: "-76px 0px -65% 0px", threshold: 0 });
+        targets.forEach((el) => io.observe(el));
+      }
+      setActiveToc("sec-1-flow");
+
+      /* 4. Step-by-Step Pipeline */
+      document.querySelectorAll(".solver").forEach((solver) => {
+        const panes = [...solver.querySelectorAll(".solver-pane")];
+        const goals = [...solver.querySelectorAll(".goal")];
+        const countEl = solver.querySelector("[data-solver-count]");
+        const stepTextEl = solver.querySelector("[data-solver-step-text]");
+        const stepperEl = solver.querySelector("[data-stepper]");
+        const prevBtn = solver.querySelector("[data-prev]");
+        const nextBtn = solver.querySelector("[data-next]");
+        const visited = new Set([0]);
+        let current = 0;
+
+        const pills = panes.map((pane, idx) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "stepper__pill";
+          b.innerHTML = `<span>${idx + 1}</span><span class="stepper__label">${pane.dataset.short || ""}</span>`;
+          b.addEventListener("click", () => go(idx));
+          stepperEl.appendChild(b);
+          return b;
+        });
+        goals.forEach((g, idx) => {
+          g.style.cursor = "pointer";
+          g.addEventListener("click", () => go(idx));
+        });
+
+        function render() {
+          panes.forEach((p, i) => p.classList.toggle("is-active", i === current));
+          goals.forEach((g, i) => {
+            g.classList.toggle("is-active", i === current);
+            const done = visited.has(i);
+            g.classList.toggle("is-done", done);
+            g.querySelector(".goal__badge").textContent = done ? "✓" : String(i + 1);
+          });
+          pills.forEach((p, i) => {
+            p.classList.toggle("is-active", i === current);
+            p.classList.toggle("is-done", visited.has(i) && i !== current);
+          });
+          if (countEl) countEl.textContent = `${visited.size}/${panes.length}`;
+          if (stepTextEl) stepTextEl.textContent = `Step ${current + 1} of ${panes.length} · Release Pipeline`;
+          prevBtn.disabled = current === 0;
+          nextBtn.disabled = current === panes.length - 1;
+        }
+        function go(idx) {
+          current = Math.max(0, Math.min(panes.length - 1, idx));
+          visited.add(current);
+          render();
+        }
+        prevBtn.addEventListener("click", () => go(current - 1));
+        nextBtn.addEventListener("click", () => go(current + 1));
+        document.addEventListener("keydown", (e) => {
+          if (e.target.matches("input, textarea, select") || document.getElementById("searchModal").classList.contains("is-open")) return;
+          if (e.key === "ArrowLeft" && current > 0) go(current - 1);
+          if (e.key === "ArrowRight" && current < panes.length - 1) go(current + 1);
+        });
+        render();
+      });
+
+      /* 5. Quick-Copy */
+      document.addEventListener("click", async (e) => {
+        const btn = e.target.closest(".blk-code__copy");
+        if (!btn) return;
+        const text = btn.dataset.copy ?? btn.closest(".blk-code-wrap")?.querySelector("code")?.textContent?.trim() ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = Object.assign(document.createElement("textarea"), { value: text });
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+        }
+        const label = btn.querySelector(".blk-code__copy-label");
+        btn.classList.add("is-copied");
+        if (label) label.textContent = "Copied";
+        setTimeout(() => { btn.classList.remove("is-copied"); if (label) label.textContent = "Copy"; }, 1600);
+      });
+
+      /* 6. Interactive Matrix Simulator */
+      let simBuild = "debug";
+      let simMode = "develop";
+      const contexts = {
+        "debug-develop": "Dev đang trực tiếp viết code và sửa nóng (Hot Reload) cho chính Mini-app đó trên máy local (vd: http://localhost:9005).",
+        "debug-production": "Đang chạy Host-app Debug, nhưng Mini-app này không cần sửa code nên lấy thẳng từ CDN để đỡ phải bật thêm terminal.",
+        "release-develop": "Bản APK/IPA xuất cho Tester kiểm thử (dù biến mode đang để develop, nhưng vì đã đóng gói APK nên bắt buộc lấy từ CDN).",
+        "release-production": "Bản APK/IPA phát hành cho UAT/RC/Production trên Store, 100% tải từ Remote CDN."
+      };
+      function updateSim() {
+        const isDev = simBuild === "debug";
+        const isModeDev = simMode === "develop";
+        const isLocal = isDev && isModeDev;
+        const exprEl = document.querySelector(".sim-expr");
+        const badgeEl = document.getElementById("simBadge");
+        const ctxEl = document.getElementById("simContext");
+        exprEl.innerHTML = `<code>(__DEV__ &amp;&amp; mode === 'develop')</code> → <strong>${isDev} &amp;&amp; ${isModeDev} === ${isLocal}</strong>`;
+        badgeEl.textContent = isLocal ? "Local Dev Server" : "Remote CDN";
+        badgeEl.className = "sim-badge " + (isLocal ? "sim-badge--local" : "sim-badge--cdn");
+        ctxEl.textContent = contexts[`${simBuild}-${simMode}`];
+        document.querySelectorAll(".matrix-table td.is-highlighted").forEach((td) => td.classList.remove("is-highlighted"));
+        const activeCell = document.getElementById(`cell-${simBuild}-${simMode}`);
+        if (activeCell) activeCell.classList.add("is-highlighted");
+      }
+      document.querySelectorAll("[data-sim-build]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-sim-build]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          simBuild = btn.dataset.simBuild;
+          updateSim();
+        });
+      });
+      document.querySelectorAll("[data-sim-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("[data-sim-mode]").forEach((b) => b.classList.remove("is-active"));
+          btn.classList.add("is-active");
+          simMode = btn.dataset.simMode;
+          updateSim();
+        });
+      });
+
+      /* 6. Search Modal (Ctrl + K) */
+      const searchModal = document.getElementById("searchModal");
+      const searchInput = document.getElementById("searchInput");
+      const searchResults = document.getElementById("searchResults");
+      const searchItems = [...document.querySelectorAll("[data-toc]")].map((el) => ({
+        id: el.id,
+        title: el.dataset.title || el.textContent.trim().slice(0, 60),
+        text: el.textContent.toLowerCase()
+      }));
+      function renderSearch(q = "") {
+        const query = q.trim().toLowerCase();
+        const filtered = query ? searchItems.filter((it) => it.title.toLowerCase().includes(query) || it.text.includes(query)) : searchItems;
+        searchResults.innerHTML = filtered.length
+          ? filtered.map((it) => `<a class="search-item" href="#${it.id}"><span>${it.title}</span></a>`).join("")
+          : `<div style="padding:14px;color:var(--ink-muted);font-size:13px">Không tìm thấy mục phù hợp.</div>`;
+        searchResults.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeSearch));
+      }
+      function openSearch() {
+        searchModal.classList.add("is-open");
+        renderSearch(searchInput.value);
+        setTimeout(() => searchInput.focus(), 40);
+      }
+      function closeSearch() { searchModal.classList.remove("is-open"); }
+      document.getElementById("searchTrigger").addEventListener("click", openSearch);
+      document.getElementById("searchClose").addEventListener("click", closeSearch);
+      searchModal.addEventListener("click", (e) => { if (e.target === searchModal) closeSearch(); });
+      searchInput.addEventListener("input", () => renderSearch(searchInput.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); }
+        if (e.key === "Escape") closeSearch();
+      });
+    })();
+  </script>
+</body>
+</html>
