@@ -58,9 +58,18 @@
 
       --scroll-thumb: #e8d6ca;
 
+      --iso-slab-top: #ece7e1;
+      --iso-slab-left: #ded7cf;
+      --iso-slab-right: #cfc7be;
+      --iso-chip: #2d2b2a;
       --iso-accent-top: #e89167;
       --iso-accent-left: #cf7b57;
       --iso-accent-right: #b86744;
+      --iso-group-stroke: #5b82b8;
+      --iso-group-a: rgba(186, 198, 232, 0.36);
+      --iso-group-b: rgba(235, 206, 152, 0.36);
+      --iso-pill-fg: #1d8a8a;
+      --iso-pill-bg: #d9f2f0;
 
       --r-sm: 9px;
       --r-code: 11px;
@@ -122,9 +131,18 @@
 
       --scroll-thumb: #3a3330;
 
+      --iso-slab-top: #383330;
+      --iso-slab-left: #2e2a27;
+      --iso-slab-right: #24211f;
+      --iso-chip: #161413;
       --iso-accent-top: #d6744a;
       --iso-accent-left: #b45a35;
       --iso-accent-right: #944628;
+      --iso-group-stroke: #7da2d4;
+      --iso-group-a: rgba(114, 138, 196, 0.22);
+      --iso-group-b: rgba(209, 168, 102, 0.22);
+      --iso-pill-fg: #5fd0cb;
+      --iso-pill-bg: #1b3837;
 
       --backdrop: rgba(0, 0, 0, 0.56);
     }
@@ -676,6 +694,101 @@
       background: rgba(120, 190, 120, 0.16);
     }
 
+    /* 2.5D Isometric Stage */
+    .iso-stage-wrap {
+      margin-top: 16px;
+      padding: 16px;
+      border: 1.5px solid var(--card-line);
+      border-radius: var(--r-lg);
+      background: var(--bg);
+    }
+    .iso-stage {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+    .iso-node {
+      cursor: pointer;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .iso-node.is-dim { opacity: 0.34; }
+    .iso-node:hover { opacity: 1; }
+
+    @keyframes isoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    .iso-flow-pill {
+      animation: isoFloat 3.4s ease-in-out infinite;
+    }
+    .iso-flow-pill--d2 { animation-delay: 0.7s; }
+    .iso-flow-pill--d3 { animation-delay: 1.4s; }
+    @media (prefers-reduced-motion: reduce) {
+      .iso-flow-pill { animation: none; }
+    }
+
+    #isoControls {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .iso-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--card-line);
+      background: var(--surface);
+      color: var(--ink-body);
+      text-align: left;
+      font-family: var(--font-sans);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .iso-btn:hover {
+      background: var(--surface-sunken);
+      border-color: var(--line);
+    }
+    .iso-btn.is-active {
+      border-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .iso-btn__tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: var(--accent-ink);
+      text-transform: uppercase;
+    }
+    .iso-btn__title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink-strong);
+    }
+    .iso-btn__desc {
+      font-size: 12.2px;
+      line-height: 1.42;
+      color: var(--ink-muted);
+    }
+    .iso-btn.is-active .iso-btn__desc { color: var(--ink-body); }
+    .iso-caption {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-meta);
+    }
+
     /* Mermaid Block */
     .blk-mermaid {
       margin: 14px 0 0;
@@ -1025,6 +1138,7 @@
       .solver { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 899.98px) {
+      #isoControls { grid-template-columns: minmax(0, 1fr); }
       .menu-toggle { display: inline-flex; }
       .search-btn__text, .search-btn__hint { display: none; }
       .sidebar {
@@ -1149,7 +1263,7 @@
           <p>Tổng hợp toàn bộ kiến trúc, cấu hình và quy trình tự động hóa (<strong>CI/CD</strong>) để đóng gói và phát hành bundle của <strong>Mini App A</strong> lên <strong>GitHub Pages CDN</strong>, đồng thời nạp động (<strong>Dynamic Remote Loading</strong>) vào <strong>Host App</strong> thông qua <strong>Module Federation (Re.Pack / Rspack)</strong>.</p>
           <div class="hero__stats">
             <span class="stat-pill"><strong>5</strong> Phần chính</span>
-            <span class="stat-pill"><strong>1</strong> Sơ đồ Mermaid</span>
+            <span class="stat-pill"><strong>1</strong> Sơ đồ 2.5D Isometric</span>
             <span class="stat-pill"><strong>1</strong> Step-by-Step Solver</span>
             <span class="stat-pill"><strong>10</strong> Mục Troubleshooting</span>
           </div>
@@ -1168,40 +1282,59 @@
           </header>
           <div class="step-card__view">
             <div class="step-card__body">
-              <p>Khi có commit mới hoặc kích hoạt thủ công trên <strong>Super-App-Showcase Monorepo</strong>, GitHub Actions runner sẽ checkout đầy đủ Git Submodule, build bundle <strong>Android + iOS</strong> bằng Rspack ở chế độ production, đẩy thư mục <code>dist/</code> sang nhánh <code>gh-pages</code>. Từ đó Host App gọi <code>registerRemotes()</code> và <code>loadRemote()</code> để tải manifest và chunk trực tiếp qua CDN.</p>
+              <p>Khi có commit mới được đẩy lên monorepo (bao gồm commit cập nhật con trỏ submodule của mini-app) hoặc kích hoạt thủ công, <strong>GitHub Actions</strong> sẽ chạy trên máy ảo Ubuntu để build bundle <strong>Android + iOS</strong>, sau đó <strong>đẩy (publish)</strong> output bundle (thư mục <code>./dist</code>) sang branch <code>gh-pages</code>. Do branch <code>gh-pages</code> đã được bật deploy qua GitHub Pages, khi truy cập URL deploy bạn có thể xem trực tiếp cấu trúc <code>mf-manifest.json</code> (và Host App sẽ tải manifest cùng các chunk từ đây).</p>
             </div>
-            <figure class="blk blk-mermaid" data-fallback="arch-flow">
-              <div class="mermaid">flowchart TD
-    subgraph Repo["Super-App-Showcase Monorepo"]
-        submodule["apps/mini-app-a (Git Submodule)"]
-        workflow[".github/workflows/jekyll-gh-pages.yml"]
-    end
+            <div class="iso-stage-wrap">
+              <div class="iso-stage">
+                <svg class="stage-svg" viewBox="0 0 820 510" role="img" aria-label="Sơ đồ kiến trúc 2.5D Build và Deploy Mini App lên GitHub Pages">
+                  <defs>
+                    <pattern id="iso-grid" width="56" height="32" patternUnits="userSpaceOnUse">
+                      <path d="M28 0 L56 16 L28 32 L0 16 Z" fill="none" stroke="var(--line)" stroke-width="0.75" />
+                    </pattern>
+                    <radialGradient id="grid-fade" cx="50%" cy="54%" r="48%">
+                      <stop offset="0%" stop-color="#fff" stop-opacity="1" />
+                      <stop offset="100%" stop-color="#fff" stop-opacity="0" />
+                    </radialGradient>
+                    <mask id="grid-mask">
+                      <rect width="820" height="510" fill="url(#grid-fade)" />
+                    </mask>
+                    <filter id="iso-blur" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="8" />
+                    </filter>
+                  </defs>
+                  <g class="layer-floor" mask="url(#grid-mask)">
+                    <rect width="820" height="510" fill="url(#iso-grid)" />
+                  </g>
+                  <g class="layer-rings" id="isoRings"></g>
+                  <g class="layer-scene" id="isoScene"></g>
+                  <g class="layer-flows" id="isoFlows"></g>
+                </svg>
+              </div>
 
-    subgraph CI["GitHub Actions (Ubuntu Runner)"]
-        step1["1. Checkout with submodules: recursive"]
-        step2["2. Setup Node 22 &amp; Yarn Berry (v4.18.0)"]
-        step3["3. Build Bundle Android + iOS (Rspack Production)"]
-        step4["4. Deploy dist/ to branch gh-pages"]
-    end
-
-    subgraph CDN["GitHub Pages Hosting (CDN)"]
-        dist["Branch: gh-pages"]
-        manifest["/android/mf-manifest.json\n/ios/mf-manifest.json\nchunks &amp; .nojekyll"]
-    end
-
-    subgraph HostApp["Host App (React Native)"]
-        screen["MiniAppScreenA.tsx"]
-        mf["registerRemotes() -> loadRemote('mini_app_a/App')"]
-    end
-
-    submodule -->|Push code / Trigger| workflow
-    workflow --> step1 --> step2 --> step3 --> step4
-    step4 -->|Publish| dist
-    dist --> manifest
-    manifest -->|Fetch Manifest &amp; JS Chunks| mf
-    mf --> screen</div>
-              <figcaption class="blk-mermaid__caption">Luồng đóng gói, phát hành lên GitHub Pages và nạp động vào Host App</figcaption>
-            </figure>
+              <div id="isoControls" role="group" aria-label="Chọn tầng kiến trúc">
+                <button class="iso-btn is-active" type="button" data-iso-layer="1">
+                  <span class="iso-btn__tag">Tầng 1 · Monorepo</span>
+                  <span class="iso-btn__title">Super-App-Showcase</span>
+                  <span class="iso-btn__desc">Chứa <code>apps/mini-app-a</code> (Git Submodule) và workflow <code>.github/workflows/jekyll-gh-pages.yml</code>. Push/cập nhật con trỏ submodule sẽ kích hoạt pipeline.</span>
+                </button>
+                <button class="iso-btn" type="button" data-iso-layer="2">
+                  <span class="iso-btn__tag">Tầng 2 · GitHub Actions</span>
+                  <span class="iso-btn__title">Ubuntu Runner (CI/CD)</span>
+                  <span class="iso-btn__desc">1) Checkout <code>submodules: recursive</code> → 2) Node 22 &amp; Yarn 4.18.0 → 3) Rspack Production Build (Android + iOS) → 4) Publish <code>./dist</code> sang <code>gh-pages</code>.</span>
+                </button>
+                <button class="iso-btn" type="button" data-iso-layer="3">
+                  <span class="iso-btn__tag">Tầng 3 · GitHub Pages CDN</span>
+                  <span class="iso-btn__title">Branch: gh-pages</span>
+                  <span class="iso-btn__desc">Phục vụ tĩnh <code>/android/mf-manifest.json</code>, <code>/ios/mf-manifest.json</code>, các file <code>*.chunk.bundle</code> và <code>.nojekyll</code> ở root.</span>
+                </button>
+                <button class="iso-btn" type="button" data-iso-layer="4">
+                  <span class="iso-btn__tag">Tầng 4 · Host App Runtime</span>
+                  <span class="iso-btn__title">React Native (Module Federation)</span>
+                  <span class="iso-btn__desc"><code>MiniAppScreenA.tsx</code> gọi <code>registerRemotes()</code> rồi <code>loadRemote('mini_app_a/App')</code> để tải manifest và JS chunks trực tiếp từ CDN.</span>
+                </button>
+              </div>
+              <p class="iso-caption">Nhấp vào từng khối 2.5D hoặc thẻ bên trên để làm nổi bật tầng tương ứng trong luồng CI/CD → CDN → Host App.</p>
+            </div>
           </div>
         </section>
 
@@ -1879,7 +2012,6 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js" defer></script>
   <script>
     (() => {
       "use strict";
@@ -1896,8 +2028,6 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
         const isDark = theme === "dark";
         iconSun.style.display = isDark ? "block" : "none";
         iconMoon.style.display = isDark ? "none" : "block";
-        renderMermaidForTheme();
-        renderOfflineFallback();
       }
       const savedTheme = localStorage.getItem("gh-pages-guide-theme") || "light";
       root.dataset.theme = savedTheme;
@@ -2050,83 +2180,248 @@ git push origin main'><span class="blk-code__copy-label">Copy</span></button>
         });
       });
 
-      /* 7. Mermaid Rendering + Offline Fallback */
-      function renderOfflineFallback() {
-        if (window.mermaid) return;
-        const el = document.querySelector('[data-fallback="arch-flow"] .mermaid');
-        if (!el) return;
-        const isDark = root.dataset.theme === "dark";
-        const bg = isDark ? "#282422" : "#f8e9dd";
-        const stroke = isDark ? "#d6744a" : "#cf7b57";
-        const ink = isDark ? "#f6f1ec" : "#1d1c1b";
-        const meta = isDark ? "#a69d96" : "#66625f";
-        el.innerHTML = `<svg viewBox="0 0 740 132" style="width:100%;max-width:740px;height:auto" role="img" aria-label="Sơ đồ CI/CD deploy lên GitHub Pages">
-          <g font-family="Inter, sans-serif" font-size="12" font-weight="650">
-            <rect x="8" y="34" width="150" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
-            <text x="83" y="60" text-anchor="middle" fill="${ink}">Monorepo</text>
-            <text x="83" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">submodule + workflow</text>
-            <line x1="158" y1="65" x2="196" y2="65" stroke="${meta}" stroke-width="1.8"/>
-            <rect x="196" y="34" width="160" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
-            <text x="276" y="60" text-anchor="middle" fill="${ink}">GitHub Actions</text>
-            <text x="276" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">Node 22 · Yarn · Rspack</text>
-            <line x1="356" y1="65" x2="394" y2="65" stroke="${meta}" stroke-width="1.8"/>
-            <rect x="394" y="34" width="152" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.5"/>
-            <text x="470" y="60" text-anchor="middle" fill="${ink}">gh-pages CDN</text>
-            <text x="470" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">manifest &amp; .nojekyll</text>
-            <line x1="546" y1="65" x2="584" y2="65" stroke="${meta}" stroke-width="1.8"/>
-            <rect x="584" y="34" width="148" height="62" rx="10" fill="${bg}" stroke="${stroke}" stroke-width="1.8"/>
-            <text x="658" y="60" text-anchor="middle" fill="${ink}">Host App</text>
-            <text x="658" y="79" text-anchor="middle" fill="${meta}" font-size="10.5">loadRemote()</text>
-          </g>
-        </svg>`;
+      /* 7. 2.5D Isometric Inline SVG Architecture Stack */
+      const TILE_W = 28;
+      const TILE_H = 14;
+      const NS = "http://www.w3.org/2000/svg";
+
+      function iso(x, y, z = 0, cx = 368, cy = 262) {
+        return { x: cx + (x - y) * TILE_W, y: cy + (x + y) * TILE_H - z };
       }
 
-      function renderMermaidForTheme() {
-        if (!window.mermaid) return;
-        const isDark = root.dataset.theme === "dark";
-        window.mermaid.initialize({
-          startOnLoad: false,
-          theme: "base",
-          fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif",
-          themeVariables: isDark
-            ? {
-                background: "#211e1c",
-                primaryColor: "#282422",
-                primaryBorderColor: "#d6744a",
-                primaryTextColor: "#f6f1ec",
-                lineColor: "#9c938d",
-                secondaryColor: "#29211d",
-                tertiaryColor: "#1a1817",
-                edgeLabelBackground: "#211e1c",
-              }
-            : {
-                background: "#fef6f0",
-                primaryColor: "#f8e9dd",
-                primaryBorderColor: "#cf7b57",
-                primaryTextColor: "#1d1c1b",
-                lineColor: "#8a7d74",
-                secondaryColor: "#fdf0e6",
-                tertiaryColor: "#fef4ec",
-                edgeLabelBackground: "#fef6f0",
-              },
-        });
-        document.querySelectorAll(".blk-mermaid .mermaid").forEach((node) => {
-          const src = node.dataset.source || node.textContent;
-          node.dataset.source = src;
-          node.removeAttribute("data-processed");
-          node.textContent = src;
-          try {
-            const p = window.mermaid.run({ nodes: [node] });
-            if (p && typeof p.catch === "function") p.catch(() => renderOfflineFallback());
-          } catch {
-            renderOfflineFallback();
+      function slabPoints(x, y, w, d, h, z = 0, cx = 368, cy = 262) {
+        const p = (dx, dy, dz) => iso(x + dx, y + dy, z + dz, cx, cy);
+        const fmt = (pts) => pts.map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`).join(" ");
+        return {
+          top: fmt([p(0, 0, h), p(w, 0, h), p(w, d, h), p(0, d, h)]),
+          left: fmt([p(0, d, h), p(w, d, h), p(w, d, 0), p(0, d, 0)]),
+          right: fmt([p(w, 0, h), p(w, d, h), p(w, d, 0), p(w, 0, 0)]),
+        };
+      }
+
+      function svgEl(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function buildDeployIso() {
+        const ringsG = document.getElementById("isoRings");
+        const sceneG = document.getElementById("isoScene");
+        const flowsG = document.getElementById("isoFlows");
+        if (!ringsG || !sceneG || !flowsG) return;
+
+        const cx = 352;
+        const cy = 264;
+
+        // Soft floor shadow
+        svgEl("ellipse", {
+          cx,
+          cy: cy + 168,
+          rx: 208,
+          ry: 58,
+          fill: "var(--ink)",
+          opacity: "0.08",
+          filter: "url(#iso-blur)",
+        }, ringsG);
+
+        // Vertical data-flow rail
+        const rail = iso(0, 0, 0, cx, cy);
+        svgEl("line", {
+          x1: rail.x, y1: rail.y - 165,
+          x2: rail.x, y2: rail.y + 84,
+          stroke: "var(--iso-pill-fg)",
+          "stroke-width": "1.8",
+          "stroke-dasharray": "4 5",
+          opacity: "0.55",
+        }, ringsG);
+
+        // Painter's algorithm: draw bottom (4) -> top (1)
+        const layers = [
+          {
+            id: 4,
+            z: -74,
+            h: 22,
+            w: 6.4,
+            d: 4.4,
+            topFill: "var(--iso-slab-top)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--card-line)",
+            tag: "4 · HOST APP RUNTIME",
+            title: "loadRemote('mini_app_a/App')",
+            chip: true,
+          },
+          {
+            id: 3,
+            z: 8,
+            h: 18,
+            w: 5.8,
+            d: 4.0,
+            topFill: "var(--iso-group-b)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--iso-group-stroke)",
+            tag: "3 · GITHUB PAGES CDN",
+            title: "gh-pages / mf-manifest",
+            badge: "chunks + .nojekyll",
+          },
+          {
+            id: 2,
+            z: 86,
+            h: 20,
+            w: 5.4,
+            d: 3.7,
+            topFill: "var(--iso-accent-top)",
+            leftFill: "var(--iso-accent-left)",
+            rightFill: "var(--iso-accent-right)",
+            stroke: "none",
+            tag: "2 · GITHUB ACTIONS",
+            title: "Ubuntu Runner · Rspack",
+            badge: "Android + iOS",
+            onAccent: true,
+          },
+          {
+            id: 1,
+            z: 162,
+            h: 18,
+            w: 5.0,
+            d: 3.4,
+            topFill: "var(--iso-group-a)",
+            leftFill: "var(--iso-slab-left)",
+            rightFill: "var(--iso-slab-right)",
+            stroke: "var(--iso-group-stroke)",
+            tag: "1 · MONOREPO SOURCE",
+            title: "Super-App-Showcase",
+            badge: "submodule + workflow",
+          },
+        ];
+
+        layers.forEach((L) => {
+          const g = svgEl("g", { class: "iso-node", "data-iso-node": L.id }, sceneG);
+          const pts = slabPoints(-L.w / 2, -L.d / 2, L.w, L.d, L.h, L.z, cx, cy);
+
+          svgEl("polygon", { points: pts.left, fill: L.leftFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
+          svgEl("polygon", { points: pts.right, fill: L.rightFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1 }, g);
+          svgEl("polygon", { points: pts.top, fill: L.topFill, stroke: L.stroke, "stroke-width": L.stroke === "none" ? 0 : 1.2 }, g);
+
+          if (L.chip) {
+            const cPts = slabPoints(-1.85, -1.15, 3.7, 2.3, 14, L.z + L.h, cx, cy);
+            svgEl("polygon", { points: cPts.left, fill: "#1f1d1c" }, g);
+            svgEl("polygon", { points: cPts.right, fill: "#121110" }, g);
+            svgEl("polygon", { points: cPts.top, fill: "var(--iso-chip)" }, g);
+            const chipLbl = iso(0, 0, L.z + L.h + 14, cx, cy);
+            const ct = svgEl("text", {
+              x: chipLbl.x, y: chipLbl.y + 5,
+              "text-anchor": "middle",
+              fill: "#f3e9e1",
+              "font-family": "var(--font-mono)",
+              "font-size": "13.5",
+              "font-weight": "700",
+            }, g);
+            ct.textContent = "MiniAppScreenA";
+          } else {
+            const centerPt = iso(0, 0, L.z + L.h, cx, cy);
+            const inner = svgEl("text", {
+              x: centerPt.x, y: centerPt.y + 5,
+              "text-anchor": "middle",
+              fill: L.onAccent ? "#fff" : "var(--ink-strong)",
+              "font-family": "var(--font-mono)",
+              "font-size": "13.5",
+              "font-weight": "700",
+            }, g);
+            inner.textContent = L.badge;
           }
+
+          // Right callout line & labels
+          const anchor = iso(L.w / 2, L.d / 2 - 0.6, L.z + L.h * 0.7, cx, cy);
+          const lblX = 542;
+          svgEl("line", {
+            x1: anchor.x, y1: anchor.y,
+            x2: lblX - 10, y2: anchor.y,
+            stroke: "var(--ink-meta)",
+            "stroke-width": "1.2",
+            "stroke-dasharray": "3 3",
+          }, g);
+          svgEl("circle", { cx: anchor.x, cy: anchor.y, r: "4", fill: L.id === 2 ? "var(--accent)" : "var(--iso-pill-fg)" }, g);
+
+          const tagText = svgEl("text", {
+            x: lblX, y: anchor.y - 6,
+            fill: "var(--ink-meta)",
+            "font-family": "var(--font-mono)",
+            "font-size": "13",
+            "font-weight": "700",
+            "letter-spacing": "0.06em",
+          }, g);
+          tagText.textContent = L.tag;
+
+          const titleText = svgEl("text", {
+            x: lblX, y: anchor.y + 16,
+            fill: "var(--ink-strong)",
+            "font-family": "var(--font-sans)",
+            "font-size": "17",
+            "font-weight": "700",
+          }, g);
+          titleText.textContent = L.title;
+
+          g.addEventListener("click", () => selectIsoLayer(L.id));
+        });
+
+        // Left animated flow pills
+        const pills = [
+          { x: 108, y: 124, text: "GIT PUSH", cls: "iso-flow-pill" },
+          { x: 102, y: 206, text: "BUILD ./DIST", cls: "iso-flow-pill iso-flow-pill--d2" },
+          { x: 102, y: 288, text: "FETCH CDN", cls: "iso-flow-pill iso-flow-pill--d3" },
+        ];
+        pills.forEach((p) => {
+          const pg = svgEl("g", { class: p.cls }, flowsG);
+          const w = Math.max(122, p.text.length * 9.5 + 28);
+          svgEl("rect", {
+            x: p.x - w / 2, y: p.y - 16,
+            width: w, height: 32, rx: 16,
+            fill: "var(--iso-pill-bg)",
+            stroke: "var(--iso-pill-fg)",
+            "stroke-width": "1.4",
+          }, pg);
+          const t = svgEl("text", {
+            x: p.x, y: p.y + 5,
+            "text-anchor": "middle",
+            fill: "var(--iso-pill-fg)",
+            "font-family": "var(--font-mono)",
+            "font-size": "13",
+            "font-weight": "700",
+            "letter-spacing": "0.05em",
+          }, pg);
+          t.textContent = p.text;
+        });
+
+        const cap = svgEl("text", {
+          x: 102, y: 368,
+          "text-anchor": "middle",
+          fill: "var(--ink-meta)",
+          "font-family": "var(--font-sans)",
+          "font-size": "14",
+          "font-weight": "600",
+        }, flowsG);
+        cap.textContent = "Tự động end-to-end";
+      }
+
+      function selectIsoLayer(id) {
+        document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.isoLayer) === id);
+        });
+        document.querySelectorAll("[data-iso-node]").forEach((node) => {
+          node.classList.toggle("is-dim", Number(node.dataset.isoNode) !== id);
         });
       }
-      window.addEventListener("load", () => {
-        if (window.mermaid) renderMermaidForTheme();
-        else renderOfflineFallback();
+
+      document.querySelectorAll("[data-iso-layer]").forEach((btn) => {
+        btn.addEventListener("click", () => selectIsoLayer(Number(btn.dataset.isoLayer)));
       });
+
+      buildDeployIso();
+      selectIsoLayer(2);
 
       /* 8. Client-side Search (Ctrl + K) */
       const searchModal = document.getElementById("searchModal");
