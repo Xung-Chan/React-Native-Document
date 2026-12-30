@@ -101,7 +101,7 @@ jobs:
 
       - name: Commit and push if changed
         run: |
-          if git diff --quiet README.md; then
+          if [ -z "$(git status --porcelain README.md)" ]; then
             echo "README.md is already up to date."
             exit 0
           fi
